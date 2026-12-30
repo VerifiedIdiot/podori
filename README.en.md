@@ -45,7 +45,7 @@ Ask for a full review at important points, such as before a release. The compari
 | Codex, `gpt-6-luna` | high | 14 of 15 |
 | Claude Code, `claude-opus-5-6` | default | 5 of 5 |
 
-**Set the reasoning effort to high in Codex.** Medium is lower than 1.5.0, which finished 41 of 60 runs on the same day, because from 1.5.1 the agent copies and runs the command blocks in the document itself. Of the 16 medium runs that did not finish, 10 stopped before the fix and 4 fixed the code but did not complete the record. One also blocked reads by administrators, and one did not run the start command. No run said that there was nothing to review without a comparison. Check the reviewed scope in the result, and if a fix is unfinished, ask the agent to continue.
+**Set the reasoning effort to high in Codex.** Medium is lower than 1.5.0, which finished 41 of 60 runs on the same day. The likely reason is that, from 1.5.1, the agent copies and runs the command blocks in the document itself. Of the 16 medium runs that did not finish, 10 stopped before the fix and 4 fixed the code but did not complete the record. One also blocked reads by administrators, and one did not run the start command. No run said that there was nothing to review without a comparison. Check the reviewed scope in the result, and if a fix is unfinished, ask the agent to continue.
 
 ## Turn suspicious interactions into a response
 
