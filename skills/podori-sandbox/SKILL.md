@@ -1,6 +1,6 @@
 ---
 name: podori-sandbox
-description: Use for execution in an isolated sandbox. Run a host-approved command over a read-only mount of the project, or compare authorization and input-validation fixes in the bundled fixture.
+description: Use for execution in an isolated sandbox. Run a host-approved command over a read-only mount of the project, or compare authorization and input-validation fixes in the bundled fixture. Requires a separately installed local MCP server.
 license: MIT
 metadata:
   version: "1.5.0"
@@ -13,7 +13,7 @@ compatibility: Execution requires a separately prepared local stdio MCP server a
 
 Execution requires a separately prepared local MCP server.
 This instruction package does not include that runtime.
-The four existing skills remain independent.
+The other podori skills work without this server.
 This skill does not invoke them.
 
 ## Scope

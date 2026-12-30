@@ -36,6 +36,7 @@ Do not reuse names, paths, fields, response bodies, status sequences, or file la
 Derive each of them from the naming, formats, and structure of the target project.
 Do not derive them from a word, a phrase, a date, or a fixed list.
 Create secret-like values only with the OS-backed random API in [decoys](seed-and-decoys.md).
+Tell the user where every decoy is and what it does. Record both in the operator registry.
 Do not use trap-related words such as decoy, trap, honey, canary, or fake in anything a requester or a repository reader can see near a decoy.
 Match the headers, error format, and timing class of the project's normal responses.
 Select the number, kind, and placement of traps for each project. Do not apply the same set to every project.

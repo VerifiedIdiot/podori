@@ -72,6 +72,7 @@ public final class CsrfConfigTest {
                 "csrfAccessDeniedUrl", "/egovCSRFAccessDenied.do",
                 "requestMatcherType", "regex", "xssProtection", "true",
                 "jdbcMapClass", "egovframework.com.sec.security.common.EgovSessionMapping")));
+        // Parser hardening checks: the parser must reject these inputs.
         rejects("internal entities forbidden", "<!DOCTYPE beans [<!ENTITY x 'value'>]><beans>&x;</beans>");
         rejects("external DTD forbidden", "<!DOCTYPE beans SYSTEM 'urn:blocked'><beans/>");
         check("csrf must be enabled", "true".equals(config.getAttribute("csrf")));

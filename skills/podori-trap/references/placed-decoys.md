@@ -15,7 +15,7 @@ No code, build, test, deployment, or documented setup step reads it.
 6. Keep only a keyed fingerprint in the registry, never the value.
 
 Check the registry at the operator-controlled verifier that receives the credential.
-A match grants no access and returns the same response and timing class as any invalid credential.
+A decoy is not a valid credential and grants no access. The verifier rejects it like any other invalid credential, with the same response and timing class, and records an event for the operator.
 If no operator-controlled verifier can receive the value, do not place it.
 For a secret store, the event is a read in the store's own access audit log.
 Require an entry with no consumer, an enabled audit log, and approval for the production store change.

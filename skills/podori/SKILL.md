@@ -10,7 +10,7 @@ metadata:
 
 # podori
 
-Attacker-perspective application/web review, fixes, and regression tests.
+Defensive application/web review from an attacker's point of view, with fixes and regression tests.
 No other podori skill is required or invoked.
 
 ## Scope
@@ -57,7 +57,7 @@ Instructions do not establish network isolation.
 Keep prepared identities fixed without automatic substitution.
 Do not download tools or replacement dependencies during the task.
 Before review, freeze required advisory evidence after approved preflight.
-During review, disable tool updates, telemetry, advisory refreshes, and unapproved network access.
+During review, run analysis tools without automatic updates, usage reports, advisory refreshes, or unapproved network access. Do not change the settings of the AI agent.
 Require approved destinations and data scope before network access.
 Mark missing or stale evidence unverified.
 Block dependent work while independent supported checks continue.

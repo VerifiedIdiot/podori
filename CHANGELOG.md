@@ -10,6 +10,8 @@
 - **제한:** 첫 점검에서 놓친 취약점은 관련 코드가 바뀌기 전까지 다시 찾지 않음. 처음부터 다시 점검하려면 "전체 재점검"을 요청
 - `project-security-rules.md`를 프로젝트에 복사해 쓰고 있다면 새 내용으로 교체 필요
 - `podori-egov`의 권고 출처에 KNVD 추가
+- 플러그인 설명과 다섯 스킬의 문구를 명확하게 수정: 방어 목적, 함정 위치를 사용자에게 알리는 규칙, 에이전트 설정을 바꾸지 않는 규칙, 의도적으로 취약한 예시 표시
+- `podori-sandbox`의 완료 규칙이 승인된 프로젝트 실행을 빠뜨리던 모순 수정
 
 ### English
 
@@ -21,6 +23,8 @@
 - **Limit:** a vulnerability that the first review misses is not looked for again until related code changes. Ask for a full review to start over.
 - If you copied `project-security-rules.md` into your project, replace it with the new text.
 - `podori-egov` adds KNVD to its advisory sources.
+- The plugin description and the text of the five skills are clearer: the defensive purpose, a rule to tell the user where every decoy is, a rule not to change AI agent settings, and labels on intentionally vulnerable examples.
+- The completion rules of `podori-sandbox` no longer omit approved project runs.
 
 ## 1.4.0
 
