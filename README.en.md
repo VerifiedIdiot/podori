@@ -65,6 +65,7 @@ podori is a plugin that follows the open [Agent Plugins 1.0](https://agent-plugi
 
 | Agent | Install | Update | Call a skill | Checked |
 |---|---|---|---|---|
+| Antigravity CLI | `agy plugin install https://github.com/VerifiedIdiot/podori` | The documentation gives no update command ([guide](https://antigravity.google/docs/plugins)) | `/podori` | Documentation only |
 | Claude Code | `claude plugin marketplace add VerifiedIdiot/podori`<br>`claude plugin install podori@podori` | `claude plugin update podori@podori` | `/podori:podori` | Install and update tested |
 | Codex CLI | `codex plugin marketplace add VerifiedIdiot/podori`<br>`codex plugin add podori@podori` | `codex plugin marketplace upgrade podori` | `$podori:podori` | Install and update tested |
 | Cursor | Import the repository URL as a team marketplace ([guide](https://cursor.com/docs/plugins), Teams and Enterprise). Individuals [copy a skill folder](#copy-a-skill-folder-yourself) | **Refresh** in the marketplace | `/podori` | Documentation only |
@@ -87,7 +88,7 @@ The plugin does not register or start an MCP server. `podori-sandbox` requires s
 
 ### Copy a skill folder yourself
 
-For a single skill, or for an agent without plugin support, copy the **complete skill folder** from release tag `v1.4.0` into your agent's skill directory. Of the agents above, Claude Code reads `.claude/skills/` in the project and the other four read `.agents/skills/`. Copied skills have no `podori:` prefix.
+For a single skill, or for an agent without plugin support, copy the **complete skill folder** from release tag `v1.4.0` into your agent's skill directory. Of the agents above, Claude Code reads `.claude/skills/` in the project and the other five read `.agents/skills/`. Copied skills have no `podori:` prefix.
 
 ```text
 /podori-trap

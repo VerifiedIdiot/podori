@@ -65,6 +65,7 @@ podori는 개방형 규격인 [Agent Plugins 1.0](https://agent-plugins.org)을 
 
 | 에이전트 | 설치 | 업데이트 | 스킬 호출 | 확인 범위 |
 |---|---|---|---|---|
+| Antigravity CLI | `agy plugin install https://github.com/VerifiedIdiot/podori` | 문서에 업데이트 명령이 없음([안내](https://antigravity.google/docs/plugins)) | `/podori` | 문서만 확인 |
 | Claude Code | `claude plugin marketplace add VerifiedIdiot/podori`<br>`claude plugin install podori@podori` | `claude plugin update podori@podori` | `/podori:podori` | 설치·업데이트 테스트 |
 | Codex CLI | `codex plugin marketplace add VerifiedIdiot/podori`<br>`codex plugin add podori@podori` | `codex plugin marketplace upgrade podori` | `$podori:podori` | 설치·업데이트 테스트 |
 | Cursor | 팀 마켓플레이스에 저장소 URL 등록([안내](https://cursor.com/docs/plugins), Teams·Enterprise). 개인은 [스킬 폴더 복사](#스킬-폴더-직접-복사) | 마켓플레이스에서 **Refresh** | `/podori` | 문서만 확인 |
@@ -87,7 +88,7 @@ podori는 개방형 규격인 [Agent Plugins 1.0](https://agent-plugins.org)을 
 
 ### 스킬 폴더 직접 복사
 
-스킬 하나만 필요하거나 플러그인을 지원하지 않는 에이전트라면 릴리스 태그 `v1.4.0`에서 해당 스킬 폴더 **전체**를 에이전트의 스킬 경로에 복사합니다. 위 에이전트 중 Claude Code를 뺀 네 가지는 프로젝트의 `.agents/skills/`를 읽고, Claude Code는 `.claude/skills/`를 읽습니다. 복사한 스킬의 이름에는 `podori:`가 붙지 않습니다.
+스킬 하나만 필요하거나 플러그인을 지원하지 않는 에이전트라면 릴리스 태그 `v1.4.0`에서 해당 스킬 폴더 **전체**를 에이전트의 스킬 경로에 복사합니다. 위 에이전트 중 Claude Code를 뺀 다섯 가지는 프로젝트의 `.agents/skills/`를 읽고, Claude Code는 `.claude/skills/`를 읽습니다. 복사한 스킬의 이름에는 `podori:`가 붙지 않습니다.
 
 ```text
 /podori-trap
