@@ -1,0 +1,14 @@
+{
+  "name": "podori",
+  "description": "podori security skills for AI coding agents.",
+  "owner": {
+    "name": "VerifiedIdiot"
+  },
+  "plugins": [
+    {
+      "name": "podori",
+      "source": "./",
+      "description": "Security skills for AI coding agents: eGovFrame and MOIS Notice 2025-1 criteria, app code review, tested fixes, and decoys for your own app."
+    }
+  ]
+}
