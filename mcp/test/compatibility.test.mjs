@@ -43,15 +43,25 @@ test('A12: client adapters match the Agent Plugins manifest and add only the fiv
   assert.equal(plugin.$schema,'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
   assert.equal(plugin.version,read('mcp/package.json').version,'Plugin version must match MCP');
   assert.deepEqual(Object.keys(plugin.extensions),['com.openai']);
-  assert.deepEqual(Object.keys(plugin.extensions['com.openai']),['interface'],'The OpenAI extension must hold listing text only');
+  const {interface:listing,publication}=plugin.extensions['com.openai'];
+  assert.deepEqual(Object.keys(plugin.extensions['com.openai']),['interface','publication'],'The OpenAI extension must hold listing text only');
+  assert.deepEqual(Object.keys(publication),['translations'],'The OpenAI extension must hold listing text only');
+  // OpenAI submission limits: a longer text uploads but cannot be submitted.
+  for(const text of [listing.displayName,listing.shortDescription,...Object.values(publication.translations).map(t=>t.subtitle)])assert.ok(text.length<=30,`Listing text exceeds 30 characters: ${text}`);
+  assert.ok(listing.defaultPrompt.length<=3 && listing.defaultPrompt.every(prompt=>prompt.length<=128),'Starter prompts exceed the limit');
+  assert.equal(listing.composerIcon,listing.logo);
+  const icon=readFileSync(join('..',listing.logo));
+  assert.equal(icon.subarray(1,4).toString(),'PNG');
+  assert.ok(icon.readUInt32BE(16)===icon.readUInt32BE(20) && icon.readUInt32BE(16)>=128,'The icon must be a square PNG');
   // Every other adapter key could load a component.
-  const metadata=['author','description','license','name','repository','version'];
+  const metadata=['author','description','homepage','license','name','repository','version'];
+  const directory={icon:listing.logo,supportUrl:listing.supportURL,privacyPolicyUrl:listing.privacyPolicyURL};
   for(const file of ['.claude-plugin/plugin.json','gemini-extension.json']) {
     const adapter=read(file);
     for(const key of ['name','version','description'])assert.ok(key in adapter,`${file} must set ${key}`);
     for(const [key,value] of Object.entries(adapter)) {
-      assert.ok(metadata.includes(key),`Unexpected key in ${file}: ${key}`);
-      assert.deepEqual(value,plugin[key],`${file} ${key} must match plugin.json`);
+      assert.ok(metadata.includes(key) || key in directory,`Unexpected key in ${file}: ${key}`);
+      assert.deepEqual(value,directory[key] ?? plugin[key],`${file} ${key} must match plugin.json`);
     }
   }
   const { plugins }=read('.claude-plugin/marketplace.json');

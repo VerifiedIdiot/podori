@@ -7,5 +7,9 @@
     "url": "https://github.com/VerifiedIdiot"
   },
   "repository": "https://github.com/VerifiedIdiot/podori",
-  "license": "MIT"
+  "license": "MIT",
+  "homepage": "https://github.com/VerifiedIdiot/podori",
+  "icon": "./assets/icon.png",
+  "supportUrl": "https://github.com/VerifiedIdiot/podori/issues",
+  "privacyPolicyUrl": "https://github.com/VerifiedIdiot/podori/blob/main/PRIVACY.md"
 }

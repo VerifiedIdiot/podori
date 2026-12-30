@@ -115,4 +115,6 @@ podori는 개방형 규격인 [Agent Plugins 1.0](https://agent-plugins.org)을 
 
 호출 방식은 에이전트의 안내를 따릅니다. 복사한 폴더는 자동으로 업데이트되지 않으므로 새 버전이 나오면 다시 복사하세요. 플러그인으로 바꿀 때는 이전에 복사한 폴더를 지워야 옛 버전이 함께 남지 않습니다.
 
-[변경 이력](CHANGELOG.md) · [MIT](LICENSE) · VerifiedIdiot
+podori는 경찰청과 관련이 없는 개인 프로젝트입니다.
+
+[변경 이력](CHANGELOG.md) · [개인정보처리방침](PRIVACY.md) · [MIT](LICENSE) · VerifiedIdiot

@@ -15,10 +15,35 @@
     "com.openai": {
       "interface": {
         "displayName": "podori",
-        "shortDescription": "Review, fix, and test security",
-        "longDescription": "Five independent security skills for developers. podori reviews application code, fixes confirmed vulnerabilities, and runs regression tests. podori-doubt checks the provenance of packages and container images without running them. podori-egov applies eGovFrame security criteria. podori-trap adds decoys to your own app and keeps them off until you approve them. podori-sandbox runs an approved command in isolation and needs a separate local MCP server that this package does not include.",
+        "shortDescription": "App and eGovFrame security",
+        "longDescription": "Security skills for developers, with support for Korean public-sector projects.\n\npodori-egov reviews eGovFrame 3.x, 4.x, and 5.x code against the 20 design and 49 implementation criteria in MOIS Notice 2025-1, Appendix 3. podori reviews other application and web code, fixes confirmed vulnerabilities, and runs regression tests. podori-doubt inspects the origin and integrity of packages and container images without running them. podori-trap adds decoys to an app you operate and keeps them off until you approve them.\n\nThe criteria and procedures are in the package, so a review on a closed network does not look them up online. You provide the agent, model, and tools that your network allows. A fix counts as complete only after its security test and the normal-use tests pass, and a check that did not run is reported as unverified.\n\npodori does not certify software, replace an official audit, or find every vulnerability.\n\npodori is a personal project and is not affiliated with or endorsed by the Korean National Police Agency.",
         "developerName": "VerifiedIdiot",
-        "category": "Developer Tools"
+        "category": "Security",
+        "capabilities": [
+          "Review application security",
+          "Fix confirmed vulnerabilities and run tests",
+          "Review eGovFrame code against MOIS Notice 2025-1, Appendix 3",
+          "Inspect package and container image provenance",
+          "Add decoys to your own app"
+        ],
+        "websiteURL": "https://github.com/VerifiedIdiot/podori",
+        "supportURL": "https://github.com/VerifiedIdiot/podori/issues",
+        "privacyPolicyURL": "https://github.com/VerifiedIdiot/podori/blob/main/PRIVACY.md",
+        "defaultPrompt": [
+          "Review the authorization in this project, fix confirmed issues, and run the tests.",
+          "Review this eGovFrame project against MOIS Notice 2025-1, Appendix 3. Do not change code.",
+          "Check where this project's packages and container images come from. Do not install or run them."
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "publication": {
+        "translations": {
+          "ko-KR": {
+            "subtitle": "앱·전자정부프레임워크 보안 점검",
+            "description": "국내 공공 프로젝트를 지원하는 개발자용 보안 스킬입니다.\n\npodori-egov는 전자정부프레임워크 3.x·4.x·5.x 코드를 행정안전부고시 제2025-1호 별표 3의 설계 20개, 구현 49개 항목으로 점검합니다. podori는 그 밖의 앱·웹 코드를 점검하고, 확인된 취약점을 고친 뒤 회귀 테스트를 실행합니다. podori-doubt는 패키지와 컨테이너 이미지를 실행하지 않고 출처와 무결성을 확인합니다. podori-trap은 직접 운영하는 앱에 함정을 추가하며, 승인하기 전까지 꺼 둡니다.\n\n기준과 절차가 패키지에 들어 있어 폐쇄망에서도 점검 중에 온라인에서 찾지 않습니다. 에이전트와 모델, 도구는 망에서 허용된 것을 준비해야 합니다. 보안 테스트와 정상 기능 테스트를 모두 통과해야 수정이 끝난 것으로 보며, 실행하지 못한 검사는 미확인으로 보고합니다.\n\npodori는 인증이나 공식 감리를 대신하지 않으며 모든 취약점을 찾지는 못합니다.\n\npodori는 경찰청과 관련이 없는 개인 프로젝트입니다."
+          }
+        }
       }
     }
   }
