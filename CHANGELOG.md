@@ -1,5 +1,17 @@
 # 변경 이력
 
+## 1.5.1
+
+- Anthropic 플러그인 디렉터리가 허용하지 않는 Java·XML 파일을 패키지에서 제거: `podori-egov`의 3.x·4.x CSRF, 5.x 소유권 사례 코드를 각 사례의 `code.md`에 코드 블록으로 제공. 코드 내용은 그대로
+- 사례를 실행하려면 코드 블록을 임시 디렉터리에 파일로 저장한 뒤 README의 명령을 실행
+- 패키지 테스트가 디렉터리의 파일 규칙을 확인: 확장자와 파일 이름, `#!`, 텍스트 인코딩, JSON 키, 이미지를 뺀 합계 500 KiB
+
+### English
+
+- The package no longer contains Java and XML files, which the Anthropic plugin directory does not accept. The `podori-egov` case code for 3.x and 4.x CSRF and 5.x ownership is now in code blocks in the `code.md` of each case. The code itself is unchanged.
+- To run a case, save its code blocks as files in a temporary directory, then run the commands in its README.
+- The package test checks the directory's file rules: extensions and file names, `#!`, text encoding, JSON keys, and a 500 KiB total without images.
+
 ## 1.5.0
 
 - `podori`·`podori-egov`가 자기 수정 결과를 계속 다시 점검하던 문제 수정: 점검한 파일의 내용 해시를 대상 저장소의 `.podori/review.md`에 남기고, 내용이 달라진 파일만 점검

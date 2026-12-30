@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { isUtf8 } from 'node:buffer';
 import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -148,14 +149,25 @@ test('PKG09: the skills-only ZIP holds the manifest, license, README and complet
     assert.equal(git('show', 'plugin:README.md'), git('show', 'HEAD:listing/README.md'));
 
     assert.deepEqual([...new Set(git('ls-tree', '-r', 'plugin').trim().split('\n').map(line => line.slice(0, 6)))], ['100644'], 'Only regular files without the executable bit');
+    let size = 0;
     for (const name of packed) {
       assert.doesNotMatch(name, /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|__MACOSX|\.env)/i);
       const text = readFileSync(join(files, name), 'latin1');
+      // File rules of the Anthropic plugin directory for organizations that are not Verified.
+      assert.match(name, /^([\w.-]+\/)*(LICENSE|[\w.-]+\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico))$/, `File type or path that the directory refuses: ${name}`);
+      assert.doesNotMatch(name, /(^|\/)(CLAUDE\.md|AGENTS\.md|requirements[^/]*\.txt|CMakeLists\.txt|package(-lock)?\.json|(docker-)?compose[^/]*\.ya?ml|pnpm-[^/]*\.yaml)$/i, `File name that the directory refuses: ${name}`);
+      if (!/\.(png|jpe?g|gif|webp|ico)$/.test(name)) {
+        size += text.length;
+        assert.ok(isUtf8(Buffer.from(text, 'latin1')) && !text.includes('\0'), `${name} must be UTF-8 text`);
+        assert.doesNotMatch(text, /^#!/, `${name} must not start with #!`);
+      }
+      if (/\.json$/.test(name)) assert.doesNotMatch(text, /"(hooks|env|permissions|command)"\s*:/, `${name} has a key that the directory refuses`);
       assert.doesNotMatch(text, /-----BEGIN [A-Z ]*PRIVATE KEY|\b(AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_\w{36}|\bgithub_pat_\w{20}|\bsk-[\w-]{20}|\bxox[abpr]-|\bAIza[\w-]{35}|\beyJ[\w-]+\.eyJ/, `Credential-like string in ${name}`);
       assert.doesNotMatch(text, /podori-sandbox/, `${name} mentions a skill that is not in the package`);
       if (/\.md$/.test(name)) for (const [, target] of text.matchAll(/\]\(([^)#:]+)(#[^)]*)?\)/g))
         assert.ok(existsSync(join(files, name, '..', target)), `Broken link in ${name}: ${target}`);
     }
+    assert.ok(size <= 500 * 1024, `Files other than images hold ${size} bytes, over 500 KiB`);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
