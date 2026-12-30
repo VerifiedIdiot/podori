@@ -4,7 +4,7 @@
 
 **함정부터 격리 검증까지, 쓰던 AI 에이전트로.**
 
-한국어 안내 | [English](README.en.md) · `1.3.0`
+한국어 안내 | [English](README.en.md) · `1.4.0`
 
 podori(포돌이)는 평소 쓰는 AI 코딩 에이전트에 보안 점검과 수정, 테스트를 맡기는 스킬 모음입니다. 앱에 맞는 함정을 구현하고, 컨테이너·gVisor·Kata 중에서 고른 격리 환경에서 실행 검증을 돕습니다.
 
@@ -61,21 +61,21 @@ podori의 선택형 로컬 MCP가 내 프로젝트 폴더를 읽기 전용으로
 
 ## 내 프로젝트에서 시작하기
 
-릴리스 태그 `v1.3.0`에서 필요한 스킬 폴더 **전체**를 에이전트의 스킬 경로에 복사한 뒤, 대상 프로젝트에서 스킬을 호출하세요. 함정부터 시작하려면 `skills/podori-trap/`을 설치합니다.
+podori는 개방형 규격인 [Agent Plugins 1.0](https://agent-plugins.org)을 따르는 플러그인입니다. 한 번 설치하면 다섯 스킬이 함께 들어오고, 새 버전은 각 에이전트의 플러그인 업데이트로 받습니다.
 
-```text
-/podori-trap
-```
+| 에이전트 | 설치 | 업데이트 | 스킬 호출 | 확인 범위 |
+|---|---|---|---|---|
+| Claude Code | `claude plugin marketplace add VerifiedIdiot/podori`<br>`claude plugin install podori@podori` | `claude plugin update podori@podori` | `/podori:podori` | 설치·업데이트 테스트 |
+| Codex CLI | `codex plugin marketplace add VerifiedIdiot/podori`<br>`codex plugin add podori@podori` | `codex plugin marketplace upgrade podori` | `$podori:podori` | 설치·업데이트 테스트 |
+| Cursor | 팀 마켓플레이스에 저장소 URL 등록([안내](https://cursor.com/docs/plugins), Teams·Enterprise). 개인은 [스킬 폴더 복사](#스킬-폴더-직접-복사) | 마켓플레이스에서 **Refresh** | `/podori` | 문서만 확인 |
+| Gemini CLI | `gemini extensions install https://github.com/VerifiedIdiot/podori` | `gemini extensions update podori` | `podori 스킬로 점검해줘`처럼 요청 | 브랜치를 지정해 설치·업데이트 테스트 |
+| GitHub Copilot CLI | `copilot plugin marketplace add VerifiedIdiot/podori`<br>`copilot plugin install podori@podori` | `copilot plugin update podori` | `/podori` | 문서만 확인 |
 
-기본 보안 점검과 수정부터 맡기려면 `skills/podori/`을 설치하고 호출하세요.
+호출은 `podori` 스킬을 예로 적었습니다. 테스트는 macOS에서 다섯 스킬이 목록에 나오는지까지 확인했습니다. 문서만 확인한 에이전트는 실제 호출 이름이 다를 수 있습니다. Gemini CLI는 최신 GitHub Release를 받으므로 `v1.4.0` 릴리스부터 설치할 수 있습니다.
 
-```text
-/podori
-```
+설치한 뒤 새 세션을 시작하고, 대상 프로젝트에서 필요한 스킬을 호출하세요. 각 스킬은 독립적으로 동작합니다.
 
-각 스킬은 독립적으로 사용합니다. 필요한 작업만 골라 맡기세요.
-
-| 원하는 작업 | 설치할 스킬 |
+| 원하는 작업 | 스킬 |
 |---|---|
 | 앱 맞춤 함정과 대응 구현 | [podori-trap](skills/podori-trap/SKILL.md) |
 | 컨테이너·gVisor·Kata 샌드박스에서 내 앱의 테스트 명령 실행 | [podori-sandbox](skills/podori-sandbox/SKILL.md) |
@@ -83,6 +83,16 @@ podori의 선택형 로컬 MCP가 내 프로젝트 폴더를 읽기 전용으로
 | 패키지·컨테이너 이미지의 출처와 위험 점검 | [podori-doubt](skills/podori-doubt/SKILL.md) |
 | 전자정부프레임워크 보안 기준 점검 | [podori-egov](skills/podori-egov/README.md) |
 
-설치 위치와 호출 방식은 에이전트의 안내를 따릅니다. `podori-sandbox`에는 별도의 로컬 MCP 설정과 실행 승인이 필요합니다.
+플러그인은 MCP 서버를 등록하거나 실행하지 않습니다. `podori-sandbox`에는 별도의 [로컬 MCP 설정](mcp/README.md)과 실행 승인이 필요합니다.
+
+### 스킬 폴더 직접 복사
+
+스킬 하나만 필요하거나 플러그인을 지원하지 않는 에이전트라면 릴리스 태그 `v1.4.0`에서 해당 스킬 폴더 **전체**를 에이전트의 스킬 경로에 복사합니다. 위 에이전트 중 Claude Code를 뺀 네 가지는 프로젝트의 `.agents/skills/`를 읽고, Claude Code는 `.claude/skills/`를 읽습니다. 복사한 스킬의 이름에는 `podori:`가 붙지 않습니다.
+
+```text
+/podori-trap
+```
+
+호출 방식은 에이전트의 안내를 따릅니다. 복사한 폴더는 자동으로 업데이트되지 않으므로 새 버전이 나오면 다시 복사하세요. 플러그인으로 바꿀 때는 이전에 복사한 폴더를 지워야 옛 버전이 함께 남지 않습니다.
 
 [변경 이력](CHANGELOG.md) · [MIT](LICENSE) · VerifiedIdiot

@@ -1,0 +1,14 @@
+{
+  "name": "podori",
+  "description": "podori security skills for AI coding agents.",
+  "owner": {
+    "name": "VerifiedIdiot"
+  },
+  "plugins": [
+    {
+      "name": "podori",
+      "source": "./",
+      "description": "Security skills for AI coding agents: review code, fix vulnerabilities, set traps, and verify normal behavior."
+    }
+  ]
+}

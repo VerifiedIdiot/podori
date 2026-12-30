@@ -1,5 +1,21 @@
 # 변경 이력
 
+## 1.4.0
+
+- 개방형 규격 Agent Plugins 1.0을 따르는 플러그인으로 배포: 다섯 스킬을 한 번에 설치하고 각 에이전트의 플러그인 업데이트로 새 버전을 받음
+- 루트 `plugin.json`이 기준. Claude Code·Codex·GitHub Copilot CLI용 `.claude-plugin/`과 Gemini CLI용 `gemini-extension.json`은 같은 `skills/`를 가리키는 메타데이터만 포함
+- 스킬 폴더를 직접 복사하는 방식과 기존 호출 이름은 그대로 유지
+- 플러그인은 MCP 서버를 포함하지 않음. `podori-sandbox`의 로컬 MCP 설정과 실행 승인 절차는 그대로 유지
+- 스킬만 담은 ZIP을 만드는 `scripts/package-skills.sh` 추가
+
+### English
+
+- podori is now a plugin that follows the open Agent Plugins 1.0 specification. One install adds all five skills, and the plugin update of each agent brings new versions.
+- The root `plugin.json` is the source. `.claude-plugin/` for Claude Code, Codex, and GitHub Copilot CLI and `gemini-extension.json` for Gemini CLI hold only metadata and use the same `skills/`.
+- Copied skill folders and their names still work as before.
+- The plugin does not include the MCP server. The local MCP setup and execution approval for `podori-sandbox` do not change.
+- `scripts/package-skills.sh` builds a skills-only ZIP.
+
 ## 1.3.0
 
 - `podori-sandbox`에 프로젝트 실행 추가: 운영자가 승인한 프로젝트 폴더를 읽기 전용으로 마운트하고, 승인한 이미지에서 승인한 명령을 실행

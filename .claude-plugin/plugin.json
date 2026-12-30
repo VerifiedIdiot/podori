@@ -1,0 +1,11 @@
+{
+  "name": "podori",
+  "version": "1.4.0",
+  "description": "Security skills for AI coding agents: review code, fix vulnerabilities, set traps, and verify normal behavior.",
+  "author": {
+    "name": "VerifiedIdiot",
+    "url": "https://github.com/VerifiedIdiot"
+  },
+  "repository": "https://github.com/VerifiedIdiot/podori",
+  "license": "MIT"
+}

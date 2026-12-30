@@ -9,6 +9,10 @@
       "name": "A11: each existing skill remains self-contained without MCP and doubt remains non-executing"
     },
     {
+      "file": "test/compatibility.test.mjs",
+      "name": "A12: client adapters match the Agent Plugins manifest and add only the five skills"
+    },
+    {
       "file": "test/evidence.test.mjs",
       "name": "A10: verdicts require observations, not success flags or incomplete responses"
     },
@@ -195,6 +199,14 @@
     {
       "file": "test/package-compatibility.test.mjs",
       "name": "PKG07: all five packages require SKILL.md and matching names"
+    },
+    {
+      "file": "test/package-compatibility.test.mjs",
+      "name": "PKG08: client adapters reject drift from plugin.json and a bundled MCP server"
+    },
+    {
+      "file": "test/package-compatibility.test.mjs",
+      "name": "PKG09: the skills-only ZIP holds the manifest, license, README and complete skills"
     },
     {
       "file": "test/host-evidence.test.mjs",
