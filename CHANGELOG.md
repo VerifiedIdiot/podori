@@ -7,6 +7,7 @@
 - 스킬 폴더를 직접 복사하는 방식과 기존 호출 이름은 그대로 유지
 - 플러그인은 MCP 서버를 포함하지 않음. `podori-sandbox`의 로컬 MCP 설정과 실행 승인 절차는 그대로 유지
 - 스킬만 담은 ZIP을 만드는 `scripts/package-skills.sh` 추가
+- 선택형 MCP의 의존성 업데이트: MCP SDK 2.6.0, TypeScript 7.1.2
 
 ### English
 
@@ -15,6 +16,7 @@
 - Copied skill folders and their names still work as before.
 - The plugin does not include the MCP server. The local MCP setup and execution approval for `podori-sandbox` do not change.
 - `scripts/package-skills.sh` builds a skills-only ZIP.
+- The optional MCP uses MCP SDK 2.6.0 and TypeScript 7.1.2.
 
 ## 1.3.0
 

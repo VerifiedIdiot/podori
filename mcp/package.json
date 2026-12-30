@@ -15,12 +15,12 @@
     "start": "node dist/server.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.4.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/client": "2.6.0",
     "@types/node": "24.19.2",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   }
 }

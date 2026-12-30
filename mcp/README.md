@@ -36,7 +36,7 @@ npm run typecheck
 
 npm 캐시를 모두 준비한 환경에서는 `npm ci --offline --ignore-scripts --no-audit --no-fund`를 사용합니다. 필요한 항목이 없으면 설치를 중단하며 외부망으로 우회하지 않습니다.
 
-의존성은 정확한 버전과 `package-lock.json`으로 고정합니다. 설치 훅은 실행하지 않습니다. 서버/클라이언트 SDK는 2.4.0, zod는 4.6.7, TypeScript는 7.0.2, `@types/node`는 24.19.2입니다. 별도 scanner·Inspector·telemetry 도구를 자동 설치하지 않습니다.
+의존성은 정확한 버전과 `package-lock.json`으로 고정합니다. 설치 훅은 실행하지 않습니다. 서버/클라이언트 SDK는 2.6.0, zod는 4.6.7, TypeScript는 7.1.2, `@types/node`는 24.19.2입니다. 별도 scanner·Inspector·telemetry 도구를 자동 설치하지 않습니다. SDK가 의존하는 `@opentelemetry/api`는 함께 설치되지만, 이 서버는 SDK의 `openTelemetry` 옵션을 켜지 않습니다.
 
 사용자가 승인한 다음 베이스 이미지가 실제 구성과 레이어를 포함한 상태로 로컬에 있어야 합니다. `prepare`는 base pull을 수행하지 않습니다.
 
