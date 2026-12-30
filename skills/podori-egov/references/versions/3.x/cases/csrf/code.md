@@ -1,3 +1,10 @@
+# 3.x CSRF configuration case code
+
+Each heading is the file name of the code block below it.
+
+## CsrfConfigTest.java
+
+```java
 import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -80,3 +87,41 @@ public final class CsrfConfigTest {
         if (failures != 0) System.exit(1);
     }
 }
+```
+
+## vulnerable.xml
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original assertion fragment; not a complete deployable Spring configuration. -->
+<!-- Intentionally vulnerable example for comparison. Do not deploy. -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:security="http://www.springframework.org/schema/security"
+       xmlns:egov-security="http://maven.egovframe.go.kr/schema/egov-security"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
+          http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security-4.2.xsd
+          http://maven.egovframe.go.kr/schema/egov-security http://maven.egovframe.go.kr/schema/egov-security/egov-security-3.10.0.xsd">
+    <egov-security:config csrf="false" csrfAccessDeniedUrl="/egovCSRFAccessDenied.do"
+        requestMatcherType="regex" xssProtection="true"
+        jdbcMapClass="egovframework.com.sec.security.common.EgovSessionMapping" />
+</beans>
+```
+
+## fixed.xml
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original assertion fragment; not a complete deployable Spring configuration. -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:security="http://www.springframework.org/schema/security"
+       xmlns:egov-security="http://maven.egovframe.go.kr/schema/egov-security"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
+          http://www.springframework.org/schema/security http://www.springframework.org/schema/security/spring-security-4.2.xsd
+          http://maven.egovframe.go.kr/schema/egov-security http://maven.egovframe.go.kr/schema/egov-security/egov-security-3.10.0.xsd">
+    <egov-security:config csrf="true" csrfAccessDeniedUrl="/egovCSRFAccessDenied.do"
+        requestMatcherType="regex" xssProtection="true"
+        jdbcMapClass="egovframework.com.sec.security.common.EgovSessionMapping" />
+</beans>
+```

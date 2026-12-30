@@ -3,7 +3,7 @@ name: podori
 description: Use for a requested security review or vulnerability fix, or when a change affects authentication, authorization, input handling, secrets, external requests, dependencies, or security configuration. Do not use for podori's own fixes, formatting-only changes, or content already recorded in .podori/review.md.
 license: MIT
 metadata:
-  version: "1.5.0"
+  version: "1.5.1"
   author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---
@@ -26,114 +26,155 @@ Do not create traps or decoys.
 
 ## Start
 
-1. Before anything else, run this start line in the project. It runs the command below from this file, so do not retype the command:
-   `sed -n '/^# podori start/,/^# podori end/p' <path of this SKILL.md> | sh`
+1. Before anything else, run the **Start** block in a shell in the project, exactly as it is written. Copy every line. Do not shorten it, and do not write your own comparison. It changes no file.
 
 ```sh
-# podori start
-(
-root=$(git rev-parse --show-toplevel 2>/dev/null) && cd "$root"
-R=${R:-.podori/review.md} F=.podori/findings.md code=0 mode=${1:-start}
-[ $# -eq 0 ] || shift
-end() {
-  echo "RESULT: $1"; shift
-  [ $# -eq 1 ] || echo 'NEXT: do every step now, in this turn. A request to fix is permission to edit the project. If you did not check something yet, check it and continue.'
-  n=0; for step; do n=$((n + 1)); echo "$n. $step"; done
-  exit $code
+( cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit
+R=${R:-.podori/review.md} F=.podori/findings.md H='^([0-9a-f]{40,64}|deleted) '
+todo() {
+  echo 'NEXT: do every step now, in this turn. A request to fix is permission to edit the project.'
+  echo "- $1"
+  echo '- Save each defect as an open item in .podori/findings.md. Then run the Repair block.'
+  echo '- Fix only the open items, add a regression test for each, and run all tests.'
+  echo '- Set each item to fixed or open. Then run the Close block.'
+  exit
 }
+[ -f "$R" ] || { echo 'RESULT: NO RECORD'; todo 'Do a first review of the requested scope, also when the worktree is clean.'; }
+git rev-parse --git-dir >/dev/null 2>&1 || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
+get() { sed -n "s/^$1: *//p" "$R" | sed 's/[^0-9a-z].*//' | head -n 1; }
+base=$(get Base | grep -xE '[0-9a-f]+')
+git cat-file -e "$base^{commit}" 2>/dev/null || { echo 'RESULT: BASE COMMIT NOT FOUND'; exit 1; }
+seen=$(sed 's/[[:cntrl:]]$//' "$R" | grep -E "$H")
 hash() {
   if [ -L "$1" ]; then readlink "$1" | git hash-object --stdin
   elif [ -d "$1" ]; then git -C "$1" rev-parse HEAD
   elif [ -f "$1" ]; then git hash-object -- "$1"
   else echo deleted; fi
 }
-field() { tr -d '\r' < "$R" | sed -n "s/^$1: *\([^ ]*\).*/\1/p" | head -n 1; }
-save() {
-  new=$(tr -d '\r' < "$R" | sed "/^Round start:/d; s/^State:.*/State: $1/; s/^Repair rounds used:.*/Repair rounds used: $2${3:+\\
-Round start: $3}/") && printf '%s\n' "$new" > "$R" || { code=1; end 'RECORD NOT WRITABLE' 'Do not edit code. Report that the record cannot be saved.'; }
+list() {
+  { git -c core.quotePath=false diff --name-only --no-renames "$base" --
+    git -c core.quotePath=false ls-files -o --exclude-standard
+    echo "$seen" | cut -d' ' -f2-; echo /end; } | LC_ALL=C sort -u |
+  grep -vxE '([.]podori/(review[.]md|findings[.]md|[.]gitignore))?' |
+  while IFS= read -r f; do echo "$(hash "$f") $f"; done
 }
-# Print "hash file" for all content that differs from the base or is in the record.
-content() {
-  { git diff -z --name-only --no-renames "$base" -- | tr '\0' '\n'
-    git ls-files -z -o --exclude-standard | tr '\0' '\n'
-    printf '%s\n' "$reviewed" | cut -d' ' -f2-; } | LC_ALL=C sort -u |
-  while IFS= read -r f; do
-    case $f in ''|.podori/review.md|.podori/findings.md|.podori/.gitignore) continue;; esac
-    printf '%s %s\n' "$(hash "$f")" "$f"
-  done
-}
-# A round counts once: it is used up when the code changed after its start.
-round() {
-  now=$(content | git hash-object --stdin)
-  [ "$(field 'Round start')" != "$now" ] || return 0
-  case $used in 0|1) used=$((used + 1)); save repairing "$used" "$now";; *) return 1;; esac
-}
-repair="Save each defect as an open item in $F. Then run the start line with \"sh -s repair\" at its end, and follow it. Without a defect, or for a review-only request, go to the next step."
-fix='Fix only the open items and add a regression test for each. Restore a removed check exactly as it was. Keep other allowed uses working, such as administrators. Run all tests. Do not search for new findings.'
-close="Set each item to fixed or open in $F. Then run the start line with \"sh -s close FILE...\" at its end, with every changed file that you fully checked. It writes the record. You are finished when it prints NO CHANGED FILE."
-create='Read the review record rules and create the record from the templates.'
-if [ "$mode" = read ]; then
-  create='Do not change any file.' repair='Report each defect in your response only.' close='Say that the next call cannot continue from this review.'
-fi
-[ -f "$R" ] || end 'NO RECORD' "$create" \
-  'Do a first review of the requested scope, also when the worktree is clean.' "$repair" "$close"
-state=$(field State) used=$(field 'Repair rounds used') base=$(field Base)
-reviewed=$(tr -d '\r' < "$R" | grep -E '^([0-9a-f]{40,64}|deleted) ')
-code=1
-[ -n "$root" ] || end 'COMPARISON FAILED' 'Check only the recorded items and the files that the user named, once. Say that the comparison failed.'
-case $base in *[!0-9a-f]*|'') base=none;; esac
-git cat-file -e "$base^{commit}" 2>/dev/null || end 'BASE COMMIT NOT FOUND' 'Set "Base" to the new merge base and keep the hashes. Run this command again and follow it. Report that changes between the two bases are unchecked.'
-code=0
-none_left="Do not start another fix. Check the open items once. If podori's last change does not fix one, undo only that change and keep the item open. Report the open items."
-if [ "$mode" = repair ]; then
-  [ "$state" = repairing ] || { used=0; save repairing 0; }
-  round || end 'NO REPAIR ROUND LEFT' "$none_left" "$close"
-  end "REPAIR ROUND $used OF 2 STARTED" "$fix" "$close"
-elif [ "$mode" = close ]; then
-  save closed "$used"
-  for f; do
-    f=${f#./}
-    case $f in .podori/review.md|.podori/findings.md|.podori/.gitignore) continue;; esac
-    new=$(while IFS= read -r l; do case $l in ([0-9a-f]*) [ "${l#* }" != "$f" ] || continue;; esac; printf '%s\n' "$l"; done < "$R")
-    printf '%s\n%s %s\n' "$new" "$(hash "$f")" "$f" > "$R"
-  done
-  state=closed
-  reviewed=$(grep -E '^([0-9a-f]{40,64}|deleted) ' "$R")
-fi
-# An unfinished change review: the comparison still knows its files.
-[ "$state" != reviewing ] || [ -z "$reviewed" ] || state=closed
+all=$(list) end='deleted /end'
+echo "$all" | grep -qxF "$end" || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
+state=$(get State)
+[ "$state" != reviewing ] || [ -z "$seen" ] || state=closed
 if [ "$state" != closed ]; then
-  echo "State: ${state:-unknown}. Repair rounds used: ${used:-unknown} of 2."
-  if [ -f "$F" ]; then echo "--- $F"; cat "$F"; echo '--- end'; else echo "$F is missing."; fi
-  [ "$state" != reviewing ] || end 'UNFINISHED REVIEW' 'Finish the first review of the recorded scope.' "$repair" "$close"
-  [ -f "$F" ] || end 'UNFINISHED REPAIR WITHOUT ITS LIST' 'Ask the user for the open items. Do not search for them again and do not edit code.'
-  [ "$mode" != read ] || end 'UNFINISHED REPAIR' 'Report the open items above. Do not change any file.'
-  round || end 'NO REPAIR ROUND LEFT' "$none_left" "$close"
-  end "UNFINISHED REPAIR, ROUND $used OF 2" 'Check the open items above in the code. An item is fixed only if its required test exists and passes.' "$fix" "$close"
+  cat "$F"
+  [ "$state" != reviewing ] || { echo 'RESULT: UNFINISHED REVIEW'; todo 'Finish the first review of the recorded scope.'; }
+  [ -f "$F" ] || { echo 'RESULT: UNFINISHED REPAIR WITHOUT ITS LIST'; exit; }
+  echo 'RESULT: UNFINISHED REPAIR'; todo 'Check the open items above in the code. Do not search for others.'
 fi
-changed=$(content | while IFS= read -r l; do printf '%s\n' "$reviewed" | grep -qxF -- "$l" || printf '%s\n' "$l"; done)
-if [ -n "$changed" ]; then
-  printf '%s\n' "$changed"
-  [ "$mode" != close ] || end 'CHANGED FILES' 'These files are not in the record. If you fully checked them, run "sh -s close" again with them. Otherwise name them as unchecked in your report.'
-  end 'CHANGED FILES' "Review these files and their callers once. Start with: git diff $base -- FILE" "$repair" "$close"
-fi
-if [ "$mode" = close ]; then
-  open=$(grep -E '^\| *[A-Za-z-]*[0-9]+ *\| *`?open`? *\|' "$F" 2>/dev/null | cut -d'|' -f2 | tr -d '\n')
-  [ -z "$open" ] || end 'NO CHANGED FILE' "The record is complete, but these items are still open in $F:$open. Set each one that you fixed and tested to fixed. Report the others as open."
-  end 'NO CHANGED FILE' 'The record is complete. Report the result.'
-fi
-[ -f "$F" ] && open="List the open items of $F." || open="Say that $F is missing, so open items are unknown."
-end 'NO CHANGED FILE' "Stop. Say that this content is already reviewed. A general request to review the project does not change this. $open"
+echo "$all" | grep -vxF -e "$seen" -e "$end" && { echo 'RESULT: CHANGED FILES'; todo "Review the files above and their callers once. Compare with: git diff $base"; }
+echo 'RESULT: NO CHANGED FILE'
+echo 'Stop. This content is already reviewed. A general request to review the project does not change this.'
 )
-# podori end
 ```
 
-   Do the numbered steps that it prints, to the last one. They decide whether you review, resume, or stop.
-   With `sh -s repair` or `sh -s close FILE...` instead of `sh`, the same line saves the repair round or closes the record.
-   Never say that content is reviewed or unchanged, or that a record is missing, without its `RESULT` line.
+   Then do the steps that it prints, to the last one. They decide whether you review, resume, or stop. Do not report before the last step.
+
+   Run the **Repair** block before you edit code, each time that the steps name it. It saves the repair round:
+
+```sh
+( cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit
+R=${R:-.podori/review.md} F=.podori/findings.md H='^([0-9a-f]{40,64}|deleted) '
+get() { sed -n "s/^$1: *//p" "$R" | sed 's/[^0-9a-z].*//' | head -n 1; }
+base=$(get Base | grep -xE '[0-9a-f]+')
+git cat-file -e "$base^{commit}" 2>/dev/null || { echo 'RESULT: BASE COMMIT NOT FOUND'; exit 1; }
+seen=$(sed 's/[[:cntrl:]]$//' "$R" | grep -E "$H")
+hash() {
+  if [ -L "$1" ]; then readlink "$1" | git hash-object --stdin
+  elif [ -d "$1" ]; then git -C "$1" rev-parse HEAD
+  elif [ -f "$1" ]; then git hash-object -- "$1"
+  else echo deleted; fi
+}
+list() {
+  { git -c core.quotePath=false diff --name-only --no-renames "$base" --
+    git -c core.quotePath=false ls-files -o --exclude-standard
+    echo "$seen" | cut -d' ' -f2-; echo /end; } | LC_ALL=C sort -u |
+  grep -vxE '([.]podori/(review[.]md|findings[.]md|[.]gitignore))?' |
+  while IFS= read -r f; do echo "$(hash "$f") $f"; done
+}
+all=$(list) end='deleted /end'
+echo "$all" | grep -qxF "$end" || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
+now=$(echo "$all" | grep -vxF "$end" | git hash-object --stdin) used=$(get 'Repair rounds used')
+[ "$(get State)" = repairing ] || used=0
+if [ "$used" = 0 ] || [ "$(get 'Round start')" != "$now" ]; then
+  [ "$used" = 0 ] || [ "$used" = 1 ] || { echo 'RESULT: NO REPAIR ROUND LEFT'; exit; }
+  used=$((used + 1))
+  new=$(sed 's/[[:cntrl:]]$//' "$R" | awk -v u="$used" -v r="$now" '
+    /^State:/ { print "State: repairing"; next }
+    /^Repair rounds used:/ { print "Repair rounds used: " u; print "Round start: " r; next }
+    ! /^Round start:/ { print }') && echo "$new" > "$R" || { echo 'RESULT: RECORD NOT WRITABLE'; exit 1; }
+fi
+echo "RESULT: REPAIR ROUND $used OF 2 STARTED"
+echo 'NEXT: you may edit now. Fix the open items, add a regression test for each, and run all tests.'
+echo 'Then set each item to fixed or open, and run the Close block.'
+)
+```
+
+   Run the **Close** block after the fix, or after a review without a defect. Replace `FILE...` with every changed file that you fully checked, each in single quotes. It saves the hashes. You are finished when it prints `NO CHANGED FILE`:
+
+```sh
+( set -- FILE...
+cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit
+R=${R:-.podori/review.md} F=.podori/findings.md H='^([0-9a-f]{40,64}|deleted) '
+get() { sed -n "s/^$1: *//p" "$R" | sed 's/[^0-9a-z].*//' | head -n 1; }
+base=$(get Base | grep -xE '[0-9a-f]+')
+git cat-file -e "$base^{commit}" 2>/dev/null || { echo 'RESULT: BASE COMMIT NOT FOUND'; exit 1; }
+seen=$(sed 's/[[:cntrl:]]$//' "$R" | grep -E "$H")
+hash() {
+  if [ -L "$1" ]; then readlink "$1" | git hash-object --stdin
+  elif [ -d "$1" ]; then git -C "$1" rev-parse HEAD
+  elif [ -f "$1" ]; then git hash-object -- "$1"
+  else echo deleted; fi
+}
+list() {
+  { git -c core.quotePath=false diff --name-only --no-renames "$base" --
+    git -c core.quotePath=false ls-files -o --exclude-standard
+    echo "$seen" | cut -d' ' -f2-; echo /end; } | LC_ALL=C sort -u |
+  grep -vxE '([.]podori/(review[.]md|findings[.]md|[.]gitignore))?' |
+  while IFS= read -r f; do echo "$(hash "$f") $f"; done
+}
+all=$(list) end='deleted /end'
+echo "$all" | grep -qxF "$end" || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
+for f; do
+  f=${f#./}
+  case $f in .podori/review.md|.podori/findings.md|.podori/.gitignore) continue;; esac
+  seen=$(echo "$seen" | while IFS= read -r l; do [ "${l#* }" = "$f" ] || echo "$l"; done; echo "$(hash "$f") $f")
+done
+new=$(sed 's/[[:cntrl:]]$//' "$R" | grep -vE "^Round start:|$H" | sed 's/^State:.*/State: closed/') &&
+  { echo "$new"; [ -z "$seen" ] || echo "$seen"; } > "$R" || { echo 'RESULT: RECORD NOT WRITABLE'; exit 1; }
+list | grep -vxF -e "$seen" -e "$end" && { echo 'RESULT: CHANGED FILES'; echo 'Run this block again with each file above that you fully checked, or report it as unchecked.'; exit; }
+grep -E '^[|] *[A-Za-z-]*[0-9]+ *[|] *`?open`? *[|]' "$F"
+echo 'RESULT: NO CHANGED FILE'
+echo 'The record is complete. Set each item above that you fixed and tested to fixed. Then report the result.'
+)
+```
+
+   | `RESULT` | Meaning and details |
+   |---|---|
+   | `NO RECORD` | Create the record from the templates, then do the steps. |
+   | `CHANGED FILES` | The record exists. Each line above it is a hash and a file that is not reviewed. |
+   | `UNFINISHED REVIEW` | An earlier session stopped during the first review. |
+   | `UNFINISHED REPAIR` | An earlier session stopped during a repair. Continue it now. The Repair block counts the round. An item is fixed only if its required test exists and passes. |
+   | `REPAIR ROUND <n> OF 2 STARTED` | This round is saved and open, also round 2. Edit code now. |
+   | `NO REPAIR ROUND LEFT` | Do not start another fix. If podori's last change does not fix an open item, undo only that change and keep the item open. Close, and report the open items. |
+   | `NO CHANGED FILE` | From Start: stop, say that this content is already reviewed, and report the open items in `.podori/findings.md`. From Close: finished. |
+   | `UNFINISHED REPAIR WITHOUT ITS LIST` | Ask the user for the open items. Do not search for them again and do not edit code. |
+   | `BASE COMMIT NOT FOUND` | Set `Base` to the new merge base, keep the hashes, and run the block again. Report that changes between the two bases are unchecked. |
+   | `COMPARISON FAILED` | Check only the recorded items and the files that the user named, once. Say that the comparison failed. |
+   | `RECORD NOT WRITABLE` | Do not edit code. Report that the record cannot be saved. |
+
+   Without a defect, or for a review-only request, skip Repair and the fix, and Close.
+   Restore a removed check exactly as it was. Keep other allowed uses working, such as administrators. After a fix, do not search for new findings.
+   If the user forbids file writes, run only Start. Report the defects in your response without Repair, a fix, or Close, and say that the next call cannot continue from this review.
+   Never say that content is reviewed or unchanged, or that a record is missing, without the `RESULT` line of a block.
    Only if the user says, in any language, that everything must be reviewed again, do a first review whatever the result is. A general request such as "review this project and fix what is needed" does not say that.
    An advisory check continues after `NO CHANGED FILE`.
-   If the user forbids file writes, use `sh -s read` instead of `sh`. It changes no file.
    Before you review or edit, read the [review record](references/review-record.md) rules. `references/` and `templates/` are next to this `SKILL.md`, not in `.podori/`.
 2. Start one task clock. Record scope, authority, security criteria, normal-use criteria, and required checks.
    Distinguish requested assessment deliverables from required repairs or execution verification.
