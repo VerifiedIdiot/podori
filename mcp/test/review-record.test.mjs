@@ -7,16 +7,22 @@ import { join, resolve } from 'node:path';
 
 const skill = name => resolve('..', 'skills', name);
 const reference = readFileSync(join(skill('podori'), 'references/review-record.md'), 'utf8');
-// Run the documented start line itself, so the document and this test cannot drift apart.
+// Run the documented block itself, so the document and this test cannot drift apart.
 const main = readFileSync(join(skill('podori'), 'SKILL.md'), 'utf8');
-const [, startLine] = main.match(/^   `(sed -n .+ \| sh)`$/m);
-const command = startLine.replace('<path of this SKILL.md>', `'${join(skill('podori'), 'SKILL.md')}'`);
+const block = text => text.match(/^```sh\n(\(\nset -- start\n[\s\S]+?\n\)\n)```$/m)[1];
+const command = block(main);
+// Agents run the block in the user's shell. CI has no zsh.
+const shells = ['bash', 'dash', 'zsh'].filter(shell => spawnSync(shell, ['-c', ':']).status === 0);
 
 function repository(run) {
+  for (const shell of shells) repositoryIn(shell, run);
+}
+
+function repositoryIn(shell, run) {
   const root = mkdtempSync(join(tmpdir(), 'podori-record-')), repo = join(root, 'repo');
   const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
   const at = cwd => {
-    const sh = (script, extra) => spawnSync('sh', ['-c', script], { cwd, env: { ...env, ...extra }, encoding: 'utf8' });
+    const sh = (script, extra) => spawnSync(shell, ['-c', script], { cwd, env: { ...env, ...extra }, encoding: 'utf8' });
     const git = (...args) => {
       const result = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'protocol.file.allow=always', ...args], { cwd, env, encoding: 'utf8' });
       assert.equal(result.status, 0, `git ${args.join(' ')}\n${result.stderr}`);
@@ -24,12 +30,12 @@ function repository(run) {
     };
     const write = (file, text) => writeFileSync(join(cwd, file), text);
     const read = file => readFileSync(join(cwd, file), 'utf8');
-    const start = (args = '', extra) => {
-      const result = sh(args ? `${command} -s ${args}` : command, extra);
+    const start = (args = 'start', extra) => {
+      const result = sh(command.replace('set -- start', `set -- ${args}`), extra);
       return { ...result, result: result.stdout.match(/^RESULT: (.+)$/m)?.[1] };
     };
     const changed = extra => {
-      const { stdout, stderr, result, status } = start('', extra), files = stdout.split('\nRESULT: ')[0].split('\n');
+      const { stdout, stderr, result, status } = start('start', extra), files = stdout.split('\nRESULT: ')[0].split('\n');
       assert.equal(status, 0, stdout + stderr);
       if (result === 'NO CHANGED FILE') return [];
       assert.equal(result, 'CHANGED FILES', stdout + stderr);
@@ -62,7 +68,7 @@ function repository(run) {
   }
 }
 
-test('RR01: the start line lists exactly the content that is not reviewed', () => {
+test('RR01: the start block lists exactly the content that is not reviewed', () => {
   repository(({ cwd, git, write, read, changed, record, commit, sh }, at, root) => {
     assert.deepEqual(changed(), [], 'first record');
     git('switch', '-qc', 'fix');
@@ -147,12 +153,12 @@ test('RR01: the start line lists exactly the content that is not reviewed', () =
   });
 });
 
-test('RR02: the start line never reports content as reviewed when it did not compare', () => {
+test('RR02: the start block never reports content as reviewed when it did not compare', () => {
   repository(({ cwd, write, read, start, git }, at, root) => {
     const record = read('.podori/review.md');
     for (const base of ['0'.repeat(39) + '1', '', '<commit>', git('rev-parse', 'HEAD:auth.js')]) {
       write('.podori/review.md', record.replace(/^Base: .*/m, `Base: ${base}`));
-      for (const mode of ['', 'read', 'repair', 'close auth.js']) {
+      for (const mode of ['start', 'read', 'repair', 'close auth.js']) {
         const before = read('.podori/review.md'), { status, result } = start(mode);
         assert.notEqual(status, 0);
         assert.equal(result, 'BASE COMMIT NOT FOUND');
@@ -166,9 +172,7 @@ test('RR02: the start line never reports content as reviewed when it did not com
     assert.equal(plain.start().result, 'COMPARISON FAILED');
     assert.notEqual(plain.start().status, 0);
     rmSync(join(cwd, '.podori/review.md'));
-    const { result, stdout } = start();
-    assert.equal(result, 'NO RECORD');
-    assert.match(stdout, /Do a first review .* also when the worktree is clean/);
+    assert.equal(start().result, 'NO RECORD');
   });
 });
 
@@ -180,7 +184,7 @@ test('RR04: a resumed review continues, and only a code change uses up a repair 
     assert.equal(rounds(), 'State: reviewing 0');
 
     assert.equal(start('repair').result, 'REPAIR ROUND 1 OF 2 STARTED');
-    for (const mode of ['', '', 'repair']) start(mode);
+    for (const mode of ['start', 'start', 'repair']) start(mode);
     assert.equal(rounds(), 'State: repairing 1', 'starting again without a code change');
     assert.equal(start().result, 'UNFINISHED REPAIR, ROUND 1 OF 2');
 
@@ -188,22 +192,17 @@ test('RR04: a resumed review continues, and only a code change uses up a repair 
     assert.equal(start().result, 'UNFINISHED REPAIR, ROUND 2 OF 2');
     assert.equal(start().result, 'UNFINISHED REPAIR, ROUND 2 OF 2', 'the second round continues too');
     write('auth.js', 'second try\n');
-    for (const mode of ['', 'repair', '']) {
-      const { result, stdout } = start(mode);
-      assert.equal(result, 'NO REPAIR ROUND LEFT', 'no third round');
-      assert.match(stdout, /Report the open items/);
-      assert.doesNotMatch(stdout, /Fix only the open items/);
-    }
+    for (const mode of ['start', 'repair', 'start']) assert.equal(start(mode).result, 'NO REPAIR ROUND LEFT', 'no third round');
     assert.match(start().stdout, /^\| F1 \| open \| secret \|$/m, 'the open items are shown');
     assert.equal(rounds(), 'State: repairing 2');
 
     const closed = start('close auth.js .podori/review.md .podori/findings.md .podori/.gitignore');
     assert.equal(closed.result, 'NO CHANGED FILE');
-    assert.match(closed.stdout, /still open in \.podori\/findings\.md: F1/);
+    assert.match(closed.stdout, /^\| F1 \| open \|/m);
     assert.equal(rounds(), 'State: closed 2');
     assert.doesNotMatch(read('.podori/review.md'), /^\w+ \.podori|^Round start/m);
     write('.podori/findings.md', '| F1 | fixed | open redirect |\n');
-    assert.doesNotMatch(start('close').stdout, /still open/);
+    assert.doesNotMatch(start('close').stdout, /F1/);
     write('other.js', 'not reviewed\n');
     assert.equal(start('close').result, 'CHANGED FILES', 'close names a file that it does not cover');
     assert.deepEqual(changed(), ['other.js']);
@@ -223,9 +222,8 @@ test('RR04: a resumed review continues, and only a code change uses up a repair 
 test('RR05: read mode changes no file', () => {
   repository(({ cwd, write, read, start, set }) => {
     const check = expected => {
-      const before = read('.podori/review.md'), { result, stdout } = start('read');
+      const before = read('.podori/review.md'), { result } = start('read');
       assert.equal(result, expected);
-      assert.doesNotMatch(stdout, /sh -s (repair|close)|Save each defect|create the record/);
       assert.equal(read('.podori/review.md'), before);
     };
     check('NO CHANGED FILE');
@@ -241,15 +239,15 @@ test('RR05: read mode changes no file', () => {
   });
 });
 
-const block = text => text.match(/^```sh\n(# podori start\n[\s\S]+?# podori end\n)```$/m)[1];
-
-test('RR03: both skills carry the same start command, review record, its template and the narrow trigger', () => {
+test('RR03: both skills carry the same start block, review record, its template and the narrow trigger', () => {
   for (const name of ['podori', 'podori-egov']) {
     const text = file => readFileSync(join(skill(name), file), 'utf8');
     assert.equal(text('references/review-record.md'), reference, `${name} must use the same record rules`);
     assert.match(text('templates/review-record.md'), new RegExp(`^Criteria: ${name} <version>$`, 'm'));
-    assert.equal(block(text('SKILL.md')), block(main), `${name} must use the same start command`);
-    assert.ok(text('SKILL.md').includes(startLine));
+    assert.equal(block(text('SKILL.md')), block(main), `${name} must use the same start block`);
+    const steps = text('SKILL.md').match(/^   \| `RESULT` \| Steps \|\n[\s\S]+?\n\n/m)[0];
+    assert.equal(steps, main.match(/^   \| `RESULT` \| Steps \|\n[\s\S]+?\n\n/m)[0], `${name} must use the same steps`);
+    for (const [, result] of block(main).matchAll(/finish ["']([A-Z ]+[A-Z])/g)) assert.ok(steps.includes(`\`${result}`), `No steps for ${result}`);
     const description = text('SKILL.md').match(/^description: (.+)$/m)[1];
     assert.ok(description.length <= 1024);
     assert.match(description, /Do not use for podori's own fixes, .*\.podori\/review\.md\.$/);

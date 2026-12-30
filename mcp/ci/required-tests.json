@@ -66,15 +66,15 @@
     },
     {
       "file": "test/review-record.test.mjs",
-      "name": "RR01: the start line lists exactly the content that is not reviewed"
+      "name": "RR01: the start block lists exactly the content that is not reviewed"
     },
     {
       "file": "test/review-record.test.mjs",
-      "name": "RR02: the start line never reports content as reviewed when it did not compare"
+      "name": "RR02: the start block never reports content as reviewed when it did not compare"
     },
     {
       "file": "test/review-record.test.mjs",
-      "name": "RR03: both skills carry the same start command, review record, its template and the narrow trigger"
+      "name": "RR03: both skills carry the same start block, review record, its template and the narrow trigger"
     },
     {
       "file": "test/review-record.test.mjs",

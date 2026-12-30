@@ -166,6 +166,11 @@ test('PKG09: the skills-only ZIP holds the manifest, license, README and complet
       assert.doesNotMatch(text, /podori-sandbox/, `${name} mentions a skill that is not in the package`);
       if (/\.md$/.test(name)) for (const [, target] of text.matchAll(/\]\(([^)#:]+)(#[^)]*)?\)/g))
         assert.ok(existsSync(join(files, name, '..', target)), `Broken link in ${name}: ${target}`);
+      // The directory also refuses a file that a document names in a shell or interpreter command.
+      if (/\.md$/.test(name)) for (const [code] of text.matchAll(/^ *```[\s\S]*?^ *```|`[^`\n]+`/gm)) {
+        const file = packed.map(path => path.split('/').at(-1)).find(file => code.replace(/^ *```.*/, '').split(/[^\w.-]+/).includes(file));
+        assert.ok(!file || !/(^|[\s`|;&(/])(ba|da|z|k)?sh\b|\b(source|eval|exec|node|deno|bun|python[\d.]*|perl|ruby|php|java|awk|sed)\s|(^|[\s`;&])\.\s/m.test(code.replace(/^ *```.*/, '')), `${name} passes ${file} to a shell or interpreter: ${code}`);
+      }
     }
     assert.ok(size <= 500 * 1024, `Files other than images hold ${size} bytes, over 500 KiB`);
   } finally {
