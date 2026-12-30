@@ -82,7 +82,7 @@
     },
     {
       "file": "test/review-record.test.mjs",
-      "name": "RR05: read mode changes no file"
+      "name": "RR05: the start block changes no file"
     },
     {
       "file": "test/rootfs-probe.test.mjs",
