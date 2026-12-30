@@ -39,7 +39,7 @@ npm run typecheck
 
 With a complete npm cache, use `npm ci --offline --ignore-scripts --no-audit --no-fund`. Missing entries stop installation without an external-network fallback.
 
-Exact versions and `package-lock.json` pin dependencies. Install hooks do not run. The server/client SDK version is 2.4.0. Other versions are zod 4.6.7, TypeScript 7.0.2, and `@types/node` 24.19.2. The package does not automatically install separate scanners, Inspector, or telemetry tools.
+Exact versions and `package-lock.json` pin dependencies. Install hooks do not run. The server/client SDK version is 2.6.0. Other versions are zod 4.6.7, TypeScript 7.1.2, and `@types/node` 24.19.2. The package does not automatically install separate scanners, Inspector, or telemetry tools. The SDK depends on `@opentelemetry/api`, but this server does not turn on the SDK `openTelemetry` option.
 
 The following user-approved base image must exist locally with its actual configuration and layers. `prepare` does not pull the base image.
 
