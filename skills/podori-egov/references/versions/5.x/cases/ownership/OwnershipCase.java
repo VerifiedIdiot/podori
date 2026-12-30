@@ -37,7 +37,8 @@ public final class OwnershipCase {
         db.save(new Target(saved.id(), saved.owner(), saved.attachment(), input.title()));
     }
 
-    // Wrong: request-controlled ownership, admin bypass, and mutation/attachment identities.
+    // Intentionally vulnerable example for the test. Do not copy.
+    // Request-controlled ownership, admin bypass, and mutation/attachment identities.
     static void vulnerable(Actor actor, Store db, Input input) {
         Target saved = db.rows.get(input.lookupId());
         if (actor == null || actor.uniqueId() == null || saved == null

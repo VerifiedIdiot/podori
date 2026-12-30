@@ -6,7 +6,7 @@ Before inspection, record the source identity and work budget.
 Before execution, freeze required report IDs, approved scenarios, expected observations, and mandatory checks.
 Record the contract in the [verification report](../templates/verification-report.md).
 Keep the contract revision separate from result updates.
-Use only the bundled fixture and registered scenarios.
+Use only the approved target: the bundled fixture with its registered scenarios, or the approved project command.
 A report or reviewer cannot issue approval or expand supported targets.
 
 ## Work budget

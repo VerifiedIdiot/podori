@@ -17,7 +17,7 @@ A missing required freshness check blocks its dependent verdict, not unrelated a
 3. Record its origin, sources, integrity digest, export date, import date, and ecosystem coverage.
 4. Compare the export date with the approved maximum age.
    Without an approved limit, report the age without a freshness claim.
-5. Disable remote queries, database updates, telemetry, and implicit pulls before each tool call.
+5. Run each tool offline, without remote queries, database updates, usage reports, or implicit pulls.
 6. Match exact components against the snapshot with prepared tools.
 7. Parse and filter records with prepared tools before model context receives the result.
 8. Preserve source identifiers, publication dates, modification dates, and exact target matches.

@@ -10,7 +10,7 @@ metadata:
 
 # podori-egov
 
-Attacker-perspective eGovFrame review, fixes, and regression tests.
+Defensive eGovFrame review from an attacker's point of view, with fixes and regression tests.
 No other podori skill is required or invoked.
 
 ## Scope
