@@ -4,7 +4,7 @@
 
 **App-specific traps and isolated security tests, with your usual AI agent.**
 
-[한국어 안내](README.md) | English · `1.4.0`
+[한국어 안내](README.md) | English · `1.5.0`
 
 podori gives your usual AI coding agent skills for security reviews, repairs, and tests. It also guides app-specific trap implementation and runs test code in the isolation you pick: a container, gVisor, or Kata.
 
@@ -14,9 +14,28 @@ podori gives your usual AI coding agent skills for security reviews, repairs, an
 
 Review weaknesses in authorization and input validation. Repair verified issues with the project’s conventions. The agent writes a failing test first, then checks that the same test passes after the fix and that existing features still work.
 
-Every run leaves one record in a fixed format. The boundaries it reviewed, the fixes, and the test results before and after the fix sit in the same place each time.
+Every review leaves a record in a fixed format. The boundaries it reviewed, the fixes, and the test results before and after the fix sit in the same place each time.
 
 You can also request a review without code changes.
+
+### Reviews and fixes that come to an end
+
+`podori` and `podori-egov` store content hashes of the reviewed files in `.podori/review.md` in your repository. The next call reviews only the files whose content differs from the record, and stops at once if there are none. After a fix, the agent checks only that fix. An item that two repair rounds do not solve stays `open`, and the work stops. Other sessions and other agents continue from the same record.
+
+If the agent finds an existing problem that the change did not cause, it reports it at the top of the result and does not fix it. Ask for that fix by name.
+
+| File | Content | Commit |
+|---|---|---|
+| `.podori/review.md` | Hashes of reviewed content and the repair count | Together with the fix |
+| `.podori/findings.md` | Vulnerability locations and states, and the unchecked scope | Never (listed in `.podori/.gitignore`) |
+
+**A vulnerability that the first review misses is not looked for again until related code changes.** To review everything again, ask for it:
+
+```text
+Run a full review again with podori
+```
+
+Ask for a full review at important points, such as before a release. The comparison uses Git. If the agent cannot run Git commands, it checks only the recorded items and the files that you name, once.
 
 ## Turn suspicious interactions into a response
 
@@ -72,7 +91,7 @@ podori is a plugin that follows the open [Agent Plugins 1.0](https://agent-plugi
 | Gemini CLI | `gemini extensions install https://github.com/VerifiedIdiot/podori` | `gemini extensions update podori` | Ask for it, such as `Review this with the podori skill` | Install and update tested with a branch ref |
 | GitHub Copilot CLI | `copilot plugin marketplace add VerifiedIdiot/podori`<br>`copilot plugin install podori@podori` | `copilot plugin update podori` | `/podori` | Documentation only |
 
-The calls use the `podori` skill as the example. The tests ran on macOS and checked that the agent lists all five skills. For the agents checked in the documentation only, the actual call can differ. Gemini CLI installs the latest GitHub Release, so it needs release `v1.4.0` or later.
+The calls use the `podori` skill as the example. The tests ran on macOS and checked that the agent lists all five skills. For the agents checked in the documentation only, the actual call can differ. Gemini CLI installs the latest GitHub Release, so it needs release 1.4.0 or later.
 
 Start a new session after the install. Then invoke the skill that you need in the target project. Each skill works independently.
 
@@ -88,7 +107,7 @@ The plugin does not register or start an MCP server. `podori-sandbox` requires s
 
 ### Copy a skill folder yourself
 
-For a single skill, or for an agent without plugin support, copy the **complete skill folder** from release tag `v1.4.0` into your agent's skill directory. Of the agents above, Claude Code reads `.claude/skills/` in the project and the other five read `.agents/skills/`. Copied skills have no `podori:` prefix.
+For a single skill, or for an agent without plugin support, copy the **complete skill folder** from release tag `v1.5.0` into your agent's skill directory. Of the agents above, Claude Code reads `.claude/skills/` in the project and the other five read `.agents/skills/`. Copied skills have no `podori:` prefix.
 
 ```text
 /podori-trap

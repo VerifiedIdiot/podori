@@ -8,8 +8,7 @@ For ordinary feature work, use a concise task record with scope, conventions, se
 Create the applicable record before application edits.
 Do not fabricate vulnerability findings for feature work.
 Without write authority, include required report and coverage fields in the response.
-Otherwise, use the approved project or host artifact location.
-Keep records outside application source unless the project specifies otherwise.
+Otherwise, write the report and its coverage record to `.podori/findings.md` under the [review record](review-record.md) rules.
 When a template leaves the package, resolve its links to the approved installed references or accompanying local copies.
 Link companion reports and coverage records to their actual output paths.
 Do not preserve package-relative links that fail from the output directory.
@@ -22,7 +21,6 @@ Separate source-supported candidates, proposed work, and executed test results.
 Only authorized feature work and evidence-confirmed vulnerability fixes enter executable work.
 Reports grant no execution or change authority.
 Block approval/evidence-dependent items without blocking unrelated authorized work.
-Before each change, compare current source and assumptions against the applicable records.
 Revalidate affected required items only when their source, assumptions, or evidence materially change.
 Update actual changes, results, exceptions, and unresolved checks in the same records.
 Preserve resolved items' original evidence.
@@ -43,8 +41,7 @@ For security assessments, populate report coverage for every material attack pat
 Use `open`, `reviewed`, `deferred`, or `out_of_scope`.
 Require source traces and control checks for `reviewed`, even with unresolved defects.
 Record reasons and next checks for deferred/excluded paths.
-Compare reused records with current source and assumptions.
-Reopen changed paths and unresolved checks.
+Reopen only the files that the [review record](review-record.md) comparison lists.
 Empty results or incomplete coverage do not prove safety.
 
 ## Finding evidence

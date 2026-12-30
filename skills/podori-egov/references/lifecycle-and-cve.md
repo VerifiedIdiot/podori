@@ -24,6 +24,7 @@ Record advisory identifiers, snapshot dates, exposure evidence, and exception ow
 | Gate | Action |
 |---|---|
 | Start | Assess affected boundaries and evidence freshness. |
+| New advisory, unchanged code | Compare the new snapshot with component versions only. Do not review the code again. |
 | Dependency/boundary change | Repeat affected checks and regression tests. |
 | Completion/release | Inspect diff, exact artifacts, and actual results. |
 | Advisory import | Verify source, integrity, date, and affected inventory. |

@@ -1,9 +1,9 @@
 ---
 name: podori
-description: Use when application or web code changes. It covers security code review, vulnerability fixes, and regression tests.
+description: Use for a requested security review or vulnerability fix, or when a change affects authentication, authorization, input handling, secrets, external requests, dependencies, or security configuration. Do not use for podori's own fixes, formatting-only changes, or content already recorded in .podori/review.md.
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---
@@ -15,7 +15,7 @@ No other podori skill is required or invoked.
 
 ## Scope
 
-A skill-only invocation requests current-project review, necessary fixes, and tests.
+A skill-only invocation requests review of content that the review record does not cover, necessary fixes, and tests.
 Derive routine scope from project instructions, source, configuration, dependencies, and tests without additional task text.
 Ask only about unresolved material scope or required approvals.
 If the target project is absent or ambiguous, stop and ask before any read or write.
@@ -26,14 +26,13 @@ Do not create traps or decoys.
 
 ## Start
 
-1. Start one task clock.
-2. Record scope, authority, security criteria, normal-use criteria, and required checks.
+1. Follow the [review record](references/review-record.md). Unless the user asks for a full review or an advisory check, stop there if its comparison lists no changed file.
+2. Start one task clock. Record scope, authority, security criteria, normal-use criteria, and required checks.
    Distinguish requested assessment deliverables from required repairs or execution verification.
 3. For security reviews or fixes, read [procedures](references/task-procedure.md) and applicable [validation](references/security-validation.md) sections.
-4. Keep one record at the size below.
+4. Keep one record in `.podori/findings.md` at the size below.
 
 Without write authority, keep the record in your response.
-On continuation, reuse the existing record and budget.
 
 ## Record size
 
@@ -43,7 +42,7 @@ State each fact once.
 Use the [full report](templates/security-report.md) and [completion rules](references/report-completion.md) only for these conditions.
 
 - Required items depend on each other or on a pending approval.
-- A required item fails its first attempt, or the task resumes.
+- A required item fails its first attempt.
 - Advisory, dependency, or release gates apply.
 - The user, project, or trusted host requires a formal report.
 
@@ -78,7 +77,8 @@ Require separate deployment approval.
 Default to 30 minutes and two attempts per required item unless the user specifies other finite limits.
 Count the first attempt and delegated work.
 Complete one bounded initial assessment before corrections.
-Allow at most two repair/review rounds across the task.
+Allow at most two repair rounds per repair list, counted in `.podori/review.md` across sessions and agents.
+After a fix, check only that fix. Do not search for new findings.
 A round contains one authorized correction batch and affected verification, not individual edits or test cycles.
 Before repairs, freeze confirmed items and prepared evidence.
 Separate confirmed defects from improvement preferences.

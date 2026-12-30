@@ -52,7 +52,13 @@ Do not count default template markers as completed assessments.
 
 ## Findings
 
-Repeat per candidate with stable root-cause/boundary IDs:
+| ID | State | Type | Location | Cause and fix | Required test | Before | After |
+|---|---|---|---|---|---|---|---|
+
+State: `open`, `fixed`, `accepted`, or `rejected`.
+Type: the weakness name in Appendix 3, then CWE. Location: file and function, route, or setting.
+
+Then repeat per candidate with stable root-cause/boundary IDs:
 
 - ID/verdict:
 - Government criterion IDs/version-specific rule IDs:

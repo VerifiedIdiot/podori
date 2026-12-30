@@ -1,9 +1,9 @@
 ---
 name: podori-egov
-description: Use when eGovFrame code needs security review or fixes. Apply version-specific security rules, code cases, and regression checks.
+description: Use for a requested security review or vulnerability fix, or when a change affects authentication, authorization, input handling, secrets, external requests, dependencies, or security configuration in an eGovFrame project. Apply version-specific security rules and code cases. Do not use for podori's own fixes, formatting-only changes, or content already recorded in .podori/review.md.
 license: MIT
 metadata:
-  version: "1.4.0"
+  version: "1.5.0"
   author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---
@@ -15,7 +15,7 @@ No other podori skill is required or invoked.
 
 ## Scope
 
-A skill-only invocation requests current-project review, necessary fixes, and tests.
+A skill-only invocation requests review of content that the review record does not cover, necessary fixes, and tests.
 Derive routine scope from project instructions, source, configuration, dependencies, and tests without additional task text.
 Ask only about unresolved material scope or required approvals.
 For automatic discovery, ordinary feature work, or review-only requests, preserve scope.
@@ -27,8 +27,8 @@ Do not create traps or decoys.
 
 Before target inspection, complete these steps in order.
 
-1. Start one task clock.
-2. Record scope, authority, required evidence, security criteria, normal-use criteria, and checks.
+1. Follow the [review record](references/review-record.md). Unless the user asks for a full review or an advisory check, stop there if its comparison lists no changed file.
+2. Start one task clock. Record scope, authority, required evidence, security criteria, normal-use criteria, and checks.
    Distinguish requested assessment deliverables from required repairs or execution verification.
 3. Read [completion](references/report-completion.md) for the initial contract and incremental worklist.
 4. For security reviews or fixes, read [procedures](references/task-procedure.md) and applicable [validation](references/security-validation.md) sections.
@@ -37,7 +37,6 @@ Before target inspection, complete these steps in order.
 5. Use one worklist with `id`, `prerequisites`, `state`, `evidence`, `attempts`, and relevant input identities.
 
 Without write authority, keep the record in your response.
-On continuation, reuse the existing worklist and budget.
 
 ## Evidence
 
@@ -65,7 +64,8 @@ Require separate deployment approval.
 Default to 30 minutes and two attempts per required item unless the user specifies other finite limits.
 Count the first attempt and delegated work.
 Complete one bounded initial assessment before corrections.
-Allow at most two repair/review rounds across the task.
+Allow at most two repair rounds per repair list, counted in `.podori/review.md` across sessions and agents.
+After a fix, check only that fix. Do not search for new findings.
 A round contains one authorized correction batch and affected verification, not individual edits or test cycles.
 Before repairs, freeze confirmed items and prepared evidence.
 Separate confirmed defects from improvement preferences.

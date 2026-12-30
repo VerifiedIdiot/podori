@@ -1,6 +1,6 @@
 {
   "name": "podori",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Security skills for AI coding agents: review code, fix vulnerabilities, set traps, and verify normal behavior.",
   "author": {
     "name": "VerifiedIdiot",
