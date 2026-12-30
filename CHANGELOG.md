@@ -4,13 +4,21 @@
 
 - Anthropic 플러그인 디렉터리가 허용하지 않는 Java·XML 파일을 패키지에서 제거: `podori-egov`의 3.x·4.x CSRF, 5.x 소유권 사례 코드를 각 사례의 `code.md`에 코드 블록으로 제공. 코드 내용은 그대로
 - 사례를 실행하려면 코드 블록을 임시 디렉터리에 파일로 저장한 뒤 README의 명령을 실행
-- 패키지 테스트가 디렉터리의 파일 규칙을 확인: 확장자와 파일 이름, `#!`, 텍스트 인코딩, JSON 키, 이미지를 뺀 합계 500 KiB
+- `podori`·`podori-egov`의 시작 명령이 `SKILL.md`를 셸에 넘기지 않음. 에이전트가 문서의 Start·Repair·Close 블록을 읽고 그대로 실행. 수정 최대 2회와 기록 파일 형식은 그대로
+- Start 블록은 파일을 바꾸지 않으므로 `read` 모드를 대신함. 중단된 수정의 횟수는 Start가 아니라 Repair 블록이 저장
+- 비교 명령이 중간에 실패하면 `NO CHANGED FILE` 대신 `COMPARISON FAILED`를 출력
+- **제한:** Codex `gpt-6-luna` medium에서 끝까지 완료하는 비율이 1.5.0보다 낮음. high 권장. 결과는 README에 기재
+- 패키지 테스트가 디렉터리의 파일 규칙을 확인: 확장자와 파일 이름, `#!`, 텍스트 인코딩, JSON 키, 이미지를 뺀 합계 500 KiB, 문서가 패키지 파일을 셸이나 인터프리터에 넘기는 명령
 
 ### English
 
 - The package no longer contains Java and XML files, which the Anthropic plugin directory does not accept. The `podori-egov` case code for 3.x and 4.x CSRF and 5.x ownership is now in code blocks in the `code.md` of each case. The code itself is unchanged.
 - To run a case, save its code blocks as files in a temporary directory, then run the commands in its README.
-- The package test checks the directory's file rules: extensions and file names, `#!`, text encoding, JSON keys, and a 500 KiB total without images.
+- The start command of `podori` and `podori-egov` no longer passes `SKILL.md` to a shell. The agent reads the Start, Repair, and Close blocks in the document and runs them as written. The limit of two repair rounds and the record file format do not change.
+- The Start block changes no file, so it replaces the `read` mode. The Repair block, not Start, saves the round of an interrupted repair.
+- If the comparison fails partway, the result is `COMPARISON FAILED`, not `NO CHANGED FILE`.
+- **Limit:** with Codex `gpt-6-luna` at medium effort, fewer runs finish than with 1.5.0. Use high. The README has the results.
+- The package test checks the directory's file rules: extensions and file names, `#!`, text encoding, JSON keys, a 500 KiB total without images, and commands in documents that pass a package file to a shell or interpreter.
 
 ## 1.5.0
 

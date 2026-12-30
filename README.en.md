@@ -37,15 +37,15 @@ Run a full review again with podori
 
 Ask for a full review at important points, such as before a release. The comparison uses Git. If the agent cannot run Git commands, it checks only the recorded items and the files that you name, once.
 
-**Test results for 1.5.0.** We called `podori` directly on a small sample app in five situations: a first review, right after a fix, another worktree, an interrupted fix, and a removed permission check. The table shows how many runs finished every intended step.
+**Test results for 1.5.1.** We called `podori` directly on a small sample app in five situations: a first review, right after a fix, another worktree, an interrupted fix, and a removed permission check. The table counts the runs that finished every intended step.
 
 | Agent and model | Reasoning effort | Finished |
 |---|---|---|
-| Codex, `gpt-6-luna` | medium | 11 of 15 |
-| Codex, `gpt-6-luna` | high | 5 of 5 |
+| Codex, `gpt-6-luna` | medium | 14 of 30 |
+| Codex, `gpt-6-luna` | high | 14 of 15 |
 | Claude Code, `claude-opus-5-6` | default | 5 of 5 |
 
-The other four medium runs found the problem but stopped before the fix. None of them claimed a fix. At a low reasoning effort, read the checked scope in the result. If the fix is not finished, ask the agent to continue.
+**Set the reasoning effort to high in Codex.** Medium is lower than 1.5.0, which finished 41 of 60 runs on the same day, because from 1.5.1 the agent copies and runs the command blocks in the document itself. Of the 16 medium runs that did not finish, 10 stopped before the fix and 4 fixed the code but did not complete the record. One also blocked reads by administrators, and one did not run the start command. No run said that there was nothing to review without a comparison. Check the reviewed scope in the result, and if a fix is unfinished, ask the agent to continue.
 
 ## Turn suspicious interactions into a response
 
