@@ -10,15 +10,15 @@ Immutable records bind authorization and writes to stored identities. Request cl
 
 Use an existing JDK 17 or later through `JAVA_HOME`.
 Set `PODORI_CASE_OUT` to an approved temporary directory outside the project.
-Run from this case directory:
+Create the directory `5.x` in it. Save each code block of the [case code](code.md) there, unchanged, in a file named after its heading.
+Then run:
 
 ```sh
 JDK="${JAVA_HOME:?Set JAVA_HOME}/bin"
-OUT="${PODORI_CASE_OUT:?Set PODORI_CASE_OUT}/5.x"
-mkdir -p "$OUT"
-"$JDK/javac" --release 17 -encoding UTF-8 -Xlint:all -Werror -d "$OUT" OwnershipCase.java OwnershipTest.java
-"$JDK/java" -Xmx64m -cp "$OUT" OwnershipTest vulnerable
-"$JDK/java" -Xmx64m -cp "$OUT" OwnershipTest fixed
+cd "${PODORI_CASE_OUT:?Set PODORI_CASE_OUT}/5.x"
+"$JDK/javac" --release 17 -encoding UTF-8 -Xlint:all -Werror -d . OwnershipCase.java OwnershipTest.java
+"$JDK/java" -Xmx64m -cp . OwnershipTest vulnerable
+"$JDK/java" -Xmx64m -cp . OwnershipTest fixed
 ```
 
 Expected: vulnerable RED, 9/23 passing, exit 1. Fixed GREEN, 23/23 passing, exit 0.

@@ -13,15 +13,15 @@ The parser rejects DTDs and external entities. It does not fetch XSD URLs.
 
 Use an existing JDK 17 or later through `JAVA_HOME`.
 Set `PODORI_CASE_OUT` to an approved temporary directory outside the project.
-Run from this case directory:
+Create the directory `4.x` in it. Save each code block of the [case code](code.md) there, unchanged, in a file named after its heading.
+Then run:
 
 ```sh
 JDK="${JAVA_HOME:?Set JAVA_HOME}/bin"
-OUT="${PODORI_CASE_OUT:?Set PODORI_CASE_OUT}/4.x"
-mkdir -p "$OUT"
-"$JDK/javac" --release 17 -encoding UTF-8 -Xlint:all -Werror -d "$OUT" CsrfConfigTest.java
-"$JDK/java" -Xmx64m -cp "$OUT" CsrfConfigTest vulnerable
-"$JDK/java" -Xmx64m -cp "$OUT" CsrfConfigTest fixed
+cd "${PODORI_CASE_OUT:?Set PODORI_CASE_OUT}/4.x"
+"$JDK/javac" --release 17 -encoding UTF-8 -Xlint:all -Werror -d . CsrfConfigTest.java
+"$JDK/java" -Xmx64m -cp . CsrfConfigTest vulnerable
+"$JDK/java" -Xmx64m -cp . CsrfConfigTest fixed
 ```
 
 Expected: vulnerable RED, 6/7 passing, exit 1. Fixed GREEN, 7/7 passing, exit 0.

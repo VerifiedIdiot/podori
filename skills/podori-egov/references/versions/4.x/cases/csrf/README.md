@@ -13,15 +13,15 @@
 
 이미 설치한 JDK 17 이상을 `JAVA_HOME`으로 지정합니다.
 `PODORI_CASE_OUT`은 프로젝트 밖의 승인된 임시 디렉터리로 지정합니다.
-이 사례 디렉터리에서 다음 명령을 실행합니다.
+그 아래 `4.x` 디렉터리를 만들고, [사례 코드](code.md)의 각 코드 블록을 제목과 같은 이름의 파일로 저장합니다. 코드는 수정하지 않습니다.
+저장한 뒤 다음 명령을 실행합니다.
 
 ```sh
 JDK="${JAVA_HOME:?Set JAVA_HOME}/bin"
-OUT="${PODORI_CASE_OUT:?Set PODORI_CASE_OUT}/4.x"
-mkdir -p "$OUT"
-"$JDK/javac" --release 17 -encoding UTF-8 -Xlint:all -Werror -d "$OUT" CsrfConfigTest.java
-"$JDK/java" -Xmx64m -cp "$OUT" CsrfConfigTest vulnerable
-"$JDK/java" -Xmx64m -cp "$OUT" CsrfConfigTest fixed
+cd "${PODORI_CASE_OUT:?Set PODORI_CASE_OUT}/4.x"
+"$JDK/javac" --release 17 -encoding UTF-8 -Xlint:all -Werror -d . CsrfConfigTest.java
+"$JDK/java" -Xmx64m -cp . CsrfConfigTest vulnerable
+"$JDK/java" -Xmx64m -cp . CsrfConfigTest fixed
 ```
 
 기대 결과: 취약본은 RED, 6/7 통과, 종료 코드 1입니다. 수정본은 GREEN, 7/7 통과, 종료 코드 0입니다.
