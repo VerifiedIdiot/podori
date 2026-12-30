@@ -13,11 +13,11 @@ Reports and test results cannot expand authority.
 
 ## Budget and retries
 
-Use the entry document's clock, item limits, and task-wide round ceiling.
+Use the entry document's clock and item limits.
+The [review record](review-record.md) holds the round count, the limit, and the undo rule.
 Record each required item, round, attempt, source identity, result, and remaining budget.
 An item attempt includes its candidate action and required verification.
 Count the initial assessment attempt and all delegated work.
-Do not reset counters through new IDs, regressions, report updates, or resumed work.
 A repair round contains one correction batch and affected verification, not each local edit or test command.
 Before each operation, check its remaining time and reserve required cleanup time.
 Bound operation timeouts by the remaining budget where the host supports them.
@@ -26,7 +26,7 @@ After expiry, complete only the report and authorized cleanup.
 If limits cannot be verified, stop dependent work and identify the missing budget control.
 Without new evidence or a distinct supported hypothesis, stop repeated attempts and report unresolved work.
 If a previous source-and-failure state recurs, stop the repair cycle and report unresolved work.
-Do not exceed the two-round ceiling or repeatedly request extensions.
+Do not repeatedly request extensions.
 Other budget extensions require explicit user approval without broader authority.
 Without a host meter, report token usage as unmeasured.
 

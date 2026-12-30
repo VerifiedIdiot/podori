@@ -50,6 +50,7 @@ Do not change the active snapshot during a task.
 | Affected distribution packages and available fixes | The distribution or product vendor advisory |
 | Cross-product CVE details and published severity | NVD, with the record status and metric source |
 | Resolved open-source package and version matches | OSV ecosystem-specific records |
+| Korean products, affected versions, and fixed versions | KNVD notices, saved outside the task. The feed holds only recent entries |
 | Known exploitation | CISA KEV catalog entry, with its date added |
 
 No single source proves complete or immediate coverage.
@@ -83,6 +84,7 @@ Do not claim zero-token operation or measured savings without actual measurement
 - NVD API: https://nvd.nist.gov/developers/vulnerabilities
 - OSV data exports: https://google.github.io/osv.dev/data/
 - CISA KEV catalog: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
+- KNVD feeds: https://knvd.krcert.or.kr/footer/rss
 - Ubuntu security data: https://ubuntu.com/security/cves
 
 These links identify maintenance sources, not review steps or network prerequisites.

@@ -7,9 +7,7 @@ For ordinary feature work, record scope, conventions, security criteria, normal-
 Create the record before application edits.
 Do not fabricate vulnerability findings for feature work.
 Without write authority, include the record in the response.
-Otherwise, use the approved project or host artifact location.
-Keep records outside application source unless the project specifies otherwise.
-Identify source by its version-control revision and relevant uncommitted paths.
+Otherwise, write it to `.podori/findings.md` under the [review record](review-record.md) rules.
 Separate source-supported candidates, proposed work, and executed test results.
 Only authorized feature work and evidence-confirmed vulnerability fixes enter executable work.
 Records grant no execution or change authority.
@@ -34,8 +32,7 @@ In the compact record, use its fixed boundary rows instead.
 Use `open`, `reviewed`, `deferred`, or `out_of_scope`.
 Require source traces and control checks for `reviewed`, even with unresolved defects.
 Record reasons and next checks for deferred/excluded paths.
-Compare reused records with current source and assumptions.
-Reopen changed paths and unresolved checks.
+Reopen only the files that the [review record](review-record.md) comparison lists.
 Empty results or incomplete coverage do not prove safety.
 
 ## Finding evidence

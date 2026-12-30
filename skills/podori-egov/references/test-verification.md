@@ -43,6 +43,6 @@ An empty suite or zero exit status alone is not `PASS`.
 Reuse results only when their recorded inputs and authority remain unchanged.
 After test or assertion changes, invalidate affected results and record the reason.
 Do not alter tests solely to obtain a pass or retry unexplained failures until success.
-Apply the existing attempt limits and task-wide round ceiling to failures.
+Apply the existing attempt limits and the recorded round limit to failures.
 If no additional review is explicitly required, stop after every required check passes.
 A test result establishes only the tested behavior, not complete application safety.

@@ -65,6 +65,18 @@
       "name": "bounds malformed selected values without leaking strings or nested data"
     },
     {
+      "file": "test/review-record.test.mjs",
+      "name": "RR01: the documented comparison lists exactly the content that is not reviewed"
+    },
+    {
+      "file": "test/review-record.test.mjs",
+      "name": "RR02: the documented comparison never reports a missing base as reviewed"
+    },
+    {
+      "file": "test/review-record.test.mjs",
+      "name": "RR03: both skills carry the same review record, its template and the narrow trigger"
+    },
+    {
       "file": "test/rootfs-probe.test.mjs",
       "name": "native fixed metadata check rejects actual invalid local fixture metadata"
     },

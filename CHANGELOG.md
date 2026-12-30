@@ -1,5 +1,27 @@
 # 변경 이력
 
+## 1.5.0
+
+- `podori`·`podori-egov`가 자기 수정 결과를 계속 다시 점검하던 문제 수정: 점검한 파일의 내용 해시를 대상 저장소의 `.podori/review.md`에 남기고, 내용이 달라진 파일만 점검
+- 새 문제는 변경마다 한 번만 찾고, 고친 뒤에는 고친 항목만 확인. 수정은 최대 두 번이며 횟수는 세션이나 에이전트가 바뀌어도 이어짐
+- `.podori/review.md`는 수정과 함께 커밋하고, 취약점 위치가 든 `.podori/findings.md`는 커밋하지 않음
+- 변경과 관련 없는 기존 문제는 고치지 않고 결과 맨 위에 알림
+- 자동 호출을 보안 관련 변경으로 한정. podori의 수정, 포맷만 바꾼 변경, 이미 기록된 내용에는 호출하지 않음
+- **제한:** 첫 점검에서 놓친 취약점은 관련 코드가 바뀌기 전까지 다시 찾지 않음. 처음부터 다시 점검하려면 "전체 재점검"을 요청
+- `project-security-rules.md`를 프로젝트에 복사해 쓰고 있다면 새 내용으로 교체 필요
+- `podori-egov`의 권고 출처에 KNVD 추가
+
+### English
+
+- `podori` and `podori-egov` no longer keep reviewing their own fixes. They store content hashes of the reviewed files in `.podori/review.md` in the target repository and review only the files whose content differs.
+- A review searches for new findings once per change. After a fix, it checks only that fix. It makes at most two repair rounds, and the count continues across sessions and agents.
+- Commit `.podori/review.md` with the fix. Never commit `.podori/findings.md`, which holds vulnerability locations.
+- An existing problem that the change did not cause is reported at the top of the result, not fixed.
+- Automatic invocation is limited to security-related changes. It excludes podori's own fixes, formatting-only changes, and content that is already recorded.
+- **Limit:** a vulnerability that the first review misses is not looked for again until related code changes. Ask for a full review to start over.
+- If you copied `project-security-rules.md` into your project, replace it with the new text.
+- `podori-egov` adds KNVD to its advisory sources.
+
 ## 1.4.0
 
 - 개방형 규격 Agent Plugins 1.0을 따르는 플러그인으로 배포: 다섯 스킬을 한 번에 설치하고 각 에이전트의 플러그인 업데이트로 새 버전을 받음

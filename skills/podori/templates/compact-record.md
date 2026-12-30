@@ -2,7 +2,6 @@
 
 Keep this title and these sections, rows, and state words unchanged.
 
-- Target and source revision:
 - Mode: `fix-and-verify` or `review-only`
 - Runtime and test command:
 - Execution location: `host` or `sandbox`
@@ -26,10 +25,12 @@ Use `reviewed` only after a source trace.
 
 ## Findings
 
-| ID | Verdict | Source location | Required test | Before | After |
-|---|---|---|---|---|---|
+| ID | State | Type | Location | Cause and fix | Required test | Before | After |
+|---|---|---|---|---|---|---|---|
 
-Verdict: `confirmed`, `needs_validation`, or `rejected`.
+State: `open`, `fixed`, `accepted`, or `rejected`.
+Location: file and function, route, or setting. Type: CWE.
+Put `needs_validation` candidates under Unverified and follow-ups.
 Before and After: `PASS`, `FAIL`, or `BLOCKED` from actual tool output.
 Use `F1`, `F2`, and so on in discovery order.
 
