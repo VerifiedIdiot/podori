@@ -37,6 +37,16 @@ Run a full review again with podori
 
 Ask for a full review at important points, such as before a release. The comparison uses Git. If the agent cannot run Git commands, it checks only the recorded items and the files that you name, once.
 
+**Test results for 1.5.0.** We called `podori` directly on a small sample app in five situations: a first review, right after a fix, another worktree, an interrupted fix, and a removed permission check. The table shows how many runs finished every intended step.
+
+| Agent and model | Reasoning effort | Finished |
+|---|---|---|
+| Codex, `gpt-6-luna` | medium | 11 of 15 |
+| Codex, `gpt-6-luna` | high | 5 of 5 |
+| Claude Code, `claude-opus-5-6` | default | 5 of 5 |
+
+The other four medium runs found the problem but stopped before the fix. None of them claimed a fix. At a low reasoning effort, read the checked scope in the result. If the fix is not finished, ask the agent to continue.
+
 ## Turn suspicious interactions into a response
 
 Fake APIs and decoy information sit outside normal user workflows. `podori-trap` guides the agent through app-specific trap implementation and records of verified interactions.
