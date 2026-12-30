@@ -66,15 +66,23 @@
     },
     {
       "file": "test/review-record.test.mjs",
-      "name": "RR01: the documented comparison lists exactly the content that is not reviewed"
+      "name": "RR01: the start line lists exactly the content that is not reviewed"
     },
     {
       "file": "test/review-record.test.mjs",
-      "name": "RR02: the documented comparison never reports a missing base as reviewed"
+      "name": "RR02: the start line never reports content as reviewed when it did not compare"
     },
     {
       "file": "test/review-record.test.mjs",
-      "name": "RR03: both skills carry the same review record, its template and the narrow trigger"
+      "name": "RR03: both skills carry the same start command, review record, its template and the narrow trigger"
+    },
+    {
+      "file": "test/review-record.test.mjs",
+      "name": "RR04: a resumed review continues, and only a code change uses up a repair round"
+    },
+    {
+      "file": "test/review-record.test.mjs",
+      "name": "RR05: read mode changes no file"
     },
     {
       "file": "test/rootfs-probe.test.mjs",
