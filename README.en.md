@@ -4,7 +4,7 @@
 
 **App-specific traps and isolated security tests, with your usual AI agent.**
 
-[한국어 안내](README.md) | English · `1.3.0`
+[한국어 안내](README.md) | English · `1.4.0`
 
 podori gives your usual AI coding agent skills for security reviews, repairs, and tests. It also guides app-specific trap implementation and runs test code in the isolation you pick: a container, gVisor, or Kata.
 
@@ -61,21 +61,21 @@ The standalone demo implements event records and used local Docker with `runc` f
 
 ## Start in your project
 
-From release tag `v1.3.0`, copy the **complete skill folder** into your agent's skill directory. To start with traps, install `skills/podori-trap/`. Then invoke the skill in the target project.
+podori is a plugin that follows the open [Agent Plugins 1.0](https://agent-plugins.org) specification. One install adds all five skills, and new versions arrive through the plugin update of your agent.
 
-```text
-/podori-trap
-```
+| Agent | Install | Update | Call a skill | Checked |
+|---|---|---|---|---|
+| Claude Code | `claude plugin marketplace add VerifiedIdiot/podori`<br>`claude plugin install podori@podori` | `claude plugin update podori@podori` | `/podori:podori` | Install and update tested |
+| Codex CLI | `codex plugin marketplace add VerifiedIdiot/podori`<br>`codex plugin add podori@podori` | `codex plugin marketplace upgrade podori` | `$podori:podori` | Install and update tested |
+| Cursor | Import the repository URL as a team marketplace ([guide](https://cursor.com/docs/plugins), Teams and Enterprise). Individuals [copy a skill folder](#copy-a-skill-folder-yourself) | **Refresh** in the marketplace | `/podori` | Documentation only |
+| Gemini CLI | `gemini extensions install https://github.com/VerifiedIdiot/podori` | `gemini extensions update podori` | Ask for it, such as `Review this with the podori skill` | Install and update tested with a branch ref |
+| GitHub Copilot CLI | `copilot plugin marketplace add VerifiedIdiot/podori`<br>`copilot plugin install podori@podori` | `copilot plugin update podori` | `/podori` | Documentation only |
 
-For a security review and repairs, install `skills/podori/` and invoke the skill:
+The calls use the `podori` skill as the example. The tests ran on macOS and checked that the agent lists all five skills. For the agents checked in the documentation only, the actual call can differ. Gemini CLI installs the latest GitHub Release, so it needs release `v1.4.0` or later.
 
-```text
-/podori
-```
+Start a new session after the install. Then invoke the skill that you need in the target project. Each skill works independently.
 
-Each skill works independently. Choose only the task that you need.
-
-| Task | Skill to install |
+| Task | Skill |
 |---|---|
 | App-specific traps and responses | [podori-trap](skills/podori-trap/SKILL.md) |
 | Your app's test command in a container, gVisor, or Kata sandbox | [podori-sandbox](skills/podori-sandbox/SKILL.md) |
@@ -83,6 +83,16 @@ Each skill works independently. Choose only the task that you need.
 | Package and container image provenance and risks | [podori-doubt](skills/podori-doubt/SKILL.md) |
 | eGovFrame security criteria | [podori-egov](skills/podori-egov/README.en.md) |
 
-Follow your agent's guide for the installation path and invocation method. `podori-sandbox` requires separate local MCP setup and execution approval.
+The plugin does not register or start an MCP server. `podori-sandbox` requires separate [local MCP setup](mcp/README.en.md) and execution approval.
+
+### Copy a skill folder yourself
+
+For a single skill, or for an agent without plugin support, copy the **complete skill folder** from release tag `v1.4.0` into your agent's skill directory. Of the agents above, Claude Code reads `.claude/skills/` in the project and the other four read `.agents/skills/`. Copied skills have no `podori:` prefix.
+
+```text
+/podori-trap
+```
+
+Follow your agent's guide to invoke the skill. Copied folders do not update themselves, so copy them again for each new version. When you switch to the plugin, delete the folders that you copied earlier. Otherwise the old version stays available next to the plugin.
 
 [Changelog](CHANGELOG.md) · [MIT](LICENSE) · VerifiedIdiot

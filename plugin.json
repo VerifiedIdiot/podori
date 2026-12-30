@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "podori",
+  "version": "1.4.0",
+  "description": "Security skills for AI coding agents: review code, fix vulnerabilities, set traps, and verify normal behavior.",
+  "author": {
+    "name": "VerifiedIdiot",
+    "url": "https://github.com/VerifiedIdiot"
+  },
+  "homepage": "https://github.com/VerifiedIdiot/podori",
+  "repository": "https://github.com/VerifiedIdiot/podori",
+  "license": "MIT",
+  "keywords": ["security", "secure-coding", "code-review", "honeypot", "supply-chain-security", "egovframe", "sandbox"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "podori",
+        "shortDescription": "Review, fix, and test security",
+        "longDescription": "Five independent security skills for developers. podori reviews application code, fixes confirmed vulnerabilities, and runs regression tests. podori-doubt checks the provenance of packages and container images without running them. podori-egov applies eGovFrame security criteria. podori-trap adds decoys to your own app and keeps them off until you approve them. podori-sandbox runs an approved command in isolation and needs a separate local MCP server that this package does not include.",
+        "developerName": "VerifiedIdiot",
+        "category": "Developer Tools"
+      }
+    }
+  }
+}

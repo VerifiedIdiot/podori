@@ -37,3 +37,27 @@ test('A11: each existing skill remains self-contained without MCP and doubt rema
   assert.match(doubt,/Never install, import, build, or execute suspect/);
   assert.match(doubt,/read-only dependency and image inspection/);
 });
+test('A12: client adapters match the Agent Plugins manifest and add only the five skills', () => {
+  const read=file=>JSON.parse(readFileSync(join('..',file),'utf8'));
+  const plugin=read('plugin.json');
+  assert.equal(plugin.$schema,'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
+  assert.equal(plugin.version,read('mcp/package.json').version,'Plugin version must match MCP');
+  assert.deepEqual(Object.keys(plugin.extensions),['com.openai']);
+  assert.deepEqual(Object.keys(plugin.extensions['com.openai']),['interface'],'The OpenAI extension must hold listing text only');
+  // Every other adapter key could load a component.
+  const metadata=['author','description','license','name','repository','version'];
+  for(const file of ['.claude-plugin/plugin.json','gemini-extension.json']) {
+    const adapter=read(file);
+    for(const key of ['name','version','description'])assert.ok(key in adapter,`${file} must set ${key}`);
+    for(const [key,value] of Object.entries(adapter)) {
+      assert.ok(metadata.includes(key),`Unexpected key in ${file}: ${key}`);
+      assert.deepEqual(value,plugin[key],`${file} ${key} must match plugin.json`);
+    }
+  }
+  const { plugins }=read('.claude-plugin/marketplace.json');
+  assert.deepEqual(plugins,[{name:plugin.name,source:'./',description:plugin.description}],'Unexpected marketplace entry');
+  assert.deepEqual(readdirSync('../skills').filter(name=>!name.startsWith('.')).sort(),['podori','podori-doubt','podori-egov','podori-sandbox','podori-trap']);
+  // Clients load these root paths automatically. package.json makes Claude Code install dependencies.
+  for(const path of ['.mcp.json','mcp.json','package.json','hooks','hooks.json','agents','commands','.lsp.json','monitors','bin','output-styles','workflows','themes','policies','GEMINI.md','SKILL.md','settings.json'])
+    assert.ok(!existsSync(join('..',path)),`The plugin root must not contain ${path}`);
+});

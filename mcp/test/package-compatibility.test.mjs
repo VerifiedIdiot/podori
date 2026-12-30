@@ -16,6 +16,7 @@ function fixture(change) {
     mkdirSync(cwd);
     cpSync('package.json', join(cwd, 'package.json'));
     cpSync(source, join(root, 'skills'), { recursive: true });
+    for (const path of ['.claude-plugin', 'plugin.json', 'gemini-extension.json']) cpSync(resolve('..', path), join(root, path), { recursive: true });
     change?.(root);
     const env = { ...process.env };
     delete env.NODE_TEST_CONTEXT;
@@ -94,4 +95,41 @@ test('PKG07: all five packages require SKILL.md and matching names', () => {
     const file = join(skill, 'SKILL.md');
     writeFileSync(file, readFileSync(file, 'utf8').replace(/^name: .+$/m, 'name: wrong-package'));
   }, /name:/);
+});
+
+test('PKG08: client adapters reject drift from plugin.json and a bundled MCP server', () => {
+  const edit = (file, change) => root => {
+    const path = join(root, file), manifest = JSON.parse(readFileSync(path, 'utf8'));
+    change(manifest);
+    writeFileSync(path, JSON.stringify(manifest));
+  };
+  const drift = manifest => { manifest.version = '999.0.0'; };
+  const cases = [
+    [edit('plugin.json', drift), /Plugin version must match MCP/],
+    [edit('.claude-plugin/plugin.json', drift), /\.claude-plugin\/plugin\.json version must match plugin\.json/],
+    [edit('gemini-extension.json', drift), /gemini-extension\.json version must match plugin\.json/],
+    [edit('gemini-extension.json', manifest => { manifest.mcpServers = {}; }), /Unexpected key in gemini-extension\.json: mcpServers/],
+    [edit('.claude-plugin/marketplace.json', manifest => { manifest.plugins[0].mcpServers = {}; }), /Unexpected marketplace entry/],
+    [root => writeFileSync(join(root, '.mcp.json'), '{}'), /must not contain \.mcp\.json/],
+  ];
+  for (const [change, diagnostic] of cases) {
+    const result = fixture(change);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout, diagnostic);
+  }
+});
+
+test('PKG09: the skills-only ZIP holds the manifest, license, README and complete skills', () => {
+  const root = mkdtempSync(join(tmpdir(), 'podori-zip-'));
+  try {
+    const zip = join(root, 'podori.zip');
+    const built = spawnSync('../scripts/package-skills.sh', [zip], { encoding: 'utf8' });
+    assert.equal(built.status, 0, built.stderr);
+    const packed = spawnSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).stdout.split('\n').filter(name => name && !name.endsWith('/'));
+    const skills = spawnSync('git', ['ls-tree', '-r', '-z', '--name-only', 'HEAD', 'skills'], { cwd: '..', encoding: 'utf8' }).stdout.split('\0').filter(Boolean);
+    assert.ok(names.every(name => skills.includes(`skills/${name}/SKILL.md`)));
+    assert.deepEqual(packed.sort(), ['LICENSE', 'README.en.md', 'README.md', 'plugin.json', 'podori.png', ...skills].sort());
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
