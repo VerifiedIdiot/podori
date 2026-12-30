@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -16,7 +16,7 @@ function fixture(change) {
     mkdirSync(cwd);
     cpSync('package.json', join(cwd, 'package.json'));
     cpSync(source, join(root, 'skills'), { recursive: true });
-    for (const path of ['.claude-plugin', 'plugin.json', 'gemini-extension.json']) cpSync(resolve('..', path), join(root, path), { recursive: true });
+    for (const path of ['.claude-plugin', 'assets', 'plugin.json', 'gemini-extension.json']) cpSync(resolve('..', path), join(root, path), { recursive: true });
     change?.(root);
     const env = { ...process.env };
     delete env.NODE_TEST_CONTEXT;
@@ -107,6 +107,7 @@ test('PKG08: client adapters reject drift from plugin.json and a bundled MCP ser
   const cases = [
     [edit('plugin.json', drift), /Plugin version must match MCP/],
     [edit('.claude-plugin/plugin.json', drift), /\.claude-plugin\/plugin\.json version must match plugin\.json/],
+    [edit('.claude-plugin/plugin.json', manifest => { manifest.supportUrl = 'https://example.com'; }), /supportUrl must match plugin\.json/],
     [edit('gemini-extension.json', drift), /gemini-extension\.json version must match plugin\.json/],
     [edit('gemini-extension.json', manifest => { manifest.mcpServers = {}; }), /Unexpected key in gemini-extension\.json: mcpServers/],
     [edit('.claude-plugin/marketplace.json', manifest => { manifest.plugins[0].mcpServers = {}; }), /Unexpected marketplace entry/],
@@ -121,14 +122,40 @@ test('PKG08: client adapters reject drift from plugin.json and a bundled MCP ser
 
 test('PKG09: the skills-only ZIP holds the manifest, license, README and complete skills', () => {
   const root = mkdtempSync(join(tmpdir(), 'podori-zip-'));
+  const run = (command, args, options = {}) => {
+    const result = spawnSync(command, args, { encoding: 'utf8', maxBuffer: 2 ** 26, ...options });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
   try {
-    const zip = join(root, 'podori.zip');
-    const built = spawnSync('../scripts/package-skills.sh', [zip], { encoding: 'utf8' });
-    assert.equal(built.status, 0, built.stderr);
-    const packed = spawnSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).stdout.split('\n').filter(name => name && !name.endsWith('/'));
-    const skills = spawnSync('git', ['ls-tree', '-r', '-z', '--name-only', 'HEAD', 'skills'], { cwd: '..', encoding: 'utf8' }).stdout.split('\0').filter(Boolean);
-    assert.ok(names.every(name => skills.includes(`skills/${name}/SKILL.md`)));
-    assert.deepEqual(packed.sort(), ['LICENSE', 'README.en.md', 'README.md', 'plugin.json', 'podori.png', ...skills].sort());
+    const repo = join(root, 'repo'), zip = join(root, 'podori.zip'), files = join(root, 'files');
+    run('git', ['clone', '-q', resolve('..'), repo]);
+    const git = (...args) => run('git', args, { cwd: repo });
+    const identity = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
+    const build = () => run(join(repo, 'scripts/package-skills.sh'), [zip, 'plugin'], { cwd: root, env: { ...process.env, ...identity } });
+    build();
+    const first = readFileSync(zip), commit = git('rev-parse', 'plugin');
+    build();
+    assert.ok(first.equals(readFileSync(zip)), 'The ZIP must be reproducible');
+    assert.equal(git('rev-parse', 'plugin'), commit, 'An unchanged package must not add a commit');
+
+    const list = (...args) => git('ls-tree', '-r', '-z', '--name-only', ...args).split('\0').filter(Boolean);
+    const skills = list('HEAD', 'skills').filter(name => !name.startsWith('skills/podori-sandbox/')), packed = list('plugin');
+    assert.deepEqual(names.filter(name => !skills.includes(`skills/${name}/SKILL.md`)), ['podori-sandbox']);
+    assert.deepEqual(packed.toSorted(), ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', 'LICENSE', 'PRIVACY.md', 'README.md', 'assets/icon.png', 'plugin.json', ...skills].sort());
+    run('unzip', ['-q', zip, '-d', files]);
+    assert.deepEqual(run('unzip', ['-Z1', zip]).split('\n').filter(name => name && !name.endsWith('/')).sort(), packed.toSorted());
+    assert.equal(git('show', 'plugin:README.md'), git('show', 'HEAD:listing/README.md'));
+
+    assert.deepEqual([...new Set(git('ls-tree', '-r', 'plugin').trim().split('\n').map(line => line.slice(0, 6)))], ['100644'], 'Only regular files without the executable bit');
+    for (const name of packed) {
+      assert.doesNotMatch(name, /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|__MACOSX|\.env)/i);
+      const text = readFileSync(join(files, name), 'latin1');
+      assert.doesNotMatch(text, /-----BEGIN [A-Z ]*PRIVATE KEY|\b(AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_\w{36}|\bgithub_pat_\w{20}|\bsk-[\w-]{20}|\bxox[abpr]-|\bAIza[\w-]{35}|\beyJ[\w-]+\.eyJ/, `Credential-like string in ${name}`);
+      assert.doesNotMatch(text, /podori-sandbox/, `${name} mentions a skill that is not in the package`);
+      if (/\.md$/.test(name)) for (const [, target] of text.matchAll(/\]\(([^)#:]+)(#[^)]*)?\)/g))
+        assert.ok(existsSync(join(files, name, '..', target)), `Broken link in ${name}: ${target}`);
+    }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

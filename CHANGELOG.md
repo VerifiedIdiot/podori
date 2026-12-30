@@ -13,6 +13,8 @@
 - `podori-egov`의 권고 출처에 KNVD 추가
 - 플러그인 설명과 다섯 스킬의 문구를 명확하게 수정: 방어 목적, 함정 위치를 사용자에게 알리는 규칙, 에이전트 설정을 바꾸지 않는 규칙, 의도적으로 취약한 예시 표시
 - `podori-sandbox`의 완료 규칙이 승인된 프로젝트 실행을 빠뜨리던 모순 수정
+- Anthropic·OpenAI 플러그인 디렉터리용 등록 정보와 아이콘, 개인정보처리방침 추가
+- `scripts/package-skills.sh`가 디렉터리용 ZIP과 브랜치를 같은 내용으로 생성. 별도 MCP가 필요한 `podori-sandbox`는 제외하며, GitHub에서 설치하면 그대로 포함
 
 ### English
 
@@ -27,6 +29,8 @@
 - `podori-egov` adds KNVD to its advisory sources.
 - The plugin description and the text of the five skills are clearer: the defensive purpose, a rule to tell the user where every decoy is, a rule not to change AI agent settings, and labels on intentionally vulnerable examples.
 - The completion rules of `podori-sandbox` no longer omit approved project runs.
+- Listing details, an icon, and a privacy policy are ready for the Anthropic and OpenAI plugin directories.
+- `scripts/package-skills.sh` builds the directory ZIP and a branch with the same content. It leaves out `podori-sandbox`, which needs the separate MCP server. Installs from GitHub still include it.
 
 ## 1.4.0
 

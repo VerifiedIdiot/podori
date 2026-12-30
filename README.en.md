@@ -125,4 +125,6 @@ For a single skill, or for an agent without plugin support, copy the **complete 
 
 Follow your agent's guide to invoke the skill. Copied folders do not update themselves, so copy them again for each new version. When you switch to the plugin, delete the folders that you copied earlier. Otherwise the old version stays available next to the plugin.
 
-[Changelog](CHANGELOG.md) · [MIT](LICENSE) · VerifiedIdiot
+podori is a personal project and is not affiliated with or endorsed by the Korean National Police Agency.
+
+[Changelog](CHANGELOG.md) · [Privacy](PRIVACY.md#english) · [MIT](LICENSE) · VerifiedIdiot
