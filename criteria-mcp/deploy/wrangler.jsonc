@@ -1,0 +1,8 @@
+{
+  "name": "podori-criteria",
+  "main": "cloudflare.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Cloudflare would otherwise store request metadata such as the client IP address.
+  "observability": { "enabled": false }
+}
