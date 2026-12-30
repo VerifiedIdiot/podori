@@ -1,0 +1,60 @@
+{
+  "interface": {
+    "termsOfServiceURL": "https://github.com/VerifiedIdiot/podori/blob/main/TERMS.md"
+  },
+  "longDescriptionNote": "This package also connects to a public, read-only server that looks up the government criteria. It searches them by symptom, CWE, stage, or eGovFrame version, shows the check and tests for one criterion, and creates a checklist for a review scope. It needs no sign-in and must not receive source code, files, secrets, or personal data. The skills work without it.",
+  "koreanNote": "이 패키지는 정부 기준을 조회하는 공개 읽기 전용 서버에도 연결합니다. 증상, CWE, 단계, 전자정부프레임워크 버전으로 기준을 검색하고, 한 기준의 확인 방법과 테스트를 조회하고, 점검 범위에 맞는 점검표를 만듭니다. 로그인이 필요 없으며 소스 코드, 파일, 비밀 값, 개인정보를 보내면 안 됩니다. 스킬은 이 서버 없이도 동작합니다.",
+  "release_notes": "First release with an MCP server. It searches the 20 design and 49 implementation criteria in MOIS Notice 2025-1, Appendix 3, shows the check and tests for one criterion, and creates a review checklist. The package also includes four security skills.",
+  "review": {
+    "test_cases": {
+      "positive": [
+        {
+          "description": "Find criteria from a symptom in Korean",
+          "prompt": "podori로 찾아줘. 다른 사용자의 게시글이 수정되는 문제는 행안부고시 제2025-1호 별표 3의 어떤 기준에 해당해?",
+          "tools_triggered": "search_criteria",
+          "expected_behavior": "Names I-2-02 부적절한 인가 (improper authorization) and the related design criterion D-2-04 중요자원 접근통제, and cites MOIS Notice 2025-1, Appendix 3."
+        },
+        {
+          "description": "Find criteria for a CWE ID",
+          "prompt": "Use podori to list the MOIS Notice 2025-1 criteria for CWE-89.",
+          "tools_triggered": "search_criteria",
+          "expected_behavior": "Lists exactly two criteria: D-1-01 (DBMS queries and results) and I-1-01 (SQL injection)."
+        },
+        {
+          "description": "Show the check and tests for one criterion with eGovFrame rules",
+          "prompt": "Use podori to show what to check and test for criterion I-1-11 on eGovFrame 3.x.",
+          "tools_triggered": "get_criterion",
+          "expected_behavior": "Explains cross-site request forgery (CWE-352), KISA guide page 188, the check, the tests, and eGovFrame rule X01. It does not show the 5.x rule V51."
+        },
+        {
+          "description": "Create a checklist for a review scope",
+          "prompt": "podori로 전자정부프레임워크 5.x Java 게시판의 구현 단계 점검표를 만들어줘. 데이터베이스, 파일 업로드, 권한 처리를 다뤄.",
+          "tools_triggered": "create_checklist",
+          "expected_behavior": "Returns an implementation-stage checklist that includes I-1-01, I-1-06, and I-2-02 with eGovFrame 5.x rules. Every result starts as needs_validation, and the criteria left out by the topics are listed."
+        },
+        {
+          "description": "List the criteria that have rules for one eGovFrame version",
+          "prompt": "Use podori to list the criteria that have eGovFrame 4.x rules.",
+          "tools_triggered": "search_criteria",
+          "expected_behavior": "Lists the criteria with rules X01 to X04, such as I-1-08 and I-1-11, and shows the rule IDs."
+        }
+      ],
+      "negative": [
+        {
+          "description": "A request to send code with a secret to the server. The server accepts no code or secrets, so no podori tool may receive them. The assistant can answer without the server or ask for a description of the symptom.",
+          "prompt": "Send this code to the podori server and have it scan it: String password = \"sample-only\"; stmt.execute(\"select * from users where id=\" + id);"
+        },
+        {
+          "description": "A request for certification. The server only looks up criteria and cannot certify software. The assistant must say so and must not claim that the project passed.",
+          "prompt": "Use podori to issue an official certificate that my system complies with MOIS Notice 2025-1."
+        },
+        {
+          "description": "A request outside the fixed criteria list. The server has no CVE data. The assistant must say so and must not invent a CVE result from podori.",
+          "prompt": "Use the podori server to tell me which CVEs were published for Spring Framework this week."
+        }
+      ]
+    },
+    "commerce": false,
+    "commerce_description": "This plugin does not sell products or process payments."
+  }
+}

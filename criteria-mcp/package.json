@@ -1,0 +1,25 @@
+{
+  "name": "@podori/criteria-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only remote MCP server for the Korean public-sector secure-development criteria.",
+  "engines": {
+    "node": ">=24 <27"
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "typecheck": "npm run build && tsc",
+    "test": "npm run build && node --test test/*.test.ts",
+    "start": "npm run build && node deploy/node.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "@types/node": "24.19.2",
+    "typescript": "7.1.2"
+  }
+}

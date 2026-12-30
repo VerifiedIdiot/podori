@@ -3,9 +3,17 @@
 # with BRANCH, the same files as a commit on that local branch.
 # It leaves out podori-sandbox, which does nothing without the separate MCP server.
 # It reads only committed files, so commit before you run it. It never pushes.
+# With --openai URL, the ZIP also connects to the criteria MCP server at URL and
+# carries the review details in listing/openai.json. URL must be the deployed server.
 set -eu
-out=${1:?usage: package-skills.sh OUTPUT.zip [BRANCH]}
+url=
+if [ "${1:-}" = --openai ]; then
+  url=${2:?usage: package-skills.sh --openai https://HOST/mcp OUTPUT.zip}
+  shift 2
+fi
+out=${1:?usage: package-skills.sh [--openai URL] OUTPUT.zip [BRANCH]}
 branch=${2:-}
+[ -z "$url" ] || [ -z "$branch" ] || { echo 'The branch package has no MCP server. Do not use BRANCH with --openai.' >&2; exit 1; }
 case $out in /*) ;; *) out=$PWD/$out ;; esac
 cd "$(dirname "$0")/.."
 
@@ -15,6 +23,16 @@ tree=$({
   git ls-tree HEAD .claude-plugin LICENSE PRIVACY.md assets plugin.json
   git ls-tree HEAD listing/README.md | sed 's#listing/##'
 } | git mktree)
+if [ -n "$url" ]; then
+  json=$(git show HEAD:scripts/openai-package.mjs | node --input-type=module - mcp.json "$url")
+  mcp=$(printf '%s\n' "$json" | git hash-object -w --stdin)
+  json=$(git show HEAD:scripts/openai-package.mjs | node --input-type=module - plugin.json "$url")
+  manifest=$(printf '%s\n' "$json" | git hash-object -w --stdin)
+  tree=$({
+    git ls-tree "$tree" | grep -v '[[:space:]]plugin.json$'
+    printf '100644 blob %s\tmcp.json\n100644 blob %s\tplugin.json\n' "$mcp" "$manifest"
+  } | git mktree)
+fi
 date=$(git log -1 --format=%cI)
 git archive --format=zip --mtime="$date" -o "$out" "$tree"
 
