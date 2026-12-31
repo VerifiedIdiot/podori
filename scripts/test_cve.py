@@ -277,6 +277,9 @@ class CveData(unittest.TestCase):
         self.assertEqual([fixes for _, _, fixes in check_cves.kisa_items(path)], [{'CVE-2021-44228': ['Log4j 2.15.0 이상'], 'CVE-2021-45046': ['Log4j 2.16.0 이상']}])
         path.write_bytes(PUBLIC)
         self.assertEqual([fixes for _, _, fixes in check_cves.kisa_items(path)], [{'CVE-2025-29864': ['알집 12.30 이상']}])
+        for encoding in ('utf-8', 'utf-16', 'utf-16-le', 'utf-16-be'):
+            path.write_bytes('<!DOCTYPE rss [<!ENTITY a "b">]><rss>&a;</rss>'.encode(encoding))
+            self.assertRaises(ValueError, check_cves.read_xml, path)
 
     def test_damaged_import_changes_nothing(self):
         self.update()
