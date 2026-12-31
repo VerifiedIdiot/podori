@@ -105,7 +105,7 @@ The criteria and procedures ship with the skills, so a review does not look them
 
 - podori cannot find every vulnerability. If the first review misses one, it is not looked for again until related code changes or you ask for a full review. Before a release, ask: `Run a full review again with podori`.
 - It does not replace security certification, an official audit, or an NIS security review.
-- For N2SF, it covers 131 of the 274 security controls, 92 of them only in part. We built the criteria from a copy that we could not compare with the official file of the National Cyber Security Center. [N2SF scope](skills/podori-egov/README.en.md#n2sf-check)
+- For N2SF, it covers 131 of the 274 security controls, 92 of them only in part. The other 143 depend on operation, equipment, or the organization and are not checked. We built the criteria from a copy that we could not compare with the official file of the National Cyber Security Center. [N2SF scope](skills/podori-egov/README.en.md#n2sf-check)
 - It does not compare CVEs for other ecosystems, such as Go and Rust, or for OS packages in container images.
 - podori's instructions alone do not block your agent's network access. Your agent and its model provider process your code under their own terms. [Privacy policy](PRIVACY.md#english)
 

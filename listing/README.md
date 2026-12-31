@@ -21,7 +21,7 @@ Five security skills for AI coding agents, with support for Korean public-sector
 | `podori` | Review application code, fix confirmed vulnerabilities, and run regression tests |
 | `podori-egov` | Review and fix eGovFrame code against the bundled government criteria |
 | `podori-doubt` | Inspect the origin and integrity of packages and container images without running them |
-| `podori-trap` | Add decoys to your own app that record access by intruders. New traps stay off until you approve them |
+| `podori-trap` | Add decoys to your own app that record access by intruders. New honeypots stay off until you approve them |
 | `podori-cve` | Update the public CVE data that the reviews compare dependencies with. Runs only when you call it |
 
 ## What it runs, sends, and fetches
