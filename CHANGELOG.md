@@ -1,5 +1,19 @@
 # 변경 이력
 
+## 미출시
+
+- README를 한국어와 영어 모두 다시 정리. 설치 방법과 요청 예시를 앞에 두고, 긴 표와 세부 절차는 `docs/`의 문서(에이전트별 설치, 점검 기록과 재점검, CVE 데이터, 허니팟, 격리 방식)로 옮김
+- 한국어 문서의 용어를 업계에서 쓰는 말로 통일: 함정→허니팟, 미끼→디코이, 합성 계정→테스트 계정, 추론 강도→reasoning effort 등. 전체 목록은 `docs/glossary.md`에 있음
+- 배너의 "함정"을 "허니팟"으로 변경
+- 스킬의 동작과 에이전트용 지침은 그대로
+
+### English
+
+- The Korean and English READMEs are reorganized. They start with the install commands and example requests. Long tables and detailed procedures moved to `docs/`: install by agent, review record, CVE data, honeypots, and isolation options.
+- The Korean documents use common industry terms. The list is in `docs/glossary.md` (Korean). In English, user-facing text says "honeypot" instead of "trap".
+- The banner says "허니팟" (honeypot) instead of "함정" (trap).
+- The behavior of the skills and their instructions for agents do not change.
+
 ## 1.7.0
 
 - 새 스킬 `podori-cve` 추가. 부르면 추가 확인 없이 OSV(npm·Maven·PyPI), CISA KEV, KISA KNVD의 공개 데이터를 받아 `~/.podori/cve`에 저장. 프로젝트에서 쓰는 생태계만 받고, 바뀌지 않은 OSV 파일은 다시 받지 않음. 코드, 패키지 이름, 버전은 보내지 않음
