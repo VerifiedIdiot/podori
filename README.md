@@ -113,7 +113,7 @@ podori는 개방형 규격인 [Agent Plugins 1.0](https://agent-plugins.org)을 
 | 패키지·컨테이너 이미지의 출처와 위험 점검 | [podori-doubt](skills/podori-doubt/SKILL.md) |
 | 전자정부프레임워크 보안 기준 점검 | [podori-egov](skills/podori-egov/README.md) |
 
-GitHub에서 설치한 플러그인은 MCP 서버를 등록하거나 실행하지 않습니다. OpenAI 플러그인 디렉터리용 패키지만 [기준 조회 서버](criteria-mcp/README.md)에 연결하도록 만들며, 아직 배포하지 않았습니다. `podori-sandbox`에는 별도의 [로컬 MCP 설정](mcp/README.md)과 실행 승인이 필요합니다.
+GitHub에서 설치한 플러그인은 MCP 서버를 등록하거나 실행하지 않습니다. OpenAI 플러그인 디렉터리용 패키지만 [기준 조회 서버](criteria-mcp/README.md)에 연결합니다. 서버는 `https://podori-criteria.podori-criteria-mcp.workers.dev/mcp`에 배포했고, 플러그인은 아직 OpenAI 디렉터리에 등록되지 않았습니다. `podori-sandbox`에는 별도의 [로컬 MCP 설정](mcp/README.md)과 실행 승인이 필요합니다.
 
 ### 스킬 폴더 직접 복사
 

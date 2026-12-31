@@ -2,7 +2,7 @@
 
 [한국어](README.md) | English
 
-A remote MCP server that looks up the 20 design and 49 implementation criteria in MOIS Notice 2025-1, Appendix 3. It is read-only and has no state or sign-in. It is not deployed yet.
+A remote MCP server that looks up the 20 design and 49 implementation criteria in MOIS Notice 2025-1, Appendix 3. It is read-only and has no state or sign-in. It is deployed at `https://podori-criteria.podori-criteria-mcp.workers.dev/mcp`. The plugin that connects to it is not listed in the OpenAI directory yet.
 
 The podori skills work the same without this server. On a closed network, use the skills alone. Only the package for the OpenAI plugin directory connects to it.
 
