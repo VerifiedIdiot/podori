@@ -38,7 +38,7 @@ try {
       [/^Start step 1 of `SKILL\.md` has three blocks\.[\s\S]+?Do not replace a block with your own comparison\.$/gm,
         'Start step 1 of `SKILL.md` has three procedures. Start reads this record, compares the content, gives a `RESULT`, and changes no file. Repair saves a repair round. Close saves the reviewed hashes.\nDo every step of the comparison as written. If one fails, nothing was compared.'],
       ['Each line before it is a hash and a file whose content is not reviewed yet.', 'Each file that you listed has content that is not reviewed yet.'],
-      ['If a block cannot run, edit `review.md` in the same way, and check', 'If you cannot compare the content, say so, still save the state and the round in `review.md`, and check'],
+      ['If a block cannot run, edit `review.md` in the same way, and check', 'If you cannot compare the content, say so, do not edit code, and check'],
       ["set `R` to a copy of the target branch's record, outside the project.", "use a copy of the target branch's record, outside the project, in place of `.podori/review.md`."],
       [/\b([Tt]he) (Start|Repair|Close) block\b/g, '$1 $2 procedure'],
     ]);
