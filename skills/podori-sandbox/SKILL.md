@@ -1,6 +1,6 @@
 ---
 name: podori-sandbox
-description: Use for execution in an isolated sandbox. Run a host-approved command over a read-only mount of the project, or compare authorization and input-validation fixes in the bundled fixture. Requires a separately installed local MCP server.
+description: Use for execution in an isolated sandbox. Run a host-approved command over a read-only mount of the project, confirm a found authorization or input-validation defect with real requests before and after its fix, or compare authorization and input-validation fixes in the bundled fixture. Requires a separately installed local MCP server.
 license: MIT
 metadata:
   version: "1.5.4"
@@ -29,6 +29,8 @@ For a project run, the approval fixes the directory, image, command, limits, and
 Do not ask the server for another directory, image, or command. Request a new approval instead.
 A project run reports an exit code and bounded output. It does not issue a security verdict.
 Do not run any other repository, image, command, script, or external target.
+To confirm a found authorization or input-validation defect with real requests, use the [attack check procedure](references/task-procedure.md#attack-check-procedure) in a project run.
+Its only target is the user's own app on loopback in the same container.
 Do not test code execution, attack chains, destruction, or resource exhaustion.
 Do not use production data, host mounts, management sockets, or real credentials in a guest.
 Do not change policy or providers to evade a refusal.
@@ -46,7 +48,7 @@ Before target inspection, complete these steps in order.
 2. Record scope, authority, required evidence, security criteria, normal-use criteria, and checks.
    Distinguish requested assessment deliverables from required repairs or execution verification.
 3. Read [completion](references/report-completion.md) for the initial contract and incremental worklist.
-4. Before synthetic execution, read the [tool contract](references/tool-contract.md) and [execution procedures](references/task-procedure.md).
+4. Before execution, read the [tool contract](references/tool-contract.md) and [execution procedures](references/task-procedure.md).
 5. Use one worklist with `id`, `prerequisites`, `state`, `evidence`, `attempts`, and relevant input identities.
 
 Without write authority, keep the record in your response.

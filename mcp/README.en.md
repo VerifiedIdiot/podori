@@ -172,6 +172,29 @@ Project runs differ from sample app runs.
 - The command cannot read files that UID 1000 cannot read.
 - Exit code 0 means that the approved command passed. It is not a verdict that the app is safe.
 
+### Confirm a found vulnerability with attack requests
+
+For authorization bypass and input validation, you can send real requests to your own app on loopback in the same container. This needs no new tool and no other kind of approval. The operator approves one check script that starts the app and sends the requests. It runs twice with the same approval, before and after the code change.
+
+1. Run it before the fix to check that the attack request works. If it does not work, do not report a fix.
+2. Fix the code. Do not change the check script.
+3. Run it again to check that the same request is refused and that normal requests still work.
+
+If the app did not start or a normal request failed, the attack is unverified, not blocked. For the script and the comparison of the results, read the [attack check example](../examples/attack-check/README.en.md). For the procedure that the agent follows, read `../skills/podori-sandbox/references/task-procedure.md`. The procedure is the same for `runc`, `runsc`, and `kata`.
+
+#### Apps that need a database
+
+A project run is one container without a network. `/tmp` is empty at the start of each run, so the check script or the app must create the schema and synthetic data at start.
+
+| Setup | Support |
+|---|---|
+| Embedded database such as SQLite, with its file in `/tmp` or in memory | Works. The example checks it with a SQLite file in `/tmp` |
+| Database server in the same image, run as UID 1000 with its data in `/tmp` and connections on loopback | Not tested. It must run with a read-only filesystem, without `/dev/shm`, and within the memory and `/tmp` limits |
+| Image that declares `VOLUME`, such as the official `postgres`, `mysql`, and `mariadb` images | Does not work. The run is rejected |
+| Database in another container, on the host, or on an external server | Does not work. There is no network |
+
+If the required database cannot run, report the item as unverified.
+
 ## 1.x compatibility contract
 
 The 1.x contract covers documented tool names, input schemas, access-token requirements, and evidence verdict meanings. The trusted operator issues approvals outside MCP. Security corrections can reject inputs that violate the documented contract.

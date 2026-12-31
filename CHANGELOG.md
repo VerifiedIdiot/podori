@@ -7,6 +7,9 @@
 - 행정안전부 기준과 겹치는 항목을 연결하고 같은 결함은 한 번만 보고
 - Anthropic용 패키지는 디렉터리가 거절할 수 있는 말("다운로드", "설치")이 든 통제 항목 이름 두 개(`N2SF-MD-1`, `N2SF-IN-12`)를 빼고 번호와 페이지만 표시
 - **제한:** 국가사이버안보센터의 공식 파일과 대조하지 못한 사본으로 작성. 에이전트로 실행해 테스트하지 않음. 점검 결과는 인증이나 국가정보원 보안성 검토를 대신하지 않음
+- `podori-sandbox`에 찾은 권한 우회·입력 검증 취약점을 샌드박스 안의 앱에 실제 요청을 보내 확인하는 절차 추가. 고치기 전에 공격이 통하는지, 고친 뒤 같은 요청이 막히고 정상 요청은 성공하는지 같은 승인으로 확인
+- 실행할 수 있는 예제 `examples/attack-check` 추가. 앱이 뜨지 않은 경우와 수정 전에 공격이 통하지 않은 경우를 수정 성공과 구분하며, 샌드박스 CI가 `runc`·gVisor·Kata에서 실행
+- MCP 안내서에 데이터베이스가 필요한 앱에서 되는 것과 안 되는 것을 추가. MCP 도구와 격리 통제는 그대로
 
 ### English
 
@@ -15,6 +18,9 @@
 - Controls that overlap with the MOIS criteria are linked, and one defect is reported once.
 - The Anthropic package leaves out the names of two controls (`N2SF-MD-1`, `N2SF-IN-12`) that contain words its directory can refuse, and shows only their ID and page.
 - **Limit:** The criteria come from a copy that we could not compare with the official file of the National Cyber Security Center. No agent run has tested them. A result does not replace a certification or the security review of the National Intelligence Service.
+- `podori-sandbox` has a procedure that confirms a found authorization bypass or input-validation vulnerability with real requests to the app inside the sandbox. With one approval, it checks that the attack works before the fix, and that the same request is refused and normal requests work after it.
+- Added the runnable example `examples/attack-check`. It separates a successful fix from an app that did not start and from an attack that did not work before the fix. The sandbox CI runs it with `runc`, gVisor, and Kata.
+- The MCP guide now says what works and what does not for apps that need a database. The MCP tools and isolation controls do not change.
 
 ## 1.5.4
 

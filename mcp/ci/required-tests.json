@@ -291,6 +291,22 @@
     {
       "file": "test/project.test.mjs",
       "name": "P12: a socket inside the project directory stops the run before start"
+    },
+    {
+      "file": "test/attack-check.test.mjs",
+      "name": "AC01: both attacks work before the fix, fail after it, and normal requests work in both runs"
+    },
+    {
+      "file": "test/attack-check.test.mjs",
+      "name": "AC02: an app that does not start or stops early is unverified, not blocked"
+    },
+    {
+      "file": "test/attack-check.test.mjs",
+      "name": "AC03: a fix that refuses normal requests or fails with an error is unverified"
+    },
+    {
+      "file": "test/attack-check.test.mjs",
+      "name": "AC04: the comparison confirms a fix only if the same attack worked before it"
     }
   ],
   "integration": [
@@ -389,6 +405,10 @@
     {
       "file": "test/integration/project.test.mjs",
       "name": "P11: a real project command that exceeds its time limit is killed and removed"
+    },
+    {
+      "file": "test/integration/project.test.mjs",
+      "name": "P13: one approval confirms that the attacks work before a fix and are refused after it"
     }
   ]
 }
