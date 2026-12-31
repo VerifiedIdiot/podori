@@ -121,7 +121,7 @@ test('PKG08: client adapters reject drift from plugin.json and a bundled MCP ser
   }
 });
 
-test('PKG09: the skills-only ZIP holds the manifest, license, README and complete skills', () => {
+test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, license, README and complete skills', () => {
   const root = mkdtempSync(join(tmpdir(), 'podori-zip-'));
   const run = (command, args, options = {}) => {
     const result = spawnSync(command, args, { encoding: 'utf8', maxBuffer: 2 ** 26, ...options });
@@ -143,9 +143,16 @@ test('PKG09: the skills-only ZIP holds the manifest, license, README and complet
     const list = (...args) => git('ls-tree', '-r', '-z', '--name-only', ...args).split('\0').filter(Boolean);
     const skills = list('HEAD', 'skills').filter(name => !name.startsWith('skills/podori-sandbox/')), packed = list('plugin');
     assert.deepEqual(names.filter(name => !skills.includes(`skills/${name}/SKILL.md`)), ['podori-sandbox']);
-    assert.deepEqual(packed.toSorted(), ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', 'LICENSE', 'PRIVACY.md', 'README.md', 'assets/icon.png', 'plugin.json', ...skills].sort());
-    run('unzip', ['-q', zip, '-d', files]);
-    assert.deepEqual(run('unzip', ['-Z1', zip]).split('\n').filter(name => name && !name.endsWith('/')).sort(), packed.toSorted());
+    assert.deepEqual(packed.toSorted(), ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'LICENSE', 'PRIVACY.md', 'README.md', ...skills].sort());
+    assert.deepEqual(run('unzip', ['-Z1', zip]).split('\n').filter(name => name && !name.endsWith('/')).sort(),
+      [...packed.filter(name => name !== '.claude-plugin/icon.png'), 'assets/icon.png', 'plugin.json'].sort());
+    for (const name of ['plugin.json', '.claude-plugin/plugin.json']) assert.equal(run('unzip', ['-p', zip, name]), git('show', `HEAD:${name}`));
+    assert.equal(git('rev-parse', 'plugin:.claude-plugin/icon.png'), git('rev-parse', 'HEAD:assets/icon.png'));
+    const manifest = JSON.parse(git('show', 'plugin:.claude-plugin/plugin.json'));
+    assert.deepEqual(manifest, { ...JSON.parse(git('show', 'HEAD:.claude-plugin/plugin.json')), icon: './.claude-plugin/icon.png' });
+    git('archive', '-o', join(root, 'plugin.tar'), 'plugin');
+    mkdirSync(files);
+    run('tar', ['-xf', join(root, 'plugin.tar'), '-C', files]);
     assert.equal(git('show', 'plugin:README.md'), git('show', 'HEAD:listing/README.md'));
 
     assert.deepEqual([...new Set(git('ls-tree', '-r', 'plugin').trim().split('\n').map(line => line.slice(0, 6)))], ['100644'], 'Only regular files without the executable bit');
@@ -160,6 +167,9 @@ test('PKG09: the skills-only ZIP holds the manifest, license, README and complet
         size += text.length;
         assert.ok(isUtf8(Buffer.from(text, 'latin1')) && !text.includes('\0'), `${name} must be UTF-8 text`);
         assert.doesNotMatch(text, /^#!/, `${name} must not start with #!`);
+        // The directory refuses the icon if anything but the manifest's icon field names an image.
+        assert.doesNotMatch(name === '.claude-plugin/plugin.json' ? text.replace(`"icon": "${manifest.icon}"`, '') : text,
+          /\.(png|jpe?g|gif|webp|ico|svg|avif|bmp|woff2?|ttf|otf)\b|\bassets\/icon\b/i, `${name} names an image or font`);
       }
       if (/\.json$/.test(name)) assert.doesNotMatch(text, /"(hooks|env|permissions|command)"\s*:/, `${name} has a key that the directory refuses`);
       assert.doesNotMatch(text, /-----BEGIN [A-Z ]*PRIVATE KEY|\b(AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_\w{36}|\bgithub_pat_\w{20}|\bsk-[\w-]{20}|\bxox[abpr]-|\bAIza[\w-]{35}|\beyJ[\w-]+\.eyJ/, `Credential-like string in ${name}`);
