@@ -47,6 +47,35 @@ Ask for a full review at important points, such as before a release. The compari
 
 **Set the reasoning effort to high in Codex.** Medium is lower than 1.5.0, which finished 41 of 60 runs on the same day. The likely reason is that, from 1.5.1, the agent copies and runs the command blocks in the document itself. Of the 16 medium runs that did not finish, 10 stopped before the fix and 4 fixed the code but did not complete the record. One also blocked reads by administrators, and one did not run the start command. No run said that there was nothing to review without a comparison. Check the reviewed scope in the result, and if a fix is unfinished, ask the agent to continue.
 
+## Compare dependencies with current CVE data
+
+Call `podori-cve` to update the public CVE data at once. This is not a plugin update, and no other skill calls it.
+
+```text
+Update the CVE data with podori-cve
+```
+
+`podori`, `podori-egov`, and `podori-doubt` compare dependency versions with the stored data and use no network for it. Every result states the date of the data and the dependencies that were not checked. If there is no data, or the last check is more than 7 days ago, the review continues and tells you to run `podori-cve`. The environment variable `PODORI_CVE_MAX_AGE_DAYS` changes the number of days.
+
+| Item | Details |
+|---|---|
+| Sources | Complete [OSV](https://google.github.io/osv.dev/data/) exports for npm, Maven, and PyPI (`https://osv-vulnerabilities.storage.googleapis.com/`), and [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) (`https://www.cisa.gov/`) |
+| Size | npm 226 MB, PyPI 39 MB, Maven 11 MB, KEV 2 MB (measured on 2026-12-31). It downloads only the ecosystems that the project uses, and does not download an unchanged OSV file again |
+| Location | `.podori/cve` in the home directory. The environment variable `PODORI_CVE_DIR` changes it |
+| Data sent | No code, package names, or versions. The sources see the IP address and the requested ecosystems |
+| Tools | Python 3.9 or later, and `curl` for updates. podori does not install them |
+
+Versions come from `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `gradle.lockfile`, `pom.xml`, `poetry.lock`, `uv.lock`, `pdm.lock`, `Pipfile.lock`, and `requirements.txt`. A `pom.xml` does not name indirect dependencies, so the result lists them as unchecked. With a file that holds the output of `mvn dependency:list`, the comparison uses that list. Other ecosystems, such as Go and Rust, and the OS packages in container images are not compared.
+
+### Transfer to a closed network
+
+1. On a connected computer, open a directory outside a project and call `podori-cve`. It downloads the data for all ecosystems.
+2. Ask `Export the CVE data with podori-cve to the folder cve-export`, and note the printed SHA-256 of `manifest.json`.
+3. Move all files in that folder by your approved method to `.podori/cve/import` in the home directory of the closed computer.
+4. Call `podori-cve` there. It checks the files and stores them in the same location. The comparison and the result format are the same as on a connected computer.
+
+To prevent any connection attempt, set the environment variable `PODORI_CVE_OFFLINE=1`.
+
 ## Turn suspicious interactions into a response
 
 Fake APIs and decoy information sit outside normal user workflows. `podori-trap` guides the agent through app-specific trap implementation and records of verified interactions.
@@ -90,7 +119,7 @@ The standalone demo implements event records and used local Docker with `runc` f
 
 ## Start in your project
 
-podori is a plugin that follows the open [Agent Plugins 1.0](https://agent-plugins.org) specification. One install adds all five skills, and new versions arrive through the plugin update of your agent.
+podori is a plugin that follows the open [Agent Plugins 1.0](https://agent-plugins.org) specification. One install adds all six skills, and new versions arrive through the plugin update of your agent.
 
 | Agent | Install | Update | Call a skill | Checked |
 |---|---|---|---|---|
@@ -101,7 +130,7 @@ podori is a plugin that follows the open [Agent Plugins 1.0](https://agent-plugi
 | Gemini CLI | `gemini extensions install https://github.com/VerifiedIdiot/podori` | `gemini extensions update podori` | Ask for it, such as `Review this with the podori skill` | Install and update tested with a branch ref |
 | GitHub Copilot CLI | `copilot plugin marketplace add VerifiedIdiot/podori`<br>`copilot plugin install podori@podori` | `copilot plugin update podori` | `/podori` | Documentation only |
 
-The calls use the `podori` skill as the example. The tests ran on macOS and checked that the agent lists all five skills. For the agents checked in the documentation only, the actual call can differ. Gemini CLI installs the latest GitHub Release, so it needs release 1.4.0 or later.
+The calls use the `podori` skill as the example. The tests ran on macOS and checked that the agent lists the five skills other than `podori-cve`. For the agents checked in the documentation only, the actual call can differ. Gemini CLI installs the latest GitHub Release, so it needs release 1.4.0 or later.
 
 Start a new session after the install. Then invoke the skill that you need in the target project. Each skill works independently.
 
@@ -112,6 +141,7 @@ Start a new session after the install. Then invoke the skill that you need in th
 | Security reviews, repairs, and tests | [podori](skills/podori/SKILL.md) |
 | Package and container image provenance and risks | [podori-doubt](skills/podori-doubt/SKILL.md) |
 | eGovFrame security criteria: MOIS Notice 2025-1, Appendix 3, and on request the National Intelligence Service N2SF Security Guideline 1.0 | [podori-egov](skills/podori-egov/README.en.md) |
+| Updates of the CVE data for reviews, and transfer to a closed network | [podori-cve](skills/podori-cve/SKILL.md) |
 
 The N2SF check in `podori-egov` covers only the 131 of 274 security controls that code and configuration can show, 92 of them only in part. It does not check the other 143, which depend on operation, equipment, or the organization. It uses the C/S/O grade that the institution assigned and never estimates one. The criteria come from a copy that we could not compare with the official file of the National Cyber Security Center. A result does not replace the security review of the National Intelligence Service or a certification. [Scope and limits](skills/podori-egov/README.en.md#n2sf-check)
 

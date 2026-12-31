@@ -31,7 +31,7 @@
    - `UNFINISHED REVIEW`: finish the first review of the recorded scope.
    - `UNFINISHED REPAIR`: check the open items in the code. Do not search for others.
    - `CHANGED FILES`: review the changed files and their callers once, against the `Base` commit.
-   - `NO CHANGED FILE`: stop. This content is already reviewed. A general request to review the project does not change this.
+   - `NO CHANGED FILE`: stop. This content is already reviewed. A general request to review the project does not change this. Only compare the dependencies with the stored CVE data.
    - `COMPARISON FAILED`: check only the recorded items and the files that the user named, once. Do not check other files. Do not edit code, because Repair cannot save a round without a comparison. Report the defects instead.
 
    For the first four results, save each defect as an open item in `.podori/findings.md`. Then do Repair. Fix only the open items, add a regression test for each, and run all tests. Set each item to fixed or open. Then do Close. Do not report before the last step.

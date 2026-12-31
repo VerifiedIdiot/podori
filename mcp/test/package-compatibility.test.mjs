@@ -5,9 +5,9 @@ import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { flagged } from './directory-rules.mjs';
+import { exceptions, flagged } from './directory-rules.mjs';
 
-const names = ['podori', 'podori-egov', 'podori-doubt', 'podori-trap', 'podori-sandbox'];
+const names = ['podori', 'podori-egov', 'podori-doubt', 'podori-trap', 'podori-cve', 'podori-sandbox'];
 const source = resolve('..', 'skills');
 const checker = resolve('test/compatibility.test.mjs');
 
@@ -29,12 +29,12 @@ function fixture(change) {
   }
 }
 
-test('PKG01: all five valid packages retain their documented runtime boundaries', () => {
+test('PKG01: all six valid packages retain their documented runtime boundaries', () => {
   const result = fixture();
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-test('PKG02: all five packages reject absent licenses', () => {
+test('PKG02: all six packages reject absent licenses', () => {
   const accepted = [];
   for (const name of names) {
     const result = fixture(root => rmSync(join(root, 'skills', name, 'LICENSE')));
@@ -44,7 +44,7 @@ test('PKG02: all five packages reject absent licenses', () => {
   assert.deepEqual(accepted, [], 'Packages accepted a missing license');
 });
 
-test('PKG03: all five packages reject shared MCP version drift', () => {
+test('PKG03: all six packages reject shared MCP version drift', () => {
   const accepted = [];
   for (const name of names) {
     const result = fixture(root => {
@@ -67,14 +67,14 @@ function rejectsEach(change, diagnostic) {
   assert.deepEqual(accepted, [], 'Invalid package was accepted');
 }
 
-test('PKG04: all five packages reject missing references', () => {
+test('PKG04: all six packages reject missing references', () => {
   rejectsEach((root, skill) => {
     const file = join(skill, 'SKILL.md');
     writeFileSync(file, readFileSync(file, 'utf8') + '\n[Missing](references/absent.md)\n');
   }, /Missing packaged reference/);
 });
 
-test('PKG05: all five packages reject references outside the package', () => {
+test('PKG05: all six packages reject references outside the package', () => {
   rejectsEach((root, skill) => {
     writeFileSync(join(root, 'skills', 'outside.md'), 'Outside package');
     const file = join(skill, 'SKILL.md');
@@ -82,16 +82,17 @@ test('PKG05: all five packages reject references outside the package', () => {
   }, /packaged reference leaves/);
 });
 
-test('PKG06: all five packages reject symlink reference escapes', () => {
+test('PKG06: all six packages reject symlink reference escapes', () => {
   rejectsEach((root, skill) => {
     writeFileSync(join(root, 'outside.md'), 'Outside package');
+    mkdirSync(join(skill, 'references'), { recursive: true });
     symlinkSync(join(root, 'outside.md'), join(skill, 'references', 'escape.md'));
     const file = join(skill, 'SKILL.md');
     writeFileSync(file, readFileSync(file, 'utf8') + '\n[Outside](references/escape.md)\n');
   }, /packaged reference leaves/);
 });
 
-test('PKG07: all five packages require SKILL.md and matching names', () => {
+test('PKG07: all six packages require SKILL.md and matching names', () => {
   rejectsEach((root, skill) => rmSync(join(skill, 'SKILL.md')), /SKILL.md/);
   rejectsEach((root, skill) => {
     const file = join(skill, 'SKILL.md');
@@ -163,8 +164,10 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
     for (const name of packed) {
       assert.doesNotMatch(name, /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|__MACOSX|\.env)/i);
       const text = readFileSync(join(files, name), 'latin1');
-      // File rules of the Anthropic plugin directory for organizations that are not Verified.
-      assert.match(name, /^([\w.-]+\/)*(LICENSE|[\w.-]+\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico))$/, `File type or path that the directory refuses: ${name}`);
+      // The CVE programs are readable source, which the pre-submission checklist of the directory allows. Other files keep to documents, data, and images.
+      assert.match(name, /^(([\w.-]+\/)*(LICENSE|[\w.-]+\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico))|skills\/[\w-]+\/scripts\/(check|update)_cves\.py)$/, `Unexpected file type or path: ${name}`);
+      assert.ok(text.length < 256 * 1024, `${name} is not under the 256 KiB limit of the directory`);
+      if (name.endsWith('.py')) assert.equal(run('unzip', ['-p', zip, name]), readFileSync(join(files, name), 'utf8'), `${name} must be the same in both packages`);
       assert.doesNotMatch(name, /(^|\/)(CLAUDE\.md|AGENTS\.md|requirements[^/]*\.txt|CMakeLists\.txt|package(-lock)?\.json|(docker-)?compose[^/]*\.ya?ml|pnpm-[^/]*\.yaml)$/i, `File name that the directory refuses: ${name}`);
       if (!/\.(png|jpe?g|gif|webp|ico)$/.test(name)) {
         size += text.length;
@@ -258,8 +261,12 @@ test('PKG10: the Anthropic package has no command text that its directory refuse
     assert.equal(spawnSync('git', ['clone', '-q', resolve('..'), repo]).status, 0);
     const built = build();
     assert.equal(built.status, 0, built.stderr);
+    // The source of the CVE programs names the commands and dependency files that it really uses, so only the rules for addresses and downloads apply to it.
     const names = git('ls-tree', '-r', '-z', '--name-only', 'plugin').split('\0').filter(name => name && !name.endsWith('.png'));
-    assert.deepEqual(names.flatMap(name => flagged(name, git('show', `plugin:${name}`))), []);
+    const forPrograms = ['install or download step', 'web address'];
+    assert.deepEqual(names.flatMap(name => flagged(name, git('show', `plugin:${name}`)).filter(({ rule }) => !name.endsWith('.py') || forPrograms.includes(rule))), []);
+    for (const { file, text, reason } of exceptions) assert.ok(reason && git('show', `plugin:${file}`).includes(text), `Exception that is not needed: ${file} ${text}`);
+    assert.ok(flagged('skills/podori/scripts/check_cves.py', exceptions[0].text).some(({ rule }) => rule === 'web address'), 'An exception must hold for its file only');
 
     const main = git('show', 'HEAD:skills/podori/SKILL.md');
     for (const name of ['podori', 'podori-egov']) {

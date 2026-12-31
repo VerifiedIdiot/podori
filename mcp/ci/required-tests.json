@@ -10,7 +10,7 @@
     },
     {
       "file": "test/compatibility.test.mjs",
-      "name": "A12: client adapters match the Agent Plugins manifest and add only the five skills"
+      "name": "A12: client adapters match the Agent Plugins manifest and add only the six skills"
     },
     {
       "file": "test/evidence.test.mjs",
@@ -202,31 +202,31 @@
     },
     {
       "file": "test/package-compatibility.test.mjs",
-      "name": "PKG01: all five valid packages retain their documented runtime boundaries"
+      "name": "PKG01: all six valid packages retain their documented runtime boundaries"
     },
     {
       "file": "test/package-compatibility.test.mjs",
-      "name": "PKG02: all five packages reject absent licenses"
+      "name": "PKG02: all six packages reject absent licenses"
     },
     {
       "file": "test/package-compatibility.test.mjs",
-      "name": "PKG03: all five packages reject shared MCP version drift"
+      "name": "PKG03: all six packages reject shared MCP version drift"
     },
     {
       "file": "test/package-compatibility.test.mjs",
-      "name": "PKG04: all five packages reject missing references"
+      "name": "PKG04: all six packages reject missing references"
     },
     {
       "file": "test/package-compatibility.test.mjs",
-      "name": "PKG05: all five packages reject references outside the package"
+      "name": "PKG05: all six packages reject references outside the package"
     },
     {
       "file": "test/package-compatibility.test.mjs",
-      "name": "PKG06: all five packages reject symlink reference escapes"
+      "name": "PKG06: all six packages reject symlink reference escapes"
     },
     {
       "file": "test/package-compatibility.test.mjs",
-      "name": "PKG07: all five packages require SKILL.md and matching names"
+      "name": "PKG07: all six packages require SKILL.md and matching names"
     },
     {
       "file": "test/package-compatibility.test.mjs",

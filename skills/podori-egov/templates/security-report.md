@@ -16,7 +16,8 @@
 - Agent/model identity/configuration/network placement:
 - Declared network boundary/actual enforcement evidence:
 - Available local tools/versions/offline configuration:
-- Dependency cache/source/advisory snapshot identities and dates:
+- Dependency cache/source identities and dates:
+- CVE data date, last source check, SHA-256, and comparison result:
 - Test runner, required commands, and native report locations:
 - Additional approval or review only when explicitly required:
 - Missing artifacts/tools/evidence and dependent checks:

@@ -1,5 +1,25 @@
 # 변경 이력
 
+## 미출시
+
+- 새 스킬 `podori-cve` 추가. 부르면 추가 확인 없이 OSV(npm·Maven·PyPI)와 CISA KEV의 공개 데이터를 받아 `~/.podori/cve`에 저장. 프로젝트에서 쓰는 생태계만 받고, 바뀌지 않은 OSV 파일은 다시 받지 않음. 코드, 패키지 이름, 버전은 보내지 않음
+- 폐쇄망에서도 같은 `podori-cve`로 반입 폴더의 파일을 검증해 저장. 반입용 파일은 인터넷망의 `podori-cve`로 내보냄
+- `podori`·`podori-egov`·`podori-doubt`가 저장된 데이터로 의존성 버전을 대조하고 기준 시각을 항상 표시. 점검 중에는 네트워크를 쓰지 않으며, 데이터가 없거나 7일을 넘으면 점검을 계속하고 `podori-cve` 실행을 안내
+- 버전 대조는 에이전트의 판단이 아니라 Python 표준 라이브러리만 쓰는 스크립트로 수행. 확인하지 못한 의존성과 생태계를 "취약점 없음"과 구분
+- 새 CVE 데이터가 있어도 바뀌지 않은 코드는 다시 점검하지 않고 의존성 버전만 대조
+- 두 디렉터리용 패키지에도 `podori-cve`와 대조 스크립트를 포함. 네트워크로 받는 주소와 저장 위치를 디렉터리용 README와 개인정보처리방침에 명시
+- **제한:** `pom.xml`만 있으면 간접 의존성은 확인하지 못함. npm·Maven·PyPI 외의 생태계와 컨테이너 OS 패키지는 대조하지 않음. 에이전트로 스킬을 실행하는 테스트는 하지 않음
+
+### English
+
+- New skill `podori-cve`. When you call it, it gets public data from OSV (npm, Maven, and PyPI) and CISA KEV without another confirmation and stores it in `~/.podori/cve`. It downloads only the ecosystems that the project uses, and does not download an unchanged OSV file again. It sends no code, package names, or versions.
+- In a closed network, the same `podori-cve` checks the files in the import folder and stores them. `podori-cve` on a connected computer exports these files.
+- `podori`, `podori-egov`, and `podori-doubt` compare dependency versions with the stored data and always show its date. A review uses no network for this. If there is no data, or it is more than 7 days old, the review continues and tells you to run `podori-cve`.
+- A script that uses only the Python standard library compares the versions, not the judgment of the agent. Dependencies and ecosystems that were not checked are kept apart from "no vulnerabilities".
+- New CVE data leads only to another comparison of dependency versions, not to another review of unchanged code.
+- Both directory packages include `podori-cve` and the comparison script. The directory README and the privacy policy state the network addresses and the storage location.
+- **Limit:** With only a `pom.xml`, indirect dependencies are not checked. Ecosystems other than npm, Maven, and PyPI, and OS packages in containers, are not compared. The skills were not tested with an agent.
+
 ## 1.6.2
 
 - Anthropic 플러그인 디렉터리가 1.6.1 업데이트를 3.x·4.x CSRF 사례 파일 때문에 거절해("download, web address, or link") Anthropic용 패키지에서 `podori-egov`의 3.x·4.x·5.x 코드 사례를 모두 제외. **이 패키지에는 예제 코드가 없으며,** 실행할 수 있는 사례는 GitHub 저장소에 있음

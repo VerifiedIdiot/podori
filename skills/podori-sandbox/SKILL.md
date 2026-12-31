@@ -100,4 +100,4 @@ Do not require subagents or another provider.
 
 For evidence export, use the [verification report](templates/verification-report.md).
 For required current advisory evidence, read [advisory preflight](references/advisory-preflight.md) before the evidence freeze.
-Use the approved local advisory snapshot without task-time advisory network access.
+Use only the stored CVE data for advisories, without network access. Always report its date.

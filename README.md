@@ -47,6 +47,35 @@ podori로 전체 재점검해줘
 
 **Codex에서는 추론 강도를 high로 설정하세요.** medium은 같은 날 60회 중 41회를 끝낸 1.5.0보다 낮습니다. 1.5.1부터 에이전트가 문서의 명령 블록을 직접 옮겨 실행하는 영향으로 보입니다. medium에서 끝내지 못한 16회 중 10회는 고치기 전에 멈췄고, 4회는 고쳤지만 기록을 끝내지 못했습니다. 1회는 관리자의 조회까지 막았고, 1회는 시작 명령을 실행하지 않았습니다. 비교하지 않고 점검할 것이 없다고 답한 경우는 없었습니다. 결과의 "점검한 범위"를 확인하고, 수정이 끝나지 않았으면 이어서 진행하도록 요청하세요.
 
+## 최신 CVE 데이터로 의존성 대조
+
+`podori-cve`를 부르면 공개 CVE 데이터를 바로 갱신합니다. 플러그인 업데이트와는 다른 기능이며, 다른 스킬이 자동으로 부르지 않습니다.
+
+```text
+podori-cve로 CVE 갱신해줘
+```
+
+`podori`, `podori-egov`, `podori-doubt`는 네트워크를 쓰지 않고 저장된 데이터로 의존성 버전을 대조합니다. 결과에는 데이터의 기준 시각과 확인하지 못한 의존성을 항상 적습니다. 데이터가 없거나 마지막 확인이 7일을 넘으면 점검은 계속하고 `podori-cve` 실행을 안내합니다. 기준 일수는 환경 변수 `PODORI_CVE_MAX_AGE_DAYS`로 바꿉니다.
+
+| 항목 | 내용 |
+|---|---|
+| 받는 곳 | [OSV](https://google.github.io/osv.dev/data/)의 npm·Maven·PyPI 전체 내보내기(`https://osv-vulnerabilities.storage.googleapis.com/`), [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)(`https://www.cisa.gov/`) |
+| 크기 | npm 226MB, PyPI 39MB, Maven 11MB, KEV 2MB(2026-12-31 측정). 프로젝트에서 쓰는 생태계만 받고, 바뀌지 않은 OSV 파일은 다시 받지 않음 |
+| 저장 위치 | 홈 디렉터리의 `.podori/cve`. 환경 변수 `PODORI_CVE_DIR`로 변경 |
+| 보내는 정보 | 코드, 패키지 이름, 버전은 보내지 않음. 접속 IP와 요청한 생태계는 받는 곳에 보임 |
+| 필요한 도구 | Python 3.9 이상, 갱신할 때는 `curl`. podori가 설치하지 않음 |
+
+버전은 `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `gradle.lockfile`, `pom.xml`, `poetry.lock`, `uv.lock`, `pdm.lock`, `Pipfile.lock`, `requirements.txt`에서 읽습니다. `pom.xml`만으로는 간접 의존성을 알 수 없어 확인하지 못한 항목으로 적습니다. `mvn dependency:list`의 결과 파일이 있으면 그 목록으로 대조합니다. Go, Rust 등 다른 생태계와 컨테이너 이미지의 OS 패키지는 대조하지 않습니다.
+
+### 폐쇄망으로 가져가기
+
+1. 인터넷망의 컴퓨터에서 프로젝트 밖의 디렉터리를 열고 `podori-cve`를 부릅니다. 모든 생태계의 데이터를 받습니다.
+2. `podori-cve로 CVE 데이터를 cve-export 폴더에 내보내줘`라고 요청하고, 출력된 `manifest.json`의 SHA-256을 적어 둡니다.
+3. 폴더 안의 파일을 모두 승인된 방법으로 옮겨 폐쇄망 컴퓨터의 홈 디렉터리 아래 `.podori/cve/import`에 넣습니다.
+4. 폐쇄망에서 `podori-cve`를 부릅니다. 파일을 검증해 같은 위치에 저장하며, 이후의 대조 방법과 결과 형식은 인터넷망과 같습니다.
+
+네트워크 연결을 아예 시도하지 않게 하려면 환경 변수 `PODORI_CVE_OFFLINE=1`을 설정합니다.
+
 ## 수상한 접근을 찾아, 필요한 대응으로
 
 정상 사용자는 찾을 일이 없는 가짜 API와 미끼 정보. `podori-trap`은 앱 구조에 맞는 함정을 만들고, 그곳에서 확인한 접근을 기록하도록 안내합니다.
@@ -90,7 +119,7 @@ podori의 선택형 로컬 MCP가 내 프로젝트 폴더를 읽기 전용으로
 
 ## 내 프로젝트에서 시작하기
 
-podori는 개방형 규격인 [Agent Plugins 1.0](https://agent-plugins.org)을 따르는 플러그인입니다. 한 번 설치하면 다섯 스킬이 함께 들어오고, 새 버전은 각 에이전트의 플러그인 업데이트로 받습니다.
+podori는 개방형 규격인 [Agent Plugins 1.0](https://agent-plugins.org)을 따르는 플러그인입니다. 한 번 설치하면 여섯 스킬이 함께 들어오고, 새 버전은 각 에이전트의 플러그인 업데이트로 받습니다.
 
 | 에이전트 | 설치 | 업데이트 | 스킬 호출 | 확인 범위 |
 |---|---|---|---|---|
@@ -101,7 +130,7 @@ podori는 개방형 규격인 [Agent Plugins 1.0](https://agent-plugins.org)을 
 | Gemini CLI | `gemini extensions install https://github.com/VerifiedIdiot/podori` | `gemini extensions update podori` | `podori 스킬로 점검해줘`처럼 요청 | 브랜치를 지정해 설치·업데이트 테스트 |
 | GitHub Copilot CLI | `copilot plugin marketplace add VerifiedIdiot/podori`<br>`copilot plugin install podori@podori` | `copilot plugin update podori` | `/podori` | 문서만 확인 |
 
-호출은 `podori` 스킬을 예로 적었습니다. 테스트는 macOS에서 다섯 스킬이 목록에 나오는지까지 확인했습니다. 문서만 확인한 에이전트는 실제 호출 이름이 다를 수 있습니다. Gemini CLI는 최신 GitHub Release를 받으므로 1.4.0 릴리스부터 설치할 수 있습니다.
+호출은 `podori` 스킬을 예로 적었습니다. 테스트는 macOS에서 `podori-cve`를 뺀 다섯 스킬이 목록에 나오는지까지 확인했습니다. 문서만 확인한 에이전트는 실제 호출 이름이 다를 수 있습니다. Gemini CLI는 최신 GitHub Release를 받으므로 1.4.0 릴리스부터 설치할 수 있습니다.
 
 설치한 뒤 새 세션을 시작하고, 대상 프로젝트에서 필요한 스킬을 호출하세요. 각 스킬은 독립적으로 동작합니다.
 
@@ -112,6 +141,7 @@ podori는 개방형 규격인 [Agent Plugins 1.0](https://agent-plugins.org)을 
 | 보안 문제 점검·수정·테스트 | [podori](skills/podori/SKILL.md) |
 | 패키지·컨테이너 이미지의 출처와 위험 점검 | [podori-doubt](skills/podori-doubt/SKILL.md) |
 | 전자정부프레임워크 보안 기준 점검: 행정안전부고시 제2025-1호 별표 3, 요청하면 국가정보원 N2SF 보안 가이드라인 1.0 | [podori-egov](skills/podori-egov/README.md) |
+| 점검에 쓰는 CVE 데이터 갱신, 폐쇄망 반입 | [podori-cve](skills/podori-cve/SKILL.md) |
 
 `podori-egov`의 N2SF 점검은 보안통제 274개 중 코드와 설정에서 확인할 수 있는 131개만 다루며, 그중 92개는 일부만 확인합니다. 나머지 143개는 운영·장비·조직 통제라 점검하지 않습니다. C/S/O 등급은 기관이 정한 값을 받아 쓰고 추정하지 않습니다. 기준은 국가사이버안보센터의 공식 파일과 대조하지 못한 사본으로 만들었고, 점검 결과는 국가정보원 보안성 검토나 인증을 대신하지 않습니다. [적용 범위와 한계](skills/podori-egov/README.md#국가정보원-n2sf-점검)
 

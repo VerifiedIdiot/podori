@@ -7,7 +7,7 @@ function documents(root) {
   return readdirSync(root,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?documents(join(root,entry.name)):entry.name.endsWith('.md')?[join(root,entry.name)]:[]);
 }
 test('A11: each existing skill remains self-contained without MCP and doubt remains non-executing', () => {
-  const names=['podori','podori-egov','podori-doubt','podori-trap','podori-sandbox'];
+  const names=['podori','podori-egov','podori-doubt','podori-trap','podori-cve','podori-sandbox'];
   for(const name of names) {
     const root=resolve('..','skills',name), skill=readFileSync(join(root,'SKILL.md'),'utf8');
     assert.ok(existsSync(join(root,'LICENSE')), `Missing LICENSE in ${name}`);
@@ -37,7 +37,7 @@ test('A11: each existing skill remains self-contained without MCP and doubt rema
   assert.match(doubt,/Never add suspect packages, .* to a system or project\. Never import, build, or execute them\./);
   assert.match(doubt,/read-only dependency and image inspection/);
 });
-test('A12: client adapters match the Agent Plugins manifest and add only the five skills', () => {
+test('A12: client adapters match the Agent Plugins manifest and add only the six skills', () => {
   const read=file=>JSON.parse(readFileSync(join('..',file),'utf8'));
   const plugin=read('plugin.json');
   assert.equal(plugin.$schema,'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
@@ -66,7 +66,7 @@ test('A12: client adapters match the Agent Plugins manifest and add only the fiv
   }
   const { plugins }=read('.claude-plugin/marketplace.json');
   assert.deepEqual(plugins,[{name:plugin.name,source:'./',description:plugin.description}],'Unexpected marketplace entry');
-  assert.deepEqual(readdirSync('../skills').filter(name=>!name.startsWith('.')).sort(),['podori','podori-doubt','podori-egov','podori-sandbox','podori-trap']);
+  assert.deepEqual(readdirSync('../skills').filter(name=>!name.startsWith('.')).sort(),['podori','podori-cve','podori-doubt','podori-egov','podori-sandbox','podori-trap']);
   // Clients load these root paths automatically. package.json makes Claude Code install dependencies.
   for(const path of ['.mcp.json','mcp.json','package.json','hooks','hooks.json','agents','commands','.lsp.json','monitors','bin','output-styles','workflows','themes','policies','GEMINI.md','SKILL.md','settings.json'])
     assert.ok(!existsSync(join('..',path)),`The plugin root must not contain ${path}`);
