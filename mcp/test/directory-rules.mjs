@@ -4,6 +4,8 @@ const rules = {
   'install or download step': /\b(?:un|re|pre)?install\w*|\bdownload\w*|설치|다운로드|내려받/gi,
   'shell command': /^ *(?:```|~~~) *(?:sh|bash|zsh|shell|console|terminal|powershell|bat|cmd)\b|\bshells?\b|\b(?:curl|wget|bash|zsh|sudo|chmod|chown|kubectl|docker|podman|javac|awk|xargs|powershell|osascript|ssh|scp)\b|\b(?:java|node|python3?|deno|sh|sed|rm|cd|eval) +["'./~-]|\bgit +(?:-|[a-z]+-[a-z]+\b|(?:add|clone|commit|diff|log|merge|pull|push|show|status|switch|checkout|fetch|init)\b)|^ *[$>%] +\w+ .*$|쉘 명령|셸/gm,
   'package manager': /\b(?:npm|npx|pnpm|yarn|bun|pip3?|pipx|uvx?|poetry|conda|brew|homebrew|apt|apt-get|dnf|yum|apk|cargo|gem|composer|nuget|mvn|maven|gradlew?)\b/gi,
+  // The directory refused 1.5.3 for "install" in five files. JDK is the only text that all five share and that no skill file before them in the list has.
+  'development tool': /\b(?:Open)?JDK\b|\b(?:JRE|SDK|SDKMAN|nvm|pyenv|rustup)\b|\bNode\.?js\b/gi,
   'variable or option': /\$[\w{(]|%[A-Z_]{2,}%|\b(?:JAVA_HOME|PODORI_CASE_OUT)\b|(?<![\w-])--[a-z][\w-]*/gi,
   'settings, credentials or hooks': /\bsettings?\b|\bcredentials?\b|\bkubeconfig\b|\bhooks?\b|\b(?:SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStop|PreCompact)\b|(?<![\w/])\.(?:mcp\.json|env|npmrc|netrc|pypirc|pth|bashrc|zshrc|profile|gitconfig|claude|codex|agents|cursor|vscode|aws|ssh)\b|\bsetup\.py\b/gi,
   'agent file or start of another agent': /\b(?:CLAUDE|AGENTS|GEMINI|CODEX)(?:\.local)?\.md\b|\bsub-?agents?\b|\bspawn\w*|\b(?:launch|start|run|invoke|call) (?:\w+ )?(?:another|other|a new|a second) (?:AI )?agents?\b/gi,

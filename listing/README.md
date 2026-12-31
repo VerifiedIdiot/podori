@@ -33,7 +33,7 @@ Four security skills for AI coding agents, with support for Korean public-sector
 - Advisory checks use a local snapshot that you provide. `podori-doubt` can read from a registry or a cluster, but only from the ones that you approve.
 - Only the package from the OpenAI plugin directory connects to an MCP server. That public, read-only server looks up the government criteria. It receives the search text and options that your agent sends, and it must not receive code, files, or secrets. The skills work without it.
 - The skills send nothing to the developer. Your agent and its model provider process your code under their own terms. See the [privacy policy](PRIVACY.md).
-- `podori-egov` includes small vulnerable and fixed code examples as reference. They are not deployed. Your agent can compile and run them with your JDK in a temporary directory outside the project that you approve.
+- `podori-egov` includes small vulnerable and fixed code examples as reference. They are not deployed. Your agent can compile and run them with the Java compiler and runtime already on your computer, in a temporary directory outside the project that you approve.
 - `podori-trap` works only on an app you operate. Decoy passwords, keys, and tokens are generated values that grant no access.
 
 ## Limits
@@ -60,7 +60,7 @@ AI 코딩 에이전트를 위한 보안 스킬 네 개입니다. 국내 공공 �
 
 `podori`나 `podori-egov`를 호출하면 에이전트가 프로젝트에서 Git을 사용합니다. 기준 커밋과 `.podori/review.md`의 내용 해시를 현재 파일과 비교해 점검할 파일을 찾습니다. 비교만으로 파일을 바꾸거나 커밋하지는 않습니다. 검토만 요청해도 프로젝트의 `.podori/`에 기준 커밋, 내용 해시, 수정 횟수, 점검 결과를 남깁니다. `.podori/review.md`는 수정과 함께 커밋하고, 취약점 위치가 든 `.podori/findings.md`는 커밋하지 마세요. 파일을 쓰지 말라고 요청하면 기록하지 않습니다. 첫 점검 뒤에는 달라진 내용만 점검하므로, 첫 점검에서 놓친 취약점은 관련 코드가 바뀌기 전까지 다시 찾지 않습니다. 처음부터 다시 점검하려면 "전체 재점검"을 요청하세요.
 
-수정을 요청하면 에이전트가 허용된 권한 안에서 코드를 고치고 테스트를 실행합니다. `podori-egov`의 예제 코드는 승인한 프로젝트 밖 임시 디렉터리에서 사용 중인 JDK로 컴파일하고 실행할 수 있습니다. 취약점 권고는 사용자가 준비한 로컬 스냅샷으로 확인합니다. `podori-doubt`는 레지스트리나 클러스터를 조회할 수 있지만 승인한 곳만 조회합니다.
+수정을 요청하면 에이전트가 허용된 권한 안에서 코드를 고치고 테스트를 실행합니다. `podori-egov`의 예제 코드는 승인한 프로젝트 밖 임시 디렉터리에서 컴퓨터에 이미 있는 Java로 컴파일하고 실행할 수 있습니다. 취약점 권고는 사용자가 준비한 로컬 스냅샷으로 확인합니다. `podori-doubt`는 레지스트리나 클러스터를 조회할 수 있지만 승인한 곳만 조회합니다.
 
 패키지에는 지침과 템플릿, 예제만 있으며, 플러그인을 추가하는 것만으로 컴퓨터에서 실행되는 것은 없습니다. 스킬은 개발자에게 아무 정보도 보내지 않습니다. OpenAI 플러그인 디렉터리의 패키지만 정부 기준을 조회하는 공개 읽기 전용 MCP 서버에 연결합니다. 이 서버는 에이전트가 보낸 검색어와 옵션을 받으며, 코드나 파일, 비밀 값을 보내면 안 됩니다. 스킬은 이 서버 없이도 동작합니다. 코드는 사용 중인 에이전트와 모델 제공자의 약관에 따라 처리됩니다. podori는 인증이나 공식 감리, 법적 준수 여부 판단을 대신하지 않습니다.
 
