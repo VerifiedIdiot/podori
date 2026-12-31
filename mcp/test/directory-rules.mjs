@@ -11,7 +11,11 @@ const rules = {
   'settings, credentials or hooks': /\bsettings?\b|\bcredentials?\b|\bkubeconfig\b|\bhooks?\b|\b(?:SessionStart|SessionEnd|PreToolUse|PostToolUse|UserPromptSubmit|SubagentStop|PreCompact)\b|(?<![\w/])\.(?:mcp\.json|env|npmrc|netrc|pypirc|pth|bashrc|zshrc|profile|gitconfig|claude|codex|agents|cursor|vscode|aws|ssh)\b|\bsetup\.py\b/gi,
   'agent file or start of another agent': /\b(?:CLAUDE|AGENTS|GEMINI|CODEX)(?:\.local)?\.md\b|\bsub-?agents?\b|\bspawn\w*|\b(?:launch|start|run|invoke|call) (?:\w+ )?(?:another|other|a new|a second) (?:AI )?agents?\b/gi,
   'character code': /&#?\w+;|\\u[\da-f]{4}|\\x[\da-f]{2}/gi,
-  'code that looks like an address': /(?<![\w@-])[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|edu|gov|io|ai|app|dev|top|xyz|info|biz|name|id|me|to|do|tv|cc|co|kr|us|uk|page|site|online|link|zip|mov|run|sh|local|host|cloud|systems|tools|security|parent|self|document|location)\b(?!\()/g,
+  'code that looks like an address': /(?<![\w@-])[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|edu|gov|io|ai|app|dev|top|xyz|info|biz|name|id|me|to|do|tv|cc|co|kr|us|uk|page|site|online|link|zip|mov|run|sh|local|host|cloud|systems|tools|security|parent|self|document|location)\b/g,
+  // The directory refused 1.6.1 for "download, web address, or link" in the five files of the CSRF cases. Only those files had these three kinds of text.
+  'source file name': /\b[\w-]+\.java\b(?::\d+)?/g,
+  'path in the repository': /\bskills\/podori[\w-]*\/[\w./-]+/g,
+  'document type': /\bDTDs?\b|<!DOCTYPE\b/g,
   'link that is not plain': /!\[|\]\([^)]*\s[^)]*\)|\]\(<|\]\[[^\]]*\]|^ *\[[^\]]+\]: |<(?:https?:|a[\s>]|img[\s>]|script|iframe)|\]\((?:javascript|data):/gim,
 };
 

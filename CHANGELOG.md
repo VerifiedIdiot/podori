@@ -1,5 +1,21 @@
 # 변경 이력
 
+## 1.6.2
+
+- Anthropic 플러그인 디렉터리가 1.6.1 업데이트를 3.x·4.x CSRF 사례 파일 때문에 거절해("download, web address, or link") Anthropic용 패키지에서 `podori-egov`의 3.x·4.x·5.x 코드 사례를 모두 제외. **이 패키지에는 예제 코드가 없으며,** 실행할 수 있는 사례는 GitHub 저장소에 있음
+- 사례 중 점검과 수정에 필요한 내용은 Anthropic용 패키지의 버전별 `rules.md`에 추가: 3.x·4.x의 `csrf` 설정 수정 방법과 토큰 시험, 5.x의 저장된 소유자·대상 기준 권한 확인과 시험
+- Anthropic용 패키지의 5.x `rules.md`에서 출처를 Java 파일 이름과 줄 번호 대신 클래스 이름으로 표시
+- 행정안전부 69개·N2SF 274개 항목과 버전별 규칙 표는 그대로. GitHub에서 설치하는 플러그인과 OpenAI용 ZIP은 버전 표기만 변경
+- 패키지 테스트가 Java 파일 이름, 저장소 경로, DTD 표기와 주소처럼 보이는 메서드 호출도 확인
+
+### English
+
+- The Anthropic plugin directory refused the 1.6.1 update for the files of the 3.x and 4.x CSRF cases ("download, web address, or link"), so the Anthropic package no longer has the 3.x, 4.x, and 5.x code cases of `podori-egov`. **This package has no example code.** The cases that can run are in the GitHub repository.
+- In the Anthropic package, the `rules.md` of each version now has what a review or fix needs from the cases: for 3.x and 4.x, how to correct the `csrf` setting and which tokens to test, and for 5.x, authorization against the stored owner and target, with its tests.
+- In the Anthropic package, the 5.x `rules.md` names its sources by class instead of by Java file name and line numbers.
+- The 69 MOIS criteria, the 274 N2SF controls, and the rule tables for each version do not change. Plugins installed from GitHub and the OpenAI ZIP change only in their version number.
+- The package test now also checks for Java file names, repository paths, the term DTD, and method calls that look like addresses.
+
 ## 1.6.1
 
 - Anthropic 플러그인 디렉터리가 1.6.0 업데이트를 웹 주소 때문에 거절해("download, web address, or link") Anthropic용 패키지에서 `README.md`와 `plugin.json`을 뺀 모든 파일의 웹 주소를 제거. 출처는 문서 이름과 발행 기관, 버전, 커밋으로 표시하며, 전체 주소는 GitHub 저장소의 같은 파일에 있음

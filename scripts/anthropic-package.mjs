@@ -24,6 +24,9 @@ function edit(path, replacements) {
 try {
   git(['read-tree', tree]);
 
+  // The directory refused the CSRF cases for file names, repository paths and code in them. rules.md keeps what a review needs from the cases.
+  git(['rm', '-r', '-q', '-f', '--cached', '--', ...['3.x', '4.x', '5.x'].map(version => `skills/podori-egov/references/versions/${version}/cases`)]);
+
   const start = git(['show', 'HEAD:listing/anthropic/start.md']);
   for (const name of ['podori', 'podori-egov']) {
     edit(`skills/${name}/SKILL.md`, [
@@ -33,6 +36,7 @@ try {
       ['The Repair block counts the round.', 'The Repair procedure counts the round.'],
       ['keep the hashes, and run the block again.', 'keep the hashes, and compare again.'],
       ['without the `RESULT` line of a block.', 'without a comparison that you completed in this turn and its `RESULT` line.'],
+      ...(name === 'podori-egov' ? [['Apply version-specific security rules and code cases.', 'Apply version-specific security rules.']] : []),
     ]);
     edit(`skills/${name}/references/review-record.md`, [
       [/^Start step 1 of `SKILL\.md` has three blocks\.[\s\S]+?Do not replace a block with your own comparison\.$/gm,
@@ -96,69 +100,62 @@ try {
   edit(`${egov}/government-baseline.md`, [
     ['document versions, source URLs, attachment hashes', 'document versions, attachment hashes'],
     ['Source URLs establish provenance and support separate maintenance.', 'The source record in the podori GitHub repository also has the source URLs, for provenance and separate maintenance.'],
+    ['Neither these overlays nor the bundled cases replace', 'These overlays do not replace'],
   ]);
   edit(`${egov}/versions.md`, [
-    ['Each profile contains local code cases.', 'The 5.x profile contains a local code case. The 3.x and 4.x profiles contain excerpts of a case, which cannot run.'],
+    [/^Each profile contains local code cases\.\n.+\n.+ for optional case tests\.$/gm, 'This package has no code cases. The podori GitHub repository has cases that can run.'],
     ['fetch source links', 'fetch sources'],
   ]);
 
-  // The paths of the runtime files hold a package name that looks like an address, so give the file name only.
+  edit(`${egov}/offline-execution.md`, [['version profiles, templates, and illustrative cases.', 'version profiles, and templates.']]);
+  edit('skills/podori-egov/README.en.md', [
+    ['version-specific rules and code examples.', 'version-specific rules.'],
+    ['Additional checks and local code cases for actual versions', 'Additional checks for actual versions'],
+    ['\nBundled case tests do not replace target-project verification.', ''],
+  ]);
+  edit('skills/podori-egov/README.md', [
+    ['버전별 규칙과 코드 사례도 함께 제공합니다.', '버전별 규칙도 함께 제공합니다.'],
+    ['추가 점검과 로컬 코드 사례 |', '추가 점검 |'],
+    [' 동봉한 사례의 테스트도 실제 프로젝트 검증을 대신하지 않습니다.', ''],
+  ]);
+
+  // The paths of the runtime files hold a package name that looks like an address, so give the file name only, and the class name for Java.
   const revisions = [
-    [/\]\(https:\/\/github\.com\/eGovFramework\/([\w-]+)\/blob\/([\da-f]{40})\/[^)#]*?([\w-]+\.\w+)(?:#L(\d+)-L(\d+))?\)/g,
-      (_, repository, commit, file, first, last) => `]: eGovFramework \`${repository}\`, commit \`${commit}\`, \`${file}\`${first ? `, lines ${first}-${last}` : ''}`],
+    [/\]\(https:\/\/github\.com\/eGovFramework\/([\w-]+)\/blob\/([\da-f]{40})\/[^)#]*?([\w-]+\.\w+)(?:#[^)]*)?\)/g,
+      (_, repository, commit, file) => `]: eGovFramework \`${repository}\`, commit \`${commit}\`, ${file.endsWith('.java') ? `class \`${file.slice(0, -5)}\`` : `\`${file}\``}`],
     [/^- \[([^\]]+)\]: /gm, '- $1: '],
   ];
-  edit(`${egov}/versions/5.x/rules.md`, revisions);
+  edit(`${egov}/versions/5.x/rules.md`, [...revisions,
+    ['Read [local cases](cases/ownership/README.en.md).\n', ''],
+    ['\nThe common configuration sets `csrf=true`', `
+For V54, compare the unique ID of the authenticated user with the owner in the stored record.
+Write to that record only. Do not use an owner, write target, or attachment ID from the request in place of the stored value.
+Test both the denials and a normal owner update in the project, through its real authentication, HTTP, and database layers.
+
+The common configuration sets \`csrf=true\``],
+  ]);
+  const csrf = [' and [local cases](cases/csrf/README.en.md).', `.
+
+For a confirmed X01 defect, set the \`csrf\` attribute of the eGov security configuration element to \`true\`. Keep every other attribute as it is.
+A parser that a test uses to read the configuration must reject document type declarations and external entities.
+Test requests with a missing, a forged, and a valid token in the project.`];
   const omitted = 'The full URI is in the same file in the podori GitHub repository.';
   const sessionMapping = ['such as `egovframework.com.sec.security.common.EgovSessionMapping`', 'of the common components, such as `EgovSessionMapping`'];
-  edit(`${egov}/versions/3.x/rules.md`, [...revisions, sessionMapping,
+  edit(`${egov}/versions/3.x/rules.md`, [...revisions, sessionMapping, csrf,
     ['declares `egovframework.rte:egovframework.rte.fdl.security:3.10.0` and', 'has the group ID `egovframework.rte` and version `3.10.0`. It declares'],
     [/Its eGov namespace is `http:[^`]+`\./g, `Its eGov namespace URI ends in \`/schema/egov-security\`. ${omitted}`]]);
-  edit(`${egov}/versions/4.x/rules.md`, [...revisions, sessionMapping,
+  edit(`${egov}/versions/4.x/rules.md`, [...revisions, sessionMapping, csrf,
     ['declares `org.egovframe.rte:org.egovframe.rte.fdl.security:4.0.0` and', 'has the group ID `org.egovframe.rte` and version `4.0.0`. It declares'],
     [/Its eGov namespace remains `http:[^`]+`\./g, `Its eGov namespace URI is the same as in 3.x and ends in \`/schema/egov-security\`. ${omitted}`]]);
-
-  // The CSRF cases cannot run without the namespace URIs, so the package has excerpts of them.
-  const excerpt = git(['show', 'HEAD:listing/anthropic/csrf-code.md']);
-  for (const version of ['3.x', '4.x']) {
-    const path = `${egov}/versions/${version}/cases/csrf`;
-    edit(`${path}/code.md`, [[/^# \d\.x CSRF configuration case code\n[\s\S]+$/g, () => excerpt.replaceAll('VERSION', version)]]);
-    edit(`${path}/README.en.md`, [
-      ['Seven configuration assertions cover', 'In the complete case, seven configuration assertions cover'],
-      [/^Use an existing JDK 17[\s\S]+?^```sh\n[\s\S]+?^```$/gm, () =>
-        `The [case code](code.md) in this package holds only excerpts, without the namespace declarations and most of the test.
-Do not compile or run them, and do not report a test result for them.
-The complete files and the commands are in \`skills/podori-egov/references/versions/${version}/cases/csrf\` in the podori GitHub repository.`],
-      ['Expected: vulnerable RED', 'Expected result of the complete case: vulnerable RED'],
-    ]);
-    edit(`${path}/README.md`, [
-      ['7개 설정 검증 항목으로', '전체 사례는 7개 설정 검증 항목으로'],
-      [/^이미 설치한 JDK 17[\s\S]+?^```sh\n[\s\S]+?^```$/gm, () =>
-        `이 패키지의 [사례 코드](code.md)는 네임스페이스 선언과 테스트 대부분을 생략한 발췌본입니다.
-컴파일하거나 실행하지 말고, 테스트 결과로 보고하지도 마세요.
-전체 파일과 실행 명령은 podori GitHub 저장소의 \`skills/podori-egov/references/versions/${version}/cases/csrf\`에 있습니다.`],
-      ['기대 결과: 취약본은', '전체 사례의 기대 결과: 취약본은'],
-    ]);
-  }
-
-  const ownership = `${egov}/versions/5.x/cases/ownership`;
-  edit(`${ownership}/README.en.md`, [[/^Use an existing JDK 17[\s\S]+?^```sh\n[\s\S]+?^```$/gm, () =>
-    `Use Java 17 or later, with its compiler, that is already on the host.
-Create the directory \`5.x\` in an approved temporary directory outside the project. Save each code block of the [case code](code.md) there, unchanged, in a file named after its heading.
-In that directory, compile \`OwnershipCase.java\` and \`OwnershipTest.java\` for Java 17 as UTF-8, with all compiler warnings on and treated as errors.
-Then run the class \`OwnershipTest\` there twice with a heap limit of 64 MB: first with the argument \`vulnerable\`, then with \`fixed\`.`]]);
-  edit(`${ownership}/README.md`, [[/^이미 설치한 JDK 17[\s\S]+?^```sh\n[\s\S]+?^```$/gm, () =>
-    `호스트에 이미 있는 Java 17 이상과 그 컴파일러를 사용합니다.
-프로젝트 밖의 승인된 임시 디렉터리에 \`5.x\` 디렉터리를 만들고, [사례 코드](code.md)의 각 코드 블록을 제목과 같은 이름의 파일로 저장합니다. 코드는 수정하지 않습니다.
-그 디렉터리에서 \`OwnershipCase.java\`, \`OwnershipTest.java\` 파일을 Java 17, UTF-8 기준으로 컴파일합니다. 컴파일러 경고를 모두 켜고 경고를 오류로 처리합니다.
-이어서 힙을 64MB로 제한하고 \`OwnershipTest\` 클래스를 두 번 실행합니다. 첫 실행의 인자는 \`vulnerable\`, 두 번째 실행의 인자는 \`fixed\`입니다.`]]);
 
   // The branch has no PRIVACY.md. The manifest's privacyPolicyUrl leads to the one on GitHub.
   edit('README.md', [
     ['See the [privacy policy](PRIVACY.md).', 'See the privacy policy in the GitHub repository.'],
-    ['Your agent can compile and run them with', 'The 3.x and 4.x examples are excerpts that do not run. Your agent can compile and run the 5.x example with'],
+    ['instructions, templates, and example files.', 'instructions and templates.'],
+    [/^- `podori-egov` includes small vulnerable and fixed code examples .+\n/gm, ''],
     ['[Source and documentation](', 'The skill documents name their sources without web addresses. The full addresses are in the same files in the GitHub repository.\n\n[Source and documentation]('],
-    ['`podori-egov`의 예제 코드는 승인한', '`podori-egov`의 3.x·4.x 예제는 발췌본이라 실행할 수 없습니다. 5.x 예제 코드는 승인한'],
+    [/ `podori-egov`의 예제 코드는 .+? 실행할 수 있습니다\./g, ''],
+    ['지침과 템플릿, 예제만 있으며', '지침과 템플릿만 있으며'],
     ['[개인정보처리방침](PRIVACY.md) · [문서](', '스킬 문서에는 출처의 웹 주소 없이 이름만 적었습니다. 전체 주소는 GitHub 저장소의 같은 파일에 있습니다. 개인정보처리방침도 GitHub 저장소에 있습니다.\n\n[문서]('],
   ]);
   console.log(git(['write-tree']).trim());

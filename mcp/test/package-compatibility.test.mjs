@@ -143,10 +143,12 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
 
     const list = (...args) => git('ls-tree', '-r', '-z', '--name-only', ...args).split('\0').filter(Boolean);
     const skills = list('HEAD', 'skills').filter(name => !name.startsWith('skills/podori-sandbox/')), packed = list('plugin');
+    const withoutCases = skills.filter(name => !/^skills\/podori-egov\/references\/versions\/[345]\.x\/cases\//.test(name));
+    assert.equal(skills.length - withoutCases.length, 9);
     assert.deepEqual(names.filter(name => !skills.includes(`skills/${name}/SKILL.md`)), ['podori-sandbox']);
-    assert.deepEqual(packed.toSorted(), ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'LICENSE', 'README.md', ...skills].sort());
+    assert.deepEqual(packed.toSorted(), ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'LICENSE', 'README.md', ...withoutCases].sort());
     assert.deepEqual(run('unzip', ['-Z1', zip]).split('\n').filter(name => name && !name.endsWith('/')).sort(),
-      [...packed.filter(name => name !== '.claude-plugin/icon.png'), 'assets/icon.png', 'plugin.json', 'PRIVACY.md'].sort());
+      ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', 'LICENSE', 'README.md', ...skills, 'assets/icon.png', 'plugin.json', 'PRIVACY.md'].sort());
     for (const name of ['plugin.json', '.claude-plugin/plugin.json', 'PRIVACY.md', ...skills]) assert.equal(run('unzip', ['-p', zip, name]), git('show', `HEAD:${name}`));
     assert.equal(run('unzip', ['-p', zip, 'README.md']), git('show', 'HEAD:listing/README.md'));
     assert.equal(git('rev-parse', 'plugin:.claude-plugin/icon.png'), git('rev-parse', 'HEAD:assets/icon.png'));
@@ -219,11 +221,29 @@ const refusedUpdate = {
   'skills/podori-egov/references/common.md': '- [KISA Software Development Security Guide](https://www.kisa.or.kr/2060204/form?page=1&postSeq=5), revision 2021.11, attachment dated 2021.12.29.\n',
 };
 
+// The same for 1.6.1, and text from files before the last of them in the list, which the directory did not name.
+const caseSources = 'Sources: `context-security.xml` and `EgovSecurityConfigBeanDefinitionParser.java`.\n', caseSourcesKorean = '출처: `context-security.xml`과 `EgovSecurityConfigBeanDefinitionParser.java`.\n';
+const refusedCases = {
+  [`${versions}/3.x/cases/csrf/README.en.md`]: caseSources,
+  [`${versions}/3.x/cases/csrf/README.md`]: caseSourcesKorean,
+  [`${versions}/3.x/cases/csrf/code.md`]: 'The complete files are in `skills/podori-egov/references/versions/3.x/cases/csrf/code.md` in the podori GitHub repository.\n',
+  [`${versions}/4.x/cases/csrf/README.en.md`]: 'The parser rejects DTDs and external entities. It does not fetch XSD URLs.\n',
+  [`${versions}/4.x/cases/csrf/README.md`]: caseSourcesKorean,
+};
+const accepted = {
+  'skills/podori-doubt/SKILL.md': '3. Read [completion](references/report-completion.md) for the initial contract and incremental worklist.\n',
+  'skills/podori-egov/references/government-baseline.md': 'Design references use section `3.3.category.item`.\n',
+  [`${versions}.md`]: "1. Record each module's resolved runtime, common-component, Spring, Spring Security, Servlet, Java, and container versions separately.\n",
+  [`${versions}/3.x/rules.md`]: 'The runtime security module has the group ID `egovframework.rte` and version `3.10.0`. It declares `javax.servlet-api:3.1.0`.\n- Runtime security POM: eGovFramework `egovframe-runtime`, commit `a4b35d692ab1289d3f28b82afa43ed12a29497cb`, `pom.xml`\n',
+};
+
 test('PKG10: the Anthropic package has no command text that its directory refuses, and the ZIP keeps the shell blocks', () => {
   for (const [name, text] of Object.entries(refused)) assert.notDeepEqual(flagged(name, text), [], `1.5.2 must fail: ${name}`);
   for (const [name, text] of Object.entries(refusedAgain)) assert.notDeepEqual(flagged(name, text), [], `1.5.3 must fail: ${name}`);
   for (const [name, text] of Object.entries(refusedUpdate)) assert.ok(flagged(name, text).some(({ rule }) => rule === 'web address'), `1.6.0 must fail: ${name}`);
-  for (const text of ['npm', '$TOKEN', '.mcp.json', 'SessionStart', 'CLAUDE.md', '--allowedTools', '${user_config.name}', '&#39;', 'window.top', '[a](b c.md)'])
+  for (const [name, text] of Object.entries(refusedCases)) assert.notDeepEqual(flagged(name, text), [], `1.6.1 must fail: ${name}`);
+  for (const [name, text] of Object.entries(accepted)) assert.deepEqual(flagged(name, text), [], `1.6.1 must pass: ${name}`);
+  for (const text of ['npm', '$TOKEN', '.mcp.json', 'SessionStart', 'CLAUDE.md', '--allowedTools', '${user_config.name}', '&#39;', 'window.top', 'saved.id()', 'EgovArticleController.java:625', '[a](b c.md)'])
     assert.notDeepEqual(flagged('README.md', `Text ${text} here.`), [], `An example of the directory must fail: ${text}`);
 
   const root = mkdtempSync(join(tmpdir(), 'podori-text-')), repo = join(root, 'repo'), zip = join(root, 'podori.zip');
@@ -252,17 +272,10 @@ test('PKG10: the Anthropic package has no command text that its directory refuse
         assert.doesNotMatch(git('show', `plugin:${file}`), /\b(Start|Repair|Close)\*{0,2} block|this block/, `${file} names a block that is not there`);
     }
 
-    for (const version of ['3.x', '4.x']) {
-      const path = `${versions}/${version}/cases/csrf/code.md`, original = git('show', `HEAD:${path}`);
-      for (const [, code] of git('show', `plugin:${path}`).matchAll(/^```(?:java|xml)\n([\s\S]+?)^```$/gm))
-        for (const line of code.split('\n').filter(line => !line.includes('Omitted:')))
-          assert.ok(original.includes(line.replace(/ \/>$/, '')), `Excerpt line that is not in the ${version} case: ${line}`);
-    }
-
     // If a text to replace is missing, the build must stop and leave the branch as it was.
     const before = git('rev-parse', 'plugin');
     for (const [path, text] of [['skills/podori/SKILL.md', main.replace('1. Before anything else, run', '1. First, run')],
-      ['skills/podori-egov/references/versions/5.x/cases/ownership/README.md', 'other\n']]) {
+      ['skills/podori-egov/references/versions/5.x/rules.md', 'other\n']]) {
       writeFileSync(join(repo, path), text);
       git('commit', '-qam', 'change');
       const { status, stderr } = build();
