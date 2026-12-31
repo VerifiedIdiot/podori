@@ -22,7 +22,7 @@ podori는 AI 코딩 에이전트가 읽는 지침과 템플릿, 예시 코드로
 - 서버 프로그램은 접속 정보를 읽어 저장하지 않으며, 배포 설정에서 Cloudflare Workers의 로그 저장을 껐습니다. 개발자는 Cloudflare가 제공하는 요청 수와 오류 수 같은 집계 통계를 볼 수 있습니다.
 - ChatGPT처럼 에이전트 제공자의 서버가 대신 접속하면 Cloudflare에는 사용자 대신 그 제공자의 접속 정보가 전달될 수 있습니다.
 - 소스 코드, 파일, 비밀 값, 개인정보를 보내지 마세요. 서버는 검색어를 120자로 제한하고 코드로 보이는 입력 일부를 거부하지만 모두 걸러내지는 못합니다.
-- 서버로 보내지 않으려면 OpenAI 디렉터리의 플러그인을 제거하고 GitHub에서 스킬만 설치하세요. 저장하는 정보가 없어 열람하거나 삭제할 기록도 없습니다.
+- 서버로 보내지 않으려면 OpenAI 디렉터리의 플러그인을 제거하고 GitHub의 스킬만 사용하세요. 저장하는 정보가 없어 열람하거나 삭제할 기록도 없습니다.
 
 ## 사용 중인 AI 에이전트가 처리하는 정보
 
@@ -37,16 +37,16 @@ podori는 AI 코딩 에이전트가 읽는 지침과 템플릿, 예시 코드로
 
 ## 선택형 로컬 MCP
 
-샌드박스 MCP는 GitHub 저장소에 있는 별도 구성 요소입니다. 플러그인에 들어 있지 않으며 사용자가 따로 설치합니다. 사용자의 컴퓨터에서 stdio로만 동작합니다.
+샌드박스 MCP는 GitHub 저장소에 있는 별도 구성 요소입니다. 플러그인에 들어 있지 않으며 사용자가 따로 준비해야 합니다. 사용자의 컴퓨터에서 stdio로만 동작합니다.
 
 - 사용자가 지정한 상태 디렉터리에 승인 내용, 프로젝트 경로, 실행 명령, 실행 결과, 출력의 마지막 8KiB를 저장합니다. 기록은 자동으로 삭제되지 않습니다. 실행 중인 컨테이너를 정리하고 서버를 종료한 뒤 디렉터리를 삭제하면 됩니다.
-- 테스트 컨테이너는 외부 네트워크에 연결되지 않습니다. 승인한 프로젝트 폴더의 파일은 `.env` 같은 비밀 파일까지 테스트 명령이 읽을 수 있습니다.
+- 테스트 컨테이너는 외부 네트워크에 연결되지 않습니다. 승인한 프로젝트 폴더의 파일은 비밀 값이 든 파일까지 테스트 명령이 읽을 수 있습니다.
 - 실행 결과는 MCP를 호출한 AI 에이전트에 전달되며, 그 뒤에는 에이전트 제공자의 방침이 적용됩니다.
-- 설치할 때 npm 레지스트리 등에서 의존성을 내려받으면 해당 서비스가 접속 정보를 처리합니다.
+- 이 MCP를 준비하면서 공개 패키지 저장소에서 의존성을 가져오면 해당 서비스가 접속 정보를 처리합니다.
 
 ## 다른 서비스
 
-GitHub이나 플러그인 디렉터리에서 podori를 설치하면 그 서비스가 자체 방침에 따라 정보를 처리합니다. 디렉터리는 설치 수 같은 통계를 개발자에게 보여 줄 수 있습니다. GitHub Issues에 쓴 글은 공개되므로 비밀 값, 개인정보, 공개되지 않은 취약점 정보는 적지 마세요.
+GitHub이나 플러그인 디렉터리에서 podori를 추가하거나 업데이트하면 그 서비스가 자체 방침에 따라 정보를 처리합니다. 디렉터리는 플러그인을 추가한 횟수 같은 통계를 개발자에게 보여 줄 수 있습니다. GitHub Issues에 쓴 글은 공개되므로 비밀 값, 개인정보, 공개되지 않은 취약점 정보는 적지 마세요.
 
 ## 문의와 변경
 
@@ -71,14 +71,14 @@ This public, read-only MCP server searches government security criteria and crea
 | Tool input from your AI agent: search text, CWE ID, criterion ID, stage, language, eGovFrame version, and review topics | Search the criteria and create the checklist that you asked for | Server memory | Not stored or logged. Discarded after the response |
 | Connection data: IP address, time, request URL, and HTTP headers | Deliver requests and protect the service | The hosting provider, Cloudflare | Under the [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/) |
 
-- The server program does not store connection data, and the deployment settings turn off stored Cloudflare Workers logs. The developer can see aggregate statistics from Cloudflare, such as request and error counts.
+- The server program does not store connection data, and the deployment configuration turns off stored Cloudflare Workers logs. The developer can see aggregate statistics from Cloudflare, such as request and error counts.
 - If your agent provider's servers make the connection, as ChatGPT does, Cloudflare can receive the provider's connection data instead of yours.
 - Do not send source code, files, secrets, or personal data. The server limits search text to 120 characters and rejects some input that looks like code, but it cannot catch everything.
-- To send nothing to the server, remove the plugin from the OpenAI directory and install only the skills from GitHub. The server stores nothing, so there are no records to view or delete.
+- To send nothing to the server, remove the plugin from the OpenAI directory and use only the skills from GitHub. The server stores nothing, so there are no records to view or delete.
 
 ### Information your AI agent processes
 
-When you call a skill, your AI agent reads code and configuration in your project. The agent and its model provider process that content under their own terms and privacy policies. Check the provider's settings for processing location, retention, and training use. podori's instructions alone do not block network access.
+When you call a skill, your AI agent reads code and configuration in your project. The agent and its model provider process that content under their own terms and privacy policies. Check with the provider for processing location, retention, and training use. podori's instructions alone do not block network access.
 
 Your agent can read personal data or secrets that are in your code. Exclude them, or limit the agent's access, before a review.
 
@@ -89,16 +89,16 @@ Your agent can read personal data or secrets that are in your code. Exclude them
 
 ### Optional local MCP server
 
-The sandbox MCP server is a separate component in the GitHub repository. It is not in the plugin. You install it separately, and it runs on your computer over stdio only.
+The sandbox MCP server is a separate component in the GitHub repository. It is not in the plugin. You set it up separately, and it runs on your computer over stdio only.
 
 - It stores approvals, project paths, commands, run results, and the last 8 KiB of output in a state directory that you choose. It does not delete these records automatically. To delete them, clean up running containers, stop the server, and remove the directory.
-- Test containers have no external network. The test command can read every file in the approved project folder, including secret files such as `.env`.
+- Test containers have no external network. The test command can read every file in the approved project folder, including files that hold secrets.
 - Results go to the AI agent that called the MCP server, and the agent provider's policy then applies.
-- If you download dependencies during installation, services such as the npm registry process your connection data.
+- If you fetch dependencies from a public package registry to set up this server, the registry processes your connection data.
 
 ### Other services
 
-When you install podori from GitHub or a plugin directory, that service processes information under its own policy. A directory can show the developer statistics such as install counts. GitHub Issues are public, so do not post secrets, personal data, or undisclosed vulnerabilities there.
+When you add or update podori from GitHub or a plugin directory, that service processes information under its own policy. A directory can show the developer statistics such as how often the plugin was added. GitHub Issues are public, so do not post secrets, personal data, or undisclosed vulnerabilities there.
 
 ### Contact and changes
 

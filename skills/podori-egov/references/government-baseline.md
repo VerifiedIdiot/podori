@@ -69,7 +69,7 @@ Do not infer `not_applicable` from the language, framework version, missing tool
 For Java projects, inspect native dependencies before exclusion of memory criteria.
 An empty scanner result does not establish `satisfied`.
 A sample test does not establish the target application's behavior.
-For CSRF, inspect automatically supplied browser credentials rather than cookies alone.
+For CSRF, inspect authentication data that the browser supplies automatically rather than cookies alone.
 Check equivalent existing defenses before a defect claim or change.
 Do not convert unknown current CVE status into a failed stable design criterion.
 Keep advisory currency separate through the [lifecycle procedure](lifecycle-and-cve.md).
@@ -89,7 +89,7 @@ Do not infer full-major compatibility from the inspected baselines.
 |---|---|---|
 | `X01`, `V51` | `D-1-06`, `D-2-01`, `D-4-01`, `I-1-11`, `I-2-01`, `I-6-01` | Active filters, loaded properties, tokens, sessions, and permitted state changes. |
 | `X02`, `V52`, `V53` | `D-2-04`, `I-2-02`, `I-2-03` | Matcher semantics, rule order, DB roles, effective aspects, and direct-route denial. |
-| `X03` | `D-2-03`, `I-2-01`, `I-2-05`, `I-2-14` | Actual credential storage, password verification, and authentication flow. |
+| `X03` | `D-2-03`, `I-2-01`, `I-2-05`, `I-2-14` | Actual storage of authentication secrets, password verification, and authentication flow. |
 | `X04` | `D-1-02`, `I-1-08` | Local schema resolution and unchanged namespace identities. |
 | `V54`, `V55` | `D-1-09`, `D-2-04`, `I-1-15`, `I-2-02`, `I-3-01` | Stored identities, owner policy, attachment ownership, atomicity, and actual writes. |
 

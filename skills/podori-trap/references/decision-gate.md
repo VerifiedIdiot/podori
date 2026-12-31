@@ -7,4 +7,4 @@ If that requirement needs approval or a call, verify its authority and actual re
 A failed, invalid, stale, or missing required result blocks dependent work.
 Do not classify a failed required call as an absent optional capability.
 Tests and model judgments do not grant execution, deployment, or production activation approval.
-These instructions install no host enforcement mechanism.
+These instructions set up no host enforcement mechanism.

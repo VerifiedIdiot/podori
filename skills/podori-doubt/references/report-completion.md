@@ -4,14 +4,14 @@
 
 Before inspection, freeze target identities, required dimensions, evidence boundaries, permitted reads, and the work budget.
 Identify packages by version and artifact hash, images by digest and platform, and Git sources by repository and commit.
-Trace only source-linked dependency, build, install, and runtime paths within that contract.
+Trace only source-linked dependency, build, setup, and runtime paths within that contract.
 Record each relationship and its source evidence.
 A shared registry, owner, or repository host does not establish a dependency relationship.
 Keep unrelated artifacts and unapproved expansion in the follow-up list.
 Account for required unresolved transitive components and child manifests without silent exclusion.
 Use the [assessment](../templates/assessment.md) for each required result.
 Keep the contract revision separate from result updates.
-An adverse verdict never authorizes installation, execution, repair, quarantine, deletion, or deployment.
+An adverse verdict never authorizes adding the artifact to a system, or its execution, repair, quarantine, deletion, or deployment.
 
 ## Work budget
 
@@ -20,7 +20,7 @@ An assessment attempt contains one required check against one evidence snapshot.
 Distinct mandatory checks are not retries.
 A correction attempt includes the correction and its required verification.
 For read-only verification, correct records or repeat affected checks, never target artifacts.
-Keep one budget across new IDs, regressions, subagents, report updates, and resumed work.
+Keep one budget across new IDs, regressions, delegated work, report updates, and resumed work.
 Apply stricter host, approval, scenario, and operation limits.
 Before each phase or attempt, verify the remaining time and permitted attempts.
 Bound operation timeouts by the remaining work budget when the host supports them.
@@ -73,7 +73,7 @@ Give required reviewers the diff, relevant source, required IDs, results, and ch
 For confirmed vulnerability fixes, preserve independent pre-fix confirmation and post-change affected review.
 Keep required reviews within the frozen scope and remaining budget.
 A reference load does not establish independent review or context isolation.
-Do not require subagents, another provider, or a second successful review of unchanged inputs.
+Do not require another agent, another provider, or a second successful review of unchanged inputs.
 
 ## Return conditions
 
@@ -86,7 +86,7 @@ Do not restart discovery after the required results exist.
 If all required assessments and evidence checks finish, report the completed assessment without another review.
 Artifact verdicts can remain `failed` or `unverified` when the contract permits those assessment outcomes.
 A negative trust conclusion can complete the requested assessment.
-Do not require artifact installation, execution, or repair to complete a read-only assessment.
+Do not require artifact setup, execution, or repair to complete a read-only assessment.
 Those verdicts do not describe an unfinished repair task or establish artifact safety.
 If a mandatory operation cannot finish within authority, controls, or budget, report partial results and unfinished required work.
 A written evidence gap never substitutes for a mandatory successful verification.

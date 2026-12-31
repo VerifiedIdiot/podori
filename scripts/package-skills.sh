@@ -48,6 +48,8 @@ tree=$({
   git ls-tree "$tree" | grep -v '[[:space:]]\(\.claude-plugin\|assets\|plugin\.json\)$'
   printf '040000 tree %s\t.claude-plugin\n' "$adapter"
 } | git mktree)
+# listing/anthropic replaces shell blocks and other text that the directory refuses. If a text to replace is missing, stop.
+tree=$(git show HEAD:scripts/anthropic-package.mjs | node --input-type=module - "$tree")
 parent=$(git rev-parse -q --verify "refs/heads/$branch^{commit}" || true)
 if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then exit 0; fi
 commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Package podori from $(git rev-parse --short HEAD)")

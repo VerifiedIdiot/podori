@@ -34,7 +34,7 @@ test('A11: each existing skill remains self-contained without MCP and doubt rema
     }
   }
   const doubt=readFileSync('../skills/podori-doubt/SKILL.md','utf8');
-  assert.match(doubt,/Never install, import, build, or execute suspect/);
+  assert.match(doubt,/Never add suspect packages, .* to a system or project\. Never import, build, or execute them\./);
   assert.match(doubt,/read-only dependency and image inspection/);
 });
 test('A12: client adapters match the Agent Plugins manifest and add only the five skills', () => {

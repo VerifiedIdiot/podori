@@ -7,7 +7,7 @@ After that preflight, keep the selected snapshot fixed for review and repairs.
 2. Record approved snapshot origin, integrity, publication/import dates, and coverage.
 3. Verify audit-tool behavior through local help.
 4. During review, run tools offline, without remote queries, updates, usage reports, or implicit pulls.
-5. Report missing tools/data without automatic installation.
+5. Report missing tools/data. Do not add them automatically.
 6. Compare affected ranges, feature use, and exposure against exact assets.
 7. Classify advisories as affected, unaffected, or unknown with evidence.
 8. Apply approved remediation/release policies without automatic fixes.
@@ -27,7 +27,7 @@ Record advisory identifiers, snapshot dates, exposure evidence, and exception ow
 Keep advisory queries outside request handlers.
 Require separate approval for continuous checks.
 For persistent integration, put [project rules](../templates/project-security-rules.md) in the active instruction file.
-Verify discovery, full content load, and CI enforcement separately through installed-agent local documentation.
+Verify discovery, full content load, and CI enforcement separately through the local documentation of the agent in use.
 
 ## Optional Background
 

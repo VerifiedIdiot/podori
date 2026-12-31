@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -273,4 +274,25 @@ test('RR03: both skills carry the same start block, review record, its template 
     assert.match(description, /Do not use for podori's own fixes, .*\.podori\/review\.md\.$/);
   }
   assert.ok(!existsSync('../skills/podori/scripts'), 'The loop must end without a script file');
+});
+
+test('RR06: the shell blocks continue a record that follows the written procedure of the Anthropic package', () => {
+  const written = readFileSync('../listing/anthropic/start.md', 'utf8');
+  for (const [, result] of main.matchAll(/echo ["']RESULT: ([A-Z ]+[A-Z])/g)) assert.ok(written.includes(`\`${result}`), `The written procedure lacks ${result}`);
+  const blob = text => createHash('sha1').update(`blob ${Buffer.byteLength(text)}\0${text}`).digest('hex');
+  repository(({ cwd, write, read, start, repair, set }) => {
+    write('auth.js', 'fixed\n');
+    write('게시판 목록.js', 'changed\n');
+    write('Z.js', 'untracked\n');
+    rmSync(join(cwd, 'gone.js'));
+    symlinkSync('auth.js', join(cwd, 'link.js'));
+    // Calculated here from the text of the procedure, not with the code of the blocks.
+    const lines = [`${blob('untracked\n')} Z.js`, `${blob('fixed\n')} auth.js`, 'deleted gone.js', `${blob('auth.js\n')} link.js`, `${blob('changed\n')} 게시판 목록.js`].join('\n') + '\n';
+    set('repairing', `1\nRound start: ${blob(lines)}`);
+    const record = read('.podori/review.md');
+    assert.equal(repair().result, 'REPAIR ROUND 1 OF 2 STARTED');
+    assert.equal(read('.podori/review.md'), record, 'the same round continues');
+    write('.podori/review.md', record.replace(/^Round start: .*\n/m, '').replace('State: repairing', 'State: closed') + lines);
+    assert.equal(start().result, 'NO CHANGED FILE');
+  });
 });

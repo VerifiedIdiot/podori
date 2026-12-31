@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { flagged } from './directory-rules.mjs';
 
 const names = ['podori', 'podori-egov', 'podori-doubt', 'podori-trap', 'podori-sandbox'];
 const source = resolve('..', 'skills');
@@ -183,6 +184,63 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
       }
     }
     assert.ok(size <= 500 * 1024, `Files other than images hold ${size} bytes, over 500 KiB`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// Text from 1.5.2 in the files that the directory named when it refused that version.
+const refused = {
+  'skills/podori-doubt/references/artifact-inspection.md': '| Python | Build backends, `setup.py`, `.pth`, import hooks, entrypoints, and native modules |\nPin approved kubeconfig, context, namespace, endpoint, and selectors for every cluster query.\n',
+  'PRIVACY.md': '- If you download dependencies during installation, services such as the npm registry process your connection data.\n',
+  'skills/podori-egov/references/versions.md': 'Do not install dependencies or fetch source links to complete this procedure.\n',
+  'skills/podori-egov/references/versions/3.x/cases/csrf/README.en.md': '```sh\nJDK="${JAVA_HOME:?Set JAVA_HOME}/bin"\n"$JDK/javac" --release 17 -d . CsrfConfigTest.java\n```\n',
+  'skills/podori-egov/references/versions/3.x/cases/csrf/README.md': '이미 설치한 JDK 17 이상을 `JAVA_HOME`으로 지정합니다.\n',
+};
+
+test('PKG10: the Anthropic package has no command text that its directory refuses, and the ZIP keeps the shell blocks', () => {
+  for (const [name, text] of Object.entries(refused)) assert.notDeepEqual(flagged(name, text), [], `1.5.2 must fail: ${name}`);
+  for (const text of ['npm', '$TOKEN', '.mcp.json', 'SessionStart', 'CLAUDE.md', '--allowedTools', '${user_config.name}', '&#39;', 'window.top', '[a](b c.md)'])
+    assert.notDeepEqual(flagged('README.md', `Text ${text} here.`), [], `An example of the directory must fail: ${text}`);
+
+  const root = mkdtempSync(join(tmpdir(), 'podori-text-')), repo = join(root, 'repo'), zip = join(root, 'podori.zip');
+  const git = (...args) => {
+    const result = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: repo, encoding: 'utf8', maxBuffer: 2 ** 26 });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  const identity = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
+  const build = () => spawnSync(join(repo, 'scripts/package-skills.sh'), [zip, 'plugin'], { cwd: root, encoding: 'utf8', env: { ...process.env, ...identity } });
+  try {
+    assert.equal(spawnSync('git', ['clone', '-q', resolve('..'), repo]).status, 0);
+    const built = build();
+    assert.equal(built.status, 0, built.stderr);
+    const names = git('ls-tree', '-r', '-z', '--name-only', 'plugin').split('\0').filter(name => name && !name.endsWith('.png'));
+    assert.deepEqual(names.flatMap(name => flagged(name, git('show', `plugin:${name}`))), []);
+
+    const main = git('show', 'HEAD:skills/podori/SKILL.md');
+    for (const name of ['podori', 'podori-egov']) {
+      const path = `skills/${name}/SKILL.md`, original = git('show', `HEAD:${path}`), packed = git('show', `plugin:${path}`);
+      assert.equal(original.match(/^```sh$/gm).length, 3);
+      assert.equal(spawnSync('unzip', ['-p', zip, path], { encoding: 'utf8' }).stdout, original, 'The ZIP must keep the shell blocks');
+      assert.ok(packed.includes(git('show', 'HEAD:listing/anthropic/start.md')));
+      assert.equal(packed.slice(packed.indexOf('\n2. Start one task clock')), original.slice(original.indexOf('\n2. Start one task clock')));
+      for (const file of [path, `skills/${name}/references/review-record.md`])
+        assert.doesNotMatch(git('show', `plugin:${file}`), /\b(Start|Repair|Close)\*{0,2} block|this block/, `${file} names a block that is not there`);
+    }
+
+    // If a text to replace is missing, the build must stop and leave the branch as it was.
+    const before = git('rev-parse', 'plugin');
+    for (const [path, text] of [['skills/podori/SKILL.md', main.replace('1. Before anything else, run', '1. First, run')],
+      ['skills/podori-egov/references/versions/5.x/cases/ownership/README.md', 'other\n']]) {
+      writeFileSync(join(repo, path), text);
+      git('commit', '-qam', 'change');
+      const { status, stderr } = build();
+      assert.notEqual(status, 0, path);
+      assert.ok(stderr.includes(`${path}: found 0 times`), stderr);
+      assert.equal(git('rev-parse', 'plugin'), before);
+      git('reset', '-q', '--hard', 'HEAD~');
+    }
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

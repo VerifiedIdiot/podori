@@ -29,7 +29,7 @@ Use `reviewed` only after a source trace.
 |---|---|---|---|---|---|---|---|
 
 State: `open`, `fixed`, `accepted`, or `rejected`.
-Location: file and function, route, or setting. Type: CWE.
+Location: file and function, route, or configuration key. Type: CWE.
 Put `needs_validation` candidates under Unverified and follow-ups.
 Before and After: `PASS`, `FAIL`, or `BLOCKED` from actual tool output.
 Use `F1`, `F2`, and so on in discovery order.

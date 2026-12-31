@@ -7,7 +7,7 @@ Keep this preparation separate from the frozen review and repair phases.
 Use the same approved local advisory snapshot on connected and isolated hosts.
 Network availability does not change the evidence source, checks, or verdict meanings.
 Do not query advisory sources during a task.
-Do not install a scanner, MCP server, package, or replacement tool for this preflight.
+Do not add a scanner, MCP server, package, or replacement tool for this preflight.
 A missing required freshness check blocks its dependent verdict, not unrelated authorized work.
 
 ## Snapshot match
@@ -37,7 +37,7 @@ Refresh the snapshot only as separate approved maintenance outside the task.
 A connected host exports from approved official sources.
 An isolated host imports the same exported files through the approved transfer method.
 Prefer complete source exports over per-component queries, so target inventory stays local.
-Keep private package names, source code, repository paths, credentials, and inventory local.
+Keep private package names, source code, repository paths, authentication secrets, and inventory local.
 Verify each file against the export manifest before use.
 A checksum identifies bytes but does not establish trusted origin.
 Do not change the active snapshot during a task.
