@@ -282,8 +282,9 @@ def maven_list(path):
 
 def read_xml(path):
     text = path.read_text('utf-8-sig')
-    if '<!DOCTYPE' in text or '<!ENTITY' in text:
-        raise ValueError('it has a document type')
+    # UTF-16 text has a NUL in each of these words, and the parser would still read it.
+    if '\0' in text or '<!DOCTYPE' in text or '<!ENTITY' in text:
+        raise ValueError('it has a document type or is not UTF-8')
     return ElementTree.fromstring(text)
 
 
