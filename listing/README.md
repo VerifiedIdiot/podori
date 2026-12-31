@@ -31,10 +31,12 @@ Five security skills for AI coding agents, with support for Korean public-sector
 - When you ask for a fix, your agent can edit the project and run its tests within the permissions you give. Review-only requests leave the code unchanged.
 - `podori` and `podori-egov` write the base commit, content hashes, number of repair rounds, and findings to `.podori/` in your project, also for a review-only request, unless you forbid file writes. Commit `.podori/review.md` with the fix. Never commit `.podori/findings.md`, which holds vulnerability locations.
 - After the first review, they review only content that changed. A vulnerability that the first review misses is not looked for again until related code changes. Ask for a full review to start over.
-- **CVE update, uses the network:** When you call `podori-cve`, your agent runs `skills/podori-cve/scripts/update_cves.py` with Python 3. It uses `curl` to get public vulnerability files over the network from two official sources, and from no other address:
-  - https://osv-vulnerabilities.storage.googleapis.com/ (OSV): one complete export each for JavaScript, Java, and Python packages, only for the kinds that your project uses. All three are about 280 MB.
-  - https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json (CISA KEV), about 2 MB.
-- The update sends no code, package names, versions, or paths. The two sources see your IP address and which of these files were requested. It stores the files in `.podori/cve` in your home folder, or in the folder that the variable `PODORI_CVE_DIR` names, and it replaces earlier files there only after it has checked the new ones. If the network fails, it reads the files that you put into `.podori/cve/import`. It can also copy the stored files to a folder that you name, for a closed network.
+- **CVE update, uses the network:** When you call `podori-cve`, your agent runs `update_cves.py` of that skill with Python 3. It uses `curl` to get public vulnerability files over the network from three sources, and from no other address:
+  - https://osv-vulnerabilities.storage.googleapis.com/ (OSV, operated by Google): one complete export each for JavaScript, Java, and Python packages, only for the kinds that your project uses. All three are about 280 MB.
+  - https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json (CISA KEV, US government), about 2 MB.
+  - https://knvd.krcert.or.kr/rss/security/notice and https://knvd.krcert.or.kr/rss/security/info (KISA KNVD, Korean public agency), less than 0.1 MB.
+- **What the data is for:** OSV finds the affected versions, and the comparison runs only on your computer. CISA adds which of them are used in real attacks, and KISA adds its notices, both by CVE number. The KISA feeds hold only the newest notices, so no KISA mark does not mean that there is no notice.
+- The update sends no code, package names, versions, or paths. The sources see your IP address and which of these files were requested. It stores the files in `.podori/cve` in your home folder, or in the folder that the variable `PODORI_CVE_DIR` names, and it replaces earlier files there only after it has checked the new ones. If CISA or KISA fails, the earlier data of that source stays. If OSV cannot be reached, it reads the files that you put into `.podori/cve/import`. It can also copy the stored files to a folder that you name, for a closed network.
 - **CVE comparison, uses no network:** `podori`, `podori-egov`, `podori-doubt`, and `podori-cve` run `check_cves.py` with Python 3. It reads the files in your project that list dependencies, compares their versions with the stored data on your computer, and changes no file. Every result states the date of the data and what was not checked.
 - Neither program adds software, starts other programs except `curl`, or runs in the background.
 - `podori-doubt` can read from a registry or a cluster, but only from the ones that you approve.
@@ -69,12 +71,15 @@ AI 코딩 에이전트를 위한 보안 스킬 다섯 개입니다. 국내 공�
 
 수정을 요청하면 에이전트가 허용된 권한 안에서 코드를 고치고 테스트를 실행합니다. `podori-egov`의 예제 코드는 승인한 프로젝트 밖 임시 디렉터리에서 컴퓨터에 이미 있는 Java로 컴파일하고 실행할 수 있습니다. `podori-doubt`는 레지스트리나 클러스터를 조회할 수 있지만 승인한 곳만 조회합니다.
 
-`podori-cve`를 호출하면 에이전트가 `skills/podori-cve/scripts/update_cves.py`를 Python 3로 실행합니다. 이 프로그램은 `curl`을 사용해 다음 두 공식 주소에서만 공개 취약점 파일을 네트워크로 받습니다.
+`podori-cve`를 호출하면 에이전트가 이 스킬의 `update_cves.py`를 Python 3로 실행합니다. 이 프로그램은 `curl`을 사용해 다음 세 곳의 주소에서만 공개 취약점 파일을 네트워크로 받습니다.
 
-- https://osv-vulnerabilities.storage.googleapis.com/ (OSV): JavaScript, Java, Python 패키지의 전체 취약점 파일. 프로젝트에서 쓰는 종류만 받으며, 모두 받으면 약 280MB입니다.
-- https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json (CISA KEV): 약 2MB입니다.
+- https://osv-vulnerabilities.storage.googleapis.com/ (OSV, Google 운영): JavaScript, Java, Python 패키지의 전체 취약점 파일. 프로젝트에서 쓰는 종류만 받으며, 모두 받으면 약 280MB입니다.
+- https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json (CISA KEV, 미국 정부): 약 2MB입니다.
+- https://knvd.krcert.or.kr/rss/security/notice, https://knvd.krcert.or.kr/rss/security/info (KISA KNVD, 한국 공공기관): 0.1MB보다 작습니다.
 
-코드, 패키지 이름, 버전, 경로는 보내지 않습니다. 두 곳에는 접속 IP와 어떤 파일을 요청했는지가 보입니다. 받은 파일은 홈 폴더의 `.podori/cve`나 `PODORI_CVE_DIR` 변수로 정한 폴더에 저장하고, 새 파일을 모두 검증한 뒤에만 이전 파일을 교체합니다. 네트워크 연결에 실패하면 사용자가 `.podori/cve/import`에 넣은 파일을 읽습니다. 폐쇄망으로 옮길 수 있게 저장된 파일을 지정한 폴더에 복사할 수도 있습니다.
+취약한 버전은 OSV 데이터로 찾으며, 대조는 컴퓨터 안에서만 합니다. 찾은 항목에는 CVE 번호를 기준으로 실제 공격에 쓰였는지(CISA)와 KISA 공지를 공식 근거로 붙입니다. KISA 자료에는 최근 공지만 있으므로 표시가 없다고 해서 KISA 공지가 없다는 뜻은 아닙니다.
+
+코드, 패키지 이름, 버전, 경로는 보내지 않습니다. 각 운영 기관에는 접속 IP와 어떤 파일을 요청했는지가 보입니다. 받은 파일은 홈 폴더의 `.podori/cve`나 `PODORI_CVE_DIR` 변수로 정한 폴더에 저장하고, 새 파일을 검증한 뒤에만 이전 파일을 교체합니다. CISA나 KISA 접속이 실패하면 그 출처는 이전 데이터를 유지합니다. OSV에 접속하지 못하면 사용자가 `.podori/cve/import`에 넣은 파일을 읽습니다. 폐쇄망으로 옮길 수 있게 저장된 파일을 지정한 폴더에 복사할 수도 있습니다.
 
 `podori`, `podori-egov`, `podori-doubt`, `podori-cve`는 `check_cves.py`를 Python 3로 실행해 프로젝트의 의존성 목록 파일을 읽고, 저장된 데이터와 버전을 컴퓨터 안에서 대조합니다. 이 프로그램은 네트워크를 쓰지 않고 파일을 바꾸지 않습니다. 결과에는 데이터의 기준 시각과 확인하지 못한 항목을 항상 적습니다. 두 프로그램 모두 소프트웨어를 추가하거나 백그라운드에서 실행되지 않습니다.
 

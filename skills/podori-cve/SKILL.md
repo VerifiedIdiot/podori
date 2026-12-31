@@ -25,9 +25,12 @@ Do not skip it because the last update was recent.
 
 The program needs only Python and `curl`, and it adds no software. It does these steps:
 
-- It gets files over the network from two official sources, and from no other address. The full addresses are at the top of `scripts/update_cves.py`:
-  - OSV: one complete public export each for JavaScript, Java, and Python packages. In a project, it gets only the kinds that the project uses.
-  - CISA: the Known Exploited Vulnerabilities (KEV) catalog.
+- It gets files over the network from three sources, and from no other address. The full addresses are at the top of `scripts/update_cves.py`:
+  - OSV, operated by Google: one complete public export each for JavaScript, Java, and Python packages. In a project, it gets only the kinds that the project uses.
+  - CISA, US government: the Known Exploited Vulnerabilities (KEV) catalog.
+  - KISA, Korean public agency: the two public KNVD feeds, with the newest security notices and published vulnerabilities.
+- OSV finds the affected versions, on this computer only. CISA and KISA add official evidence by CVE number.
+- If CISA or KISA fails, the OSV update still counts, and the earlier data of the failed source stays. If OSV fails, all earlier data stays.
 - It asks each source if the file changed, and does not get an unchanged OSV file again. A complete set is about 280 MB.
 - It sends no code, package name, version, or path. The sources see the IP address and which of these files were requested.
 - It stores the files in `.podori/cve` in the home folder, or in the folder that the environment variable `PODORI_CVE_DIR` names.
@@ -56,11 +59,12 @@ If the program prints `IMPORT: no files`, tell the user once which folder needs 
 
 Keep it short:
 
-- The `RESULT`, and what the program did: the official sources or the import folder. State each failure as it is printed.
-- For each `DATA` line: the earlier date, the new date, and the last check of the official source.
-- Each `NEW` line: a vulnerability that now matches a dependency of this project, with its fixed version. If this was the first update, say that all matches are new for that reason.
+- The `RESULT`, and what the program did: the official sources or the import folder. State each failure as it is printed: which source, why, and the date of its data that stays.
+- For each `DATA` line: the operator, the earlier date, the new date, and the last check of the official source.
+- Each `NEW` line: a vulnerability that now matches a dependency of this project, with its CVE number, severity, `CISA` and `KISA` evidence, and fixed version. If this was the first update, say that all matches are new for that reason.
 - The `PROJECT` line. If it says `INCOMPLETE` or `NOT CHECKED`, say so. Never report that as "no vulnerabilities".
 
-`NOT UPDATED` means that the earlier data is unchanged. `ALREADY CURRENT` means that the sources have nothing newer.
+The KISA feeds hold only the newest entries, about 10 each. No KISA mark does not mean that KISA has no notice.
+`NOT UPDATED` means that the earlier data is unchanged. `ALREADY CURRENT` means that the sources have nothing newer. `INCOMPLETE` names the sources that failed.
 A new match is a reason to look at that dependency. It is not a reason to review unchanged code again.
 Without Python 3 or `curl`, report which one is missing and that the data was not updated.

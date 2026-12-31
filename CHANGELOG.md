@@ -2,27 +2,31 @@
 
 ## 1.7.0
 
-- 새 스킬 `podori-cve` 추가. 부르면 추가 확인 없이 OSV(npm·Maven·PyPI)와 CISA KEV의 공개 데이터를 받아 `~/.podori/cve`에 저장. 프로젝트에서 쓰는 생태계만 받고, 바뀌지 않은 OSV 파일은 다시 받지 않음. 코드, 패키지 이름, 버전은 보내지 않음
+- 새 스킬 `podori-cve` 추가. 부르면 추가 확인 없이 OSV(npm·Maven·PyPI), CISA KEV, KISA KNVD의 공개 데이터를 받아 `~/.podori/cve`에 저장. 프로젝트에서 쓰는 생태계만 받고, 바뀌지 않은 OSV 파일은 다시 받지 않음. 코드, 패키지 이름, 버전은 보내지 않음
+- 취약한 버전은 OSV(Google 운영, 형식은 OpenSSF 관리)로 찾고, CISA(미국 정부)의 실제 공격 여부와 KISA(한국 공공기관)의 공지 제목·해결 버전을 CVE 번호로 연결해 공식 근거로 표시. CISA와 KISA 자료만으로 취약하다고 판정하지 않음
+- CISA나 KISA 접속이 실패해도 OSV는 갱신. 실패한 출처는 이전 데이터를 유지하고 이유와 날짜를 표시
 - 폐쇄망에서도 같은 `podori-cve`로 반입 폴더의 파일을 검증해 저장. 반입용 파일은 인터넷망의 `podori-cve`로 내보냄
 - `podori`·`podori-egov`·`podori-doubt`가 저장된 데이터로 의존성 버전을 대조하고 기준 시각을 항상 표시. 점검 중에는 네트워크를 쓰지 않으며, 데이터가 없거나 7일을 넘으면 점검을 계속하고 `podori-cve` 실행을 안내
 - 버전 대조는 에이전트의 판단이 아니라 Python 표준 라이브러리만 쓰는 스크립트로 수행. 확인하지 못한 의존성과 생태계를 "취약점 없음"과 구분
 - 새 CVE 데이터가 있어도 바뀌지 않은 코드는 다시 점검하지 않고 의존성 버전만 대조
 - 두 디렉터리용 패키지에도 `podori-cve`와 대조 스크립트를 포함. 네트워크로 받는 주소와 저장 위치를 디렉터리용 README와 개인정보처리방침에 명시
-- Anthropic용 패키지에서 웹 주소는 `README.md`, `plugin.json`, `skills/podori-cve/scripts/update_cves.py`에만 있음. `update_cves.py`의 주소는 OSV 세 개와 CISA KEV 한 개이며, `podori-cve`가 데이터를 받는 데 필요함. 패키지 테스트가 이 네 개만 예외로 허용
+- Anthropic용 패키지에서 웹 주소는 `README.md`, `plugin.json`, `skills/podori-cve/scripts/update_cves.py`에만 있음. `update_cves.py`의 주소는 OSV 세 개, CISA KEV 한 개, KISA 두 개이며, `podori-cve`가 데이터를 받는 데 필요함. 패키지 테스트가 이 여섯 개만 예외로 허용
 - 샌드박스 MCP 패키지의 간접 의존성 `cross-spawn`을 7.1.2로 업데이트
-- **제한:** `pom.xml`만 있으면 간접 의존성은 확인하지 못함. npm·Maven·PyPI 외의 생태계와 컨테이너 OS 패키지는 대조하지 않음. 에이전트로 스킬을 실행하는 테스트는 하지 않음
+- **제한:** KISA RSS에는 최근 공지만 10건씩 있어, 표시가 없어도 KISA 공지가 없다는 뜻은 아님. `pom.xml`만 있으면 간접 의존성은 확인하지 못함. npm·Maven·PyPI 외의 생태계와 컨테이너 OS 패키지는 대조하지 않음. 에이전트로 스킬을 실행하는 테스트는 하지 않음
 
 ### English
 
-- New skill `podori-cve`. When you call it, it gets public data from OSV (npm, Maven, and PyPI) and CISA KEV without another confirmation and stores it in `~/.podori/cve`. It downloads only the ecosystems that the project uses, and does not download an unchanged OSV file again. It sends no code, package names, or versions.
+- New skill `podori-cve`. When you call it, it gets public data from OSV (npm, Maven, and PyPI), CISA KEV, and KISA KNVD without another confirmation and stores it in `~/.podori/cve`. It downloads only the ecosystems that the project uses, and does not download an unchanged OSV file again. It sends no code, package names, or versions.
+- OSV (operated by Google, format maintained by the OpenSSF) finds the affected versions. By CVE number, the result adds official evidence: use in real attacks from CISA (US government), and notice titles and fixed versions from KISA (Korean public agency). CISA and KISA data alone never makes a version affected.
+- If CISA or KISA fails, OSV is still updated. The failed source keeps its earlier data, and the result states the reason and the date.
 - In a closed network, the same `podori-cve` checks the files in the import folder and stores them. `podori-cve` on a connected computer exports these files.
 - `podori`, `podori-egov`, and `podori-doubt` compare dependency versions with the stored data and always show its date. A review uses no network for this. If there is no data, or it is more than 7 days old, the review continues and tells you to run `podori-cve`.
 - A script that uses only the Python standard library compares the versions, not the judgment of the agent. Dependencies and ecosystems that were not checked are kept apart from "no vulnerabilities".
 - New CVE data leads only to another comparison of dependency versions, not to another review of unchanged code.
 - Both directory packages include `podori-cve` and the comparison script. The directory README and the privacy policy state the network addresses and the storage location.
-- In the Anthropic package, only `README.md`, `plugin.json`, and `skills/podori-cve/scripts/update_cves.py` have web addresses. `update_cves.py` has three for OSV and one for CISA KEV, which `podori-cve` needs to get the data. The package test allows only these four as exceptions.
+- In the Anthropic package, only `README.md`, `plugin.json`, and `skills/podori-cve/scripts/update_cves.py` have web addresses. `update_cves.py` has three for OSV, one for CISA KEV, and two for KISA, which `podori-cve` needs to get the data. The package test allows only these six as exceptions.
 - The indirect dependency `cross-spawn` of the sandbox MCP package is now 7.1.2.
-- **Limit:** With only a `pom.xml`, indirect dependencies are not checked. Ecosystems other than npm, Maven, and PyPI, and OS packages in containers, are not compared. The skills were not tested with an agent.
+- **Limit:** The KISA feeds hold only the 10 newest entries each, so no KISA mark does not mean that KISA has no notice. With only a `pom.xml`, indirect dependencies are not checked. Ecosystems other than npm, Maven, and PyPI, and OS packages in containers, are not compared. The skills were not tested with an agent.
 
 ## 1.6.2
 

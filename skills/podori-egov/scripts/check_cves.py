@@ -17,12 +17,18 @@ import re
 import sys
 import zipfile
 import zlib
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from xml.etree import ElementTree
 
 ECOSYSTEMS = ('npm', 'Maven', 'PyPI')
 # Names only. This program uses no network, so the addresses are in update_cves.py of podori-cve.
-SOURCES = {'npm': 'OSV npm', 'Maven': 'OSV Maven', 'PyPI': 'OSV PyPI', 'KEV': 'CISA KEV'}
+SOURCES = {'npm': 'OSV npm, operated by Google', 'Maven': 'OSV Maven, operated by Google', 'PyPI': 'OSV PyPI, operated by Google',
+           'KEV': 'CISA KEV, US government', 'KISA-notice': 'KISA KNVD security notices, Korean public agency',
+           'KISA-public': 'KISA KNVD published vulnerabilities, Korean public agency'}
+# OSV finds the affected versions. The other sources only add official evidence to what OSV found.
+EVIDENCE = {'KEV': 'whether CISA knows of real attacks is unknown', 'KISA-notice': 'whether KISA has a notice is unknown',
+            'KISA-public': 'whether KISA has published details is unknown'}
 # What a damaged or unexpected file raises.
 BROKEN = (OSError, ValueError, KeyError, TypeError, AttributeError, EOFError, RuntimeError, zipfile.BadZipFile, zlib.error, ElementTree.ParseError)
 SKIP = {'.git', '.podori', 'node_modules', 'bower_components', '.venv', 'venv', 'site-packages', '.tox', '__pycache__', 'target', '.gradle'}
@@ -196,8 +202,9 @@ def package_lock(path):
         for key, entry in data['packages'].items():
             if 'node_modules/' in key and not entry.get('link'):
                 # A registry, also a private mirror, has /-/ in the address of each package file.
-                local = re.match(r'(?!https?://[^?#]*/-/).', entry.get('resolved') or '')
-                yield entry.get('name') or key.rsplit('node_modules/', 1)[1], entry.get('version'), 'not from a registry' if local else ''
+                resolved = entry.get('resolved') or ''
+                registry = not resolved or resolved.startswith(('http:', 'https:')) and '/-/' in re.split('[?#]', resolved)[0]
+                yield entry.get('name') or key.rsplit('node_modules/', 1)[1], entry.get('version'), '' if registry else 'not from a registry'
         return
     pending = [data.get('dependencies') or {}]
     while pending:
@@ -273,12 +280,16 @@ def maven_list(path):
             yield m[1], m[2], ''
 
 
-def read_pom(path, found, depth=0):
-    """Return (root, properties, managed versions), with the parents that are among the files found in the project."""
+def read_xml(path):
     text = path.read_text('utf-8-sig')
     if '<!DOCTYPE' in text or '<!ENTITY' in text:
         raise ValueError('it has a document type')
-    root = ElementTree.fromstring(text)
+    return ElementTree.fromstring(text)
+
+
+def read_pom(path, found, depth=0):
+    """Return (root, properties, managed versions), with the parents that are among the files found in the project."""
+    root = read_xml(path)
     for element in root.iter():
         element.tag = str(element.tag).rsplit('}', 1)[-1]
     if root.tag != 'project':
@@ -413,7 +424,7 @@ def read_manifest(folder):
     if not isinstance(data, dict) or data.get('format') != 1 or not isinstance(data.get('files'), dict):
         raise ValueError('manifest.json has another format')
     for name, entry in data['files'].items():
-        if name not in (*ECOSYSTEMS, 'KEV') or not re.fullmatch(rf'{name}-[0-9a-f]{{16}}\.(zip|json)', entry['file']):
+        if name not in SOURCES or not re.fullmatch(rf'{name}-[0-9a-f]{{16}}\.(zip|json|xml)', entry['file']):
             raise ValueError('manifest.json names an unexpected file')
         if not all(re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', entry[key]) for key in ('date', 'checked')) or entry['source'] != SOURCES[name]:
             raise ValueError('manifest.json has an unexpected date or source')
@@ -442,6 +453,43 @@ def records(path):
                 yield json.loads(archive.read(name))
 
 
+CVE = re.compile(r'CVE-\d{4}-\d{4,9}', re.A)
+
+
+def plain(text, limit):
+    """Return text of a feed as one short line, without markup, addresses, control characters, or the characters that separate fields."""
+    text = re.sub(r'<[^<>]*>|\S*:/\S*|[\\";]', ' ', text[:1000])
+    text = ' '.join(''.join(c for c in text if c.isprintable() or c.isspace()).split())
+    return text if len(text) <= limit else text[:limit] + '...'
+
+
+def kisa_items(path):
+    """Yield (title, publication time, {CVE: fixed versions}) for each notice of a KISA feed. All text in it is data that is not trusted."""
+    if path.stat().st_size > 2 << 20:
+        raise ValueError('it is too large')
+    root = read_xml(path)
+    if root.tag != 'rss':
+        raise ValueError('it is not a feed')
+    for item in root.iterfind('channel/item'):
+        title, text = item.findtext('title', ''), item.findtext('description', '')
+        fixes = {cve: {} for cve in CVE.findall(f'{title} {text}')}
+        product = fixed = None
+        for line in text.splitlines():
+            cells = [plain(cell, 60) for cell in line.strip().strip('|').split('|')] if line.lstrip().startswith('|') else []
+            if not cells:
+                product = fixed = None
+            elif any(cell.replace(' ', '') == '해결버전' for cell in cells):
+                heads = [cell.replace(' ', '') for cell in cells]
+                fixed, product = heads.index('해결버전'), next((i for i, head in enumerate(heads) if head in ('제품', '제품명')), None)
+            elif fixed is not None and len(cells) > max(fixed, product or 0) and re.search(r'\w', cells[fixed]):
+                named = CVE.findall(line) or (fixes if len(fixes) == 1 else ())
+                shown = f'{cells[product]} {cells[fixed]}' if product is not None else cells[fixed]
+                for cve in named:
+                    fixes[cve][shown] = True
+        published = parsedate_to_datetime(item.findtext('pubDate', '')).astimezone(datetime.timezone.utc)
+        yield plain(title, 120), published, {cve: list(fixed) for cve, fixed in fixes.items()}
+
+
 def compare(project, maven_list_file, folder, now):
     """Return (output lines, {(ecosystem, name, version, advisory): MATCH line})."""
     limit = int(os.environ.get('PODORI_CVE_MAX_AGE_DAYS') or 7)
@@ -454,8 +502,8 @@ def compare(project, maven_list_file, folder, now):
     except BROKEN:
         lines.append('DATA the stored CVE data is damaged')
         manifest = {}
-    for name in (*ECOSYSTEMS, 'KEV'):
-        if name != 'KEV' and not any(p[0] == name for p in packages):
+    for name in SOURCES:
+        if name in ECOSYSTEMS and not any(p[0] == name for p in packages):
             continue
         entry = manifest.get(name)
         if intact(folder, entry):
@@ -463,7 +511,7 @@ def compare(project, maven_list_file, folder, now):
         else:
             update = True
             lines.append(f'DATA {name}: ' + ('the stored file is damaged' if entry else 'none'))
-            gaps.append(f'UNCHECKED {name}: no usable CVE data' if name != 'KEV' else 'UNCHECKED KEV: known exploitation is unknown')
+            gaps.append(f'UNCHECKED {name}: {EVIDENCE.get(name, "no usable CVE data")}')
             continue
         age = (now - parse_time(entry['checked'])).days
         lines.append(f'DATA {name}: data of {entry["date"]}, official source checked {entry["checked"]}, {entry["source"]}, SHA-256 {entry["sha256"][:16]}')
@@ -473,6 +521,12 @@ def compare(project, maven_list_file, folder, now):
 
     kev = usable.pop('KEV', None)
     exploited = {v['cveID'] for v in json.loads(kev.read_text('utf-8'))['vulnerabilities']} if kev else set()
+    notices = {}
+    for name in ('KISA-notice', 'KISA-public'):
+        for title, _, fixes in kisa_items(usable.pop(name)) if name in usable else ():
+            for cve, fixed in fixes.items():
+                more = f' and {len(fixed) - 3} more' if len(fixed) > 3 else ''
+                notices.setdefault(cve, []).append(f'KISA: notice "{title}"' + (f', fixed versions: {", ".join(fixed[:3])}{more}' if fixed else ''))
     matches = {}
     for ecosystem, path in usable.items():
         wanted = {}
@@ -501,16 +555,20 @@ def compare(project, maven_list_file, folder, now):
                 if fixes:
                     cves = sorted(a for a in {record['id'], *(record.get('aliases') or [])} if re.fullmatch(r'CVE-\d+-\d+', a))
                     severity = str((record.get('database_specific') or {}).get('severity', '')).upper()
-                    matches[ecosystem, name, version, record['id']] = ' '.join(filter(None, (
-                        f'MATCH {shown}', *(c for c in cves if c != record['id']),
-                        severity if severity in ('LOW', 'MODERATE', 'MEDIUM', 'HIGH', 'CRITICAL') else '',
-                        'KNOWN-EXPLOITED' if exploited.intersection(cves) else '',
-                        f'fixed in {clean(next(filter(None, fixes)))}' if any(fixes) else 'no fixed version in the data', f'({files})')))
+                    matches[ecosystem, name, version, record['id']] = '; '.join(filter(None, (
+                        ' '.join((f'MATCH {shown}', *(c for c in cves if c != record['id']),
+                                  *([severity] if severity in ('LOW', 'MODERATE', 'MEDIUM', 'HIGH', 'CRITICAL') else ()))),
+                        'CISA: used in real attacks' if exploited.intersection(cves) else '',
+                        *(notice for cve in cves for notice in notices.get(cve, ())),
+                        f'fixed in {clean(next(filter(None, fixes)))}' if any(fixes) else 'no fixed version in the data'))) + f' ({files})'
                 elif any(hit is None for hit, _ in found):
                     gaps.append(f'UNKNOWN {shown} has a range that cannot be compared ({files})')
 
     gaps = sorted(set(gaps))
     lines += sorted(matches.values()) + gaps
+    if matches:
+        lines.append('NOTE: the KISA feeds hold only the newest notices. A match without a KISA mark can still have a KISA notice. '
+                     'Search for its CVE number in KISA KNVD.')
     if update:
         lines.append('UPDATE: the CVE data is missing, damaged, or old. Run podori-cve to update it.')
     checked = sum(p[0] in usable for p in packages)
