@@ -23,7 +23,7 @@ Record actual verification evidence, not these expected results.
 | D-1-07 | HTTP protocol validation / 69 | Headers, redirects, or HTTP response construction | Define accepted headers, response values, redirect destinations, and malformed-message rejection. | Verify header injection and unapproved redirects fail. Verify valid responses. |
 | D-1-08 | Memory access boundaries / 73 | Native code, JNI, or explicit buffer operations | Define buffer limits, size arithmetic, index checks, and failure behavior. | Verify boundary violations fail without memory access. Verify valid boundary values. |
 | D-1-09 | Security-function inputs / 76 | Authentication, authorization, or security-related functions | Define trusted identities, input contracts, dependency-result validation, and denial defaults. | Verify forged identities and malformed results cannot grant access. Verify authorized operations. |
-| D-1-10 | File uploads and downloads / 80 | File transfer or retrieval | Define file integrity, type, size, storage, execution permissions, ownership, and rejection behavior. | Verify unauthorized or disallowed files fail. Verify permitted transfers and content integrity. |
+| D-1-10 | File uploads and retrieval / 80 | File transfer or retrieval | Define file integrity, type, size, storage, execution permissions, ownership, and rejection behavior. | Verify unauthorized or disallowed files fail. Verify permitted transfers and content integrity. |
 
 ## 2. Security functions
 

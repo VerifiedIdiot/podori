@@ -11,18 +11,10 @@
 스키마 검증이나 Spring·필터 체인 시험은 아닙니다.
 파서는 DTD와 외부 엔티티를 거부합니다. XSD URL에 접근하지 않습니다.
 
-이미 설치한 JDK 17 이상을 `JAVA_HOME`으로 지정합니다.
-`PODORI_CASE_OUT`은 프로젝트 밖의 승인된 임시 디렉터리로 지정합니다.
-그 아래 `3.x` 디렉터리를 만들고, [사례 코드](code.md)의 각 코드 블록을 제목과 같은 이름의 파일로 저장합니다. 코드는 수정하지 않습니다.
-저장한 뒤 다음 명령을 실행합니다.
-
-```sh
-JDK="${JAVA_HOME:?Set JAVA_HOME}/bin"
-cd "${PODORI_CASE_OUT:?Set PODORI_CASE_OUT}/3.x"
-"$JDK/javac" --release 17 -encoding UTF-8 -Xlint:all -Werror -d . CsrfConfigTest.java
-"$JDK/java" -Xmx64m -cp . CsrfConfigTest vulnerable
-"$JDK/java" -Xmx64m -cp . CsrfConfigTest fixed
-```
+호스트에 이미 있는 JDK 17 이상을 사용합니다.
+프로젝트 밖의 승인된 임시 디렉터리에 `3.x` 디렉터리를 만들고, [사례 코드](code.md)의 각 코드 블록을 제목과 같은 이름의 파일로 저장합니다. 코드는 수정하지 않습니다.
+그 디렉터리에서 `CsrfConfigTest.java` 파일을 Java 17, UTF-8 기준으로 컴파일합니다. 컴파일러 경고를 모두 켜고 경고를 오류로 처리합니다.
+이어서 힙을 64MB로 제한하고 `CsrfConfigTest` 클래스를 두 번 실행합니다. 첫 실행의 인자는 `vulnerable`, 두 번째 실행의 인자는 `fixed`입니다.
 
 기대 결과: 취약본은 RED, 6/7 통과, 종료 코드 1입니다. 수정본은 GREEN, 7/7 통과, 종료 코드 0입니다.
 토큰 누락·위조·정상 토큰, 세션, 로그인·로그아웃, AJAX, multipart 요청은 프로젝트 통합 시험에서 별도로 검증해야 합니다.

@@ -16,7 +16,7 @@ Report actual call evidence, result validity, and host-enforcement status.
 2. For artifact inspection, read [artifact inspection](artifact-inspection.md).
 3. Compute actual hashes and verify applicable descriptor chains.
 4. Compare independent approved baselines, signatures, trusted identities, and digest-bound provenance.
-5. Inventory transitive components, base images, hooks, entrypoints, and unexplained changes.
+5. Inventory transitive components, base images, automatically triggered code, entrypoints, and unexplained changes.
 6. Inspect suspicious behavior statically with exact file, layer, and activation-path evidence.
 7. Run available offline scanners only after verified non-execution and network controls.
 8. If authorized, trace artifact origin, derived images, and actual workloads through the reference procedure.
@@ -26,7 +26,7 @@ Report actual call evidence, result validity, and host-enforcement status.
 |---|---|
 | Identity | Bytes, coordinates, version, platform, and digests |
 | Integrity and origin | Independent baseline, approved trust roots, signatures, and provenance |
-| Behavior | Hooks, startup paths, concealed code, destinations, and credential access |
+| Behavior | Automatically triggered code, startup paths, concealed code, destinations, and access to authentication secrets |
 | Vulnerabilities | Local database freshness, coverage, and exact-artifact scan results |
 | Coverage | Examined components, unsupported formats, opaque content, and missing evidence |
 

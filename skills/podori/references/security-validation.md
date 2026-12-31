@@ -62,7 +62,7 @@ Without an approved local score record or a verified calculator, record `unrated
 Use CVSS-B for new local assessments.
 Record the version, nomenclature, vector, metric evidence, score source, and assessment date.
 Use approved local score records or an available, verified calculator.
-Do not estimate scores or install calculators during review.
+Do not estimate scores or add calculators during review.
 Accept scores from 0.0 through 10.0 with one decimal place.
 For unsupported scores or unconfirmed candidates, record `unrated` without a local score or CVSS rating.
 `unrated` is an assessment state, not a CVSS rating.
@@ -89,24 +89,24 @@ Do not fetch the source during review.
 
 ## Safe execution
 
-Inspect relevant commands, hooks, and dependencies before execution.
+Inspect relevant commands, the scripts that they trigger, and dependencies before execution.
 Run target code on the host only when every condition holds.
 
 - The project configuration declares the command as a test or check command.
-- You read the command, its hooks, and the project files that it runs.
-- The command installs and downloads nothing.
-- The project has no dependencies, or its installed dependencies match an unchanged lockfile.
-- The command needs no credentials, production data, or external network.
+- You read the command, every script that it triggers, and the project files that it runs.
+- The command adds no software and fetches nothing.
+- The project has no dependencies, or the dependencies already in place match an unchanged lockfile.
+- The command needs no authentication secrets, production data, or external network.
 
 Loopback connections are not external network.
 These conditions need no separate approval.
 Otherwise, execute target code only in an approved disposable OS-level sandbox.
 Record the execution location as `host` or `sandbox`.
-In the sandbox, exclude host credentials, production data, privileges, and unrelated host mounts.
+In the sandbox, exclude host authentication secrets, production data, privileges, and unrelated host mounts.
 Disable external network unless the user explicitly approves its scope.
 In the sandbox, bound CPU, memory, storage, and runtime.
 Use synthetic data and controlled test services.
-Do not download or execute malware.
+Do not fetch or execute malware.
 Without required isolation, continue static review without runtime claims.
 
 ## Feature verification

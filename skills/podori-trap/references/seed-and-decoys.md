@@ -24,14 +24,14 @@ Otherwise, use verified HKDF with persisted salt policy and canonical applicatio
 Keep attacker input outside key selection and use at least 16 output bytes for secret-like identifiers.
 Specify encoding and verify collisions without custom cryptography or an invented API.
 A separately seeded PRNG can reproduce non-security prose and layout, never secret-like identifiers.
-Predictable document links are permitted, but public artifacts must not reveal private seeds or undisclosed credential-like identifiers.
+Predictable document links are permitted, but public artifacts must not reveal private seeds or undisclosed identifiers that look like authentication secrets.
 
 ## Registration and Tests
 
-Register credential-like decoys with placement, environment, versions, creation time, and expiry.
+Register decoys that look like authentication secrets with placement, environment, versions, creation time, and expiry.
 Verify membership and appropriate constant-time comparisons before recognized-use claims.
 Separate issued, served, submitted, and recognized-use events.
-Keep decoys invalid at every real authentication verifier without provider credentials or external callbacks.
+Keep decoys invalid at every real authentication verifier without provider authentication secrets or external callbacks.
 Bound issuance and graph validation, with independent challenge nonces, expiry, and replay limits.
 On rotation, stop retired issuance. Preserve historical evidence.
 Compromised-version matches are weak provenance, not stronger identity evidence.

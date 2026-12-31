@@ -66,7 +66,7 @@ Keep prior attempts and evidence when the report changes.
 |---|---|---|---|---|---|
 
 Mark missing execution evidence unverified.
-Exclude credentials, private data, and unredacted secrets.
+Exclude passwords, keys, tokens, private data, and other unredacted secrets.
 
 ## Completion Outcome
 

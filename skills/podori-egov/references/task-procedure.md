@@ -19,19 +19,19 @@
 12. For application changes or required executable checks, verify security, normal behavior, and conventions through [project tests](test-verification.md).
 13. Update the same report and affected coverage after material changes.
 
-Consider stolen credentials, insiders, dependency substitution, configuration drift, and resource abuse within scope.
+Consider stolen authentication secrets, insiders, dependency substitution, configuration drift, and resource abuse within scope.
 Examples, not an exhaustive checklist:
 
 | Boundary | Controls |
 |---|---|
 | Identity/data | Server authorization, ownership, tenant isolation, sessions, response fields |
 | Input/output | Injection, XSS, CSRF, uploads, validation, encoding |
-| External operations | SSRF, destinations, credentials, timeouts, paid API abuse |
+| External operations | SSRF, destinations, authentication secrets, timeouts, paid API abuse |
 | Client/deployment | Secret exposure, secure storage, platform permissions, proxy trust, CORS, headers, routes, configuration |
 | Supply chain/operations | Dependency trust, build/release, infrastructure, human approvals |
 | Availability | Request limits, bounded work, failures, recovery |
 
-Analysis does not authorize live attacks, credential use, social engineering, or broader access.
+Analysis does not authorize live attacks, use of authentication secrets or sessions, social engineering, or broader access.
 Preserve normal users, accessibility, approved automation, and existing controls.
 Require compatibility and approval before established-route changes.
 Exclude unrelated fixes, services, and dependencies.

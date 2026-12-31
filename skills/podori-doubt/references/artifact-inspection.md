@@ -4,11 +4,11 @@
 
 Use approved patched tools with CPU, memory, file-count, and expanded-size limits.
 Inspect metadata before extraction and reject traversal, absolute paths, unsafe links, devices, and decompression bombs.
-Keep extraction inside a disposable directory without credentials, host mounts, automatic previews, or native-library loads.
+Keep extraction inside a disposable directory without authentication secrets, host mounts, automatic previews, or native-library loads.
 For suspicious parser inputs, use approved isolation or stop the affected check.
 Preserve original bytes and copy provenance.
 Dynamic execution belongs to a separately approved investigation, not this skill.
-Require disposable isolation without credentials, host integration, or uncontrolled egress.
+Require disposable isolation without authentication secrets, host integration, or uncontrolled egress.
 A container alone does not establish that isolation.
 
 ## Identity and Trust
@@ -30,13 +30,13 @@ A signed build can still contain malicious code.
 | Surface | Inspect statically |
 |---|---|
 | Resolution | Namespace, registry origin, lockfile integrity, exact versions, and transitive inventory |
-| JavaScript | Lifecycle hooks, executables, loaders, package-manager configuration, and native addons |
-| Python | Build backends, `setup.py`, `.pth`, import hooks, entrypoints, and native modules |
-| OS packages | Install/removal scripts, services, scheduled tasks, ownership, and capabilities |
-| Other ecosystems | Build plugins, compiler hooks, native components, and runtime initialization |
-| Changes | New executables, encoded code, unexpected destinations, credential access, and unexplained differences |
+| JavaScript | Lifecycle scripts, executables, loaders, package-manager configuration, and native addons |
+| Python | Build backends, setup scripts, path configuration files that run code at startup, code that changes imports, entrypoints, and native modules |
+| OS packages | Setup, update, and removal scripts, services, scheduled tasks, ownership, and capabilities |
+| Other ecosystems | Build plugins, compiler extensions, native components, and runtime initialization |
+| Changes | New executables, encoded code, unexpected destinations, access to authentication secrets, and unexplained differences |
 
-Avoid package-manager resolution or metadata commands that can execute build hooks.
+Avoid package-manager resolution or metadata commands that can execute build code.
 Trace signals to their activation path and purpose before allegations of infection.
 Record opaque content and unsafe-to-resolve dependencies as coverage gaps.
 
@@ -58,8 +58,8 @@ Missing reports or scanner errors are unavailable evidence, not zero vulnerabili
 ## Approved Environment Tracing
 
 Confirm approved endpoints, cluster contexts, namespaces, repository/workload selectors, time window, and allowed read operations.
-Credentials and the current context do not establish authorization.
-Pin approved kubeconfig, context, namespace, endpoint, and selectors for every cluster query.
+Available access and the current context do not establish authorization.
+Pin the approved cluster client configuration, context, namespace, endpoint, and selectors for every cluster query.
 Never rely on mutable current-context defaults.
 On configuration or destination drift, stop and reconfirm scope.
 If scope is absent, report the gap without environment queries.
@@ -84,8 +84,8 @@ Keep runtime investigation and containment separate from this non-execution proc
 Verify local databases, baselines, signatures, and rule sets for origin, integrity, date, and schema compatibility.
 Use local help to verify tool-specific offline controls, not assumed universal flags.
 Use independently approved scanner configuration, not artifact-supplied configuration or ignore files.
-Record effective settings and exclusions as coverage gaps.
-Disable downloads, update checks, language lookups, plugins, remote verification, telemetry, and implicit pulls as applicable.
+Record the effective configuration and exclusions as coverage gaps.
+Disable automatic retrieval, update checks, language lookups, plugins, remote verification, telemetry, and implicit pulls as applicable.
 Use local artifact inputs with enforced network denial, or omit the scanner and report the gap.
 Vulnerability databases do not cover all malicious behavior.
 
@@ -101,7 +101,7 @@ Keep vulnerability severity separate from artifact trust, compromise confidence,
 Record published advisory scores with their original CVSS versions, vectors, sources, and exact-target applicability.
 Use CVSS v4.0 for new local assessments, with CVSS-B as the default.
 Use approved local score records or an available, verified calculator.
-Do not estimate scores, convert another version, install tools, or fetch sources during this assessment.
+Do not estimate scores, convert another version, add tools, or fetch sources during this assessment.
 Accept scores from 0.0 through 10.0 with one decimal place.
 
 | Severity | CVSS score |

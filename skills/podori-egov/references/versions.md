@@ -23,4 +23,4 @@ Do not infer LTS, current vulnerabilities, patch completion, or deployment state
 Each profile contains local code cases.
 Treat case checks as examples, not proof of the target application's behavior.
 Use only existing approved tools and dependencies for optional case tests.
-Do not install dependencies or fetch source links to complete this procedure.
+Do not add dependencies or fetch source links to complete this procedure.

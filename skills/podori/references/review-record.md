@@ -15,8 +15,8 @@ Do not put the location, type, number, or open state of findings in `review.md`.
 
 ## Start here
 
-Start step 1 of `SKILL.md` has three blocks. The Start block reads this record, compares the content, prints a `RESULT` with the next steps, and changes no file. The Repair block saves a repair round. The Close block saves the reviewed hashes.
-Do not replace a block with your own comparison.
+Start step 1 of `SKILL.md` has three procedures. Start reads this record, compares the content, gives a `RESULT`, and changes no file. Repair saves a repair round. Close saves the reviewed hashes.
+Do every step of the comparison as written. If one fails, nothing was compared.
 
 | `RESULT` | Meaning |
 |---|---|
@@ -24,26 +24,26 @@ Do not replace a block with your own comparison.
 | `UNFINISHED REVIEW` or `UNFINISHED REPAIR` | An earlier session stopped. Continue |
 | `REPAIR ROUND <n> OF 2 STARTED` | The round is saved. Fix the items now |
 | `NO REPAIR ROUND LEFT` | No other repair is allowed. Report the open items |
-| `CHANGED FILES` | Each line before it is a hash and a file whose content is not reviewed yet. Do a change review of only those files |
+| `CHANGED FILES` | Each file that you listed has content that is not reviewed yet. Do a change review of only those files |
 | `NO CHANGED FILE` | This content is already reviewed. Stop |
 | `BASE COMMIT NOT FOUND` or `COMPARISON FAILED` | Nothing was compared. Do not call the content reviewed |
 | `RECORD NOT WRITABLE` | The round or the result cannot be saved. Do not edit code |
 
 An automatic invocation covers only the files of the current task.
-Before each repair round, save the repair list in `findings.md`. Then the Repair block saves `State: repairing`, the round number, and `Round start`, a hash of the content.
-A resumed repair runs the Repair block too. A round without a code change is not used up.
+Before each repair round, save the repair list in `findings.md`. Then the Repair procedure saves `State: repairing`, the round number, and `Round start`, a hash of the content.
+A resumed repair runs the Repair procedure too. A round without a code change is not used up.
 Only then edit code. An interrupted session must not lose the count.
-After the fix check, the Close block sets `State: closed` and saves the hashes of the files that you name.
-If a block cannot run, edit `review.md` in the same way, and check only the recorded items and the files that the user named or the current diff, once.
+After the fix check, the Close procedure sets `State: closed` and saves the hashes of the files that you name.
+If you cannot compare the content, say so, do not edit code, and check only the recorded items and the files that the user named or the current diff, once.
 
-For a pull request or branch from someone else, set `R` to a copy of the target branch's record, outside the project.
+For a pull request or branch from someone else, use a copy of the target branch's record, outside the project, in place of `.podori/review.md`.
 A record permits skipping a repeated review. It is not an approval.
 
 ## Three kinds of review
 
 | | First review | Fix check | Change review |
 |---|---|---|---|
-| When | No record, or the user asks for a full review | After a podori fix | The Start block lists files |
+| When | No record, or the user asks for a full review | After a podori fix | The Start procedure lists files |
 | Look at | Requested scope | Fixed items, the fix diff, and controls that it touches | Listed files, their callers, and shared controls |
 | Search for new findings | Once | No | Once, for the changed content |
 
@@ -61,9 +61,9 @@ Do not review the result again after the fix check.
 - `Base`: set it once, at the first review. Use the merge base with the default branch, or `HEAD` on the default branch. Later, always read it from the record.
 - Advance `Base` to `HEAD` and clear the hashes only on the default branch, with a clean worktree and no changed file.
 - `Repair rounds used`: the number of the round in the current repair list, 1 or 2, and 0 before the first round. Never start a third round. Only a new change review, or an item that the user names, starts a new list at 0.
-- `Reviewed content`: after the fix check, name each changed file that you fully reviewed in the Close block. Leave out files that you did not fully review.
+- `Reviewed content`: after the fix check, name each changed file that you fully reviewed in the Close procedure. Leave out files that you did not fully review.
 - After a merge conflict, keep the lines of both sides. For a file that one side fixed, keep only the fixed side.
-- `State`: `reviewing`, `repairing`, or `closed`. Set `closed` when every item has a final state. The record is complete when the Close block no longer lists a file that you fully reviewed.
+- `State`: `reviewing`, `repairing`, or `closed`. Set `closed` when every item has a final state. The record is complete when the Close procedure no longer lists a file that you fully reviewed.
 
 Item states are `open`, `fixed`, `accepted`, and `rejected`.
 After two failed rounds, undo only podori's change for that item and keep it `open`. Do not discard user changes in the same file.

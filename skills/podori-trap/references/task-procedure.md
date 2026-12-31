@@ -23,7 +23,7 @@ For review-only or design-only tasks, assess these steps without implementation 
 | Feature | Reference |
 |---|---|
 | Every trap | `detection-and-response.md`, `operating-costs.md` |
-| Routes, credentials, or seeds | `seed-and-decoys.md` |
+| Routes, authentication secrets, or seeds | `seed-and-decoys.md` |
 | Decoys in repositories, configuration, or secret stores, and AI agent scope | `placed-decoys.md` |
 | Synthetic pages or mazes | `maze-and-fidelity.md` |
 | Persistent integration | `../templates/project-trap-rules.md` |

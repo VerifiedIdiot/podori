@@ -8,18 +8,10 @@ This original policy model does not execute `EgovAuthorizationHelper`, Spring, H
 The same 23 assertions cover denied writes, owner/admin boundaries, invalid identities, normal updates, and stored target/attachment binding.
 Immutable records bind authorization and writes to stored identities. Request claims do not select the owner, mutation target, or attachment.
 
-Use an existing JDK 17 or later through `JAVA_HOME`.
-Set `PODORI_CASE_OUT` to an approved temporary directory outside the project.
-Create the directory `5.x` in it. Save each code block of the [case code](code.md) there, unchanged, in a file named after its heading.
-Then run:
-
-```sh
-JDK="${JAVA_HOME:?Set JAVA_HOME}/bin"
-cd "${PODORI_CASE_OUT:?Set PODORI_CASE_OUT}/5.x"
-"$JDK/javac" --release 17 -encoding UTF-8 -Xlint:all -Werror -d . OwnershipCase.java OwnershipTest.java
-"$JDK/java" -Xmx64m -cp . OwnershipTest vulnerable
-"$JDK/java" -Xmx64m -cp . OwnershipTest fixed
-```
+Use a JDK 17 or later that is already on the host.
+Create the directory `5.x` in an approved temporary directory outside the project. Save each code block of the [case code](code.md) there, unchanged, in a file named after its heading.
+In that directory, compile `OwnershipCase.java` and `OwnershipTest.java` for Java 17 as UTF-8, with all compiler warnings on and treated as errors.
+Then run the class `OwnershipTest` there twice with a heap limit of 64 MB: first with the argument `vulnerable`, then with `fixed`.
 
 Expected: vulnerable RED, 9/23 passing, exit 1. Fixed GREEN, 23/23 passing, exit 0.
 Project integration tests remain required for authenticated principals, helper wiring, HTTP denials, DAO identity, transactions, and concurrent updates.

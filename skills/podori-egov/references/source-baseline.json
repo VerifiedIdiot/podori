@@ -32,5 +32,5 @@
   "criterion_count": 69,
   "identifier_rule": "D-category-item or I-category-item. Category and item preserve the corresponding Appendix 3 row order.",
   "scope": "Complete criterion inventory for the pinned Appendix 3. Local assessment instructions do not establish legal compliance or certification.",
-  "refresh_policy": "Separate approved maintenance only. Review invocations use the bundled baseline without source downloads."
+  "refresh_policy": "Separate approved maintenance only. Review invocations use the bundled baseline without fetching sources."
 }
