@@ -4,7 +4,7 @@
 
 Use this procedure on connected and isolated hosts.
 Network availability does not change the baseline, mandatory checks, or result meanings.
-The selected package contains the required instructions, criteria, version profiles, templates, and illustrative cases.
+The selected package contains the required instructions, criteria, version profiles, and templates.
 No sibling skill, MCP server, scanner, package manager, or remote website is a mandatory baseline dependency.
 Target-specific runtime verification still needs the target's approved tools and dependencies.
 

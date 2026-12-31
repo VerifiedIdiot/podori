@@ -1,7 +1,6 @@
 # eGovFrame 5.x
 
 Source baseline: runtime `v5.0.2-Final`, common components `v5.0.7`.
-Read [local cases](cases/ownership/README.en.md).
 Do not infer resolved runtime versions from the common-component parent POM.
 
 | ID | Inspect and correct | Required project tests |
@@ -11,6 +10,10 @@ Do not infer resolved runtime versions from the common-component parent POM.
 | V53 | For `@RequireAdmin`, verify the aspect, controller context, proxy interception, and role check before the action. | Deny anonymous and ordinary users. Allow authorized administrators. Do not require this annotation where equivalent protection exists. |
 | V54 | Authorize the stored target before mutation. Keep the verified ID and stored attachment identity bound to downstream operations. | Reject forged owners, alternate target IDs, and foreign attachments without side effects. Preserve owner updates. |
 | V55 | Match `EgovAuthorizationHelper` methods to the intended policy. Enforce predicate results or use the corresponding assertion. | Test absent users/targets/owners and identifier types. Preserve owner-only denial for other-user administrators. |
+
+For V54, compare the unique ID of the authenticated user with the owner in the stored record.
+Write to that record only. Do not use an owner, write target, or attachment ID from the request in place of the stored value.
+Test both the denials and a normal owner update in the project, through its real authentication, HTTP, and database layers.
 
 The common configuration sets `csrf=true`, but the runtime reader's fallback sets it false.
 Inspect actual configuration load failures rather than assume the packaged value applies.
@@ -24,8 +27,8 @@ Seed SQL or a version label does not prove deployed DB permissions.
 These revisions establish the inspected controls, not all 5.x releases.
 
 - Common properties: eGovFramework `egovframe-common-components`, commit `7912e13ca5a064a4dc81d5772582f928e985e653`, `egov-security-config.properties`
-- Authorization helper: eGovFramework `egovframe-common-components`, commit `7912e13ca5a064a4dc81d5772582f928e985e653`, `EgovAuthorizationHelper.java`
+- Authorization helper: eGovFramework `egovframe-common-components`, commit `7912e13ca5a064a4dc81d5772582f928e985e653`, class `EgovAuthorizationHelper`
 - MVC aspect: eGovFramework `egovframe-common-components`, commit `7912e13ca5a064a4dc81d5772582f928e985e653`, `egov-com-loginaop.xml`
-- Article update: eGovFramework `egovframe-common-components`, commit `7912e13ca5a064a4dc81d5772582f928e985e653`, `EgovArticleController.java`, lines 625-686
-- Filter configuration: eGovFramework `egovframe-runtime`, commit `8f47a567ec4a8d3969f423c195115648cf562ae0`, `EgovSecurityConfiguration.java`
-- Configuration reader: eGovFramework `egovframe-runtime`, commit `8f47a567ec4a8d3969f423c195115648cf562ae0`, `EgovSecurityConfigReader.java`
+- Article update: eGovFramework `egovframe-common-components`, commit `7912e13ca5a064a4dc81d5772582f928e985e653`, class `EgovArticleController`
+- Filter configuration: eGovFramework `egovframe-runtime`, commit `8f47a567ec4a8d3969f423c195115648cf562ae0`, class `EgovSecurityConfiguration`
+- Configuration reader: eGovFramework `egovframe-runtime`, commit `8f47a567ec4a8d3969f423c195115648cf562ae0`, class `EgovSecurityConfigReader`

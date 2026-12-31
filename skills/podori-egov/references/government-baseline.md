@@ -94,7 +94,7 @@ Do not infer full-major compatibility from the inspected baselines.
 | `V54`, `V55` | `D-1-09`, `D-2-04`, `I-1-15`, `I-2-02`, `I-3-01` | Stored identities, owner policy, attachment ownership, atomicity, and actual writes. |
 
 The [common rules](common.md) remain cross-cutting review aids.
-Neither these overlays nor the bundled cases replace the complete criterion inventory.
+These overlays do not replace the complete criterion inventory.
 
 ## Attribution and maintenance
 

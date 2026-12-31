@@ -6,7 +6,7 @@
 
 An independent skill for eGovFrame security reviews, fixes, and regression checks.
 Each criterion defines what to inspect and which evidence to record.
-The package includes version-specific rules and code examples.
+The package includes version-specific rules.
 
 ## Same invocation, same baseline
 
@@ -29,7 +29,7 @@ Other podori skills and MCP servers are not required.
 | MOIS Notice 2025-1, Appendix 3 | Applicability, local checks, and verification targets for 20 design and 49 implementation criteria. |
 | Software Development Security Guide, revision 2021.11 | Criterion-level chapter, section, page, and source-revision references. |
 | National Intelligence Service N2SF Security Guideline 1.0, Appendix 1 | Local checks and verification targets for the 131 of 274 controls that code and configuration can show. Used only on request or with evidence in the project. |
-| eGovFrame 3.x, 4.x, and 5.x rules | Additional checks and local code cases for actual versions and configurations. |
+| eGovFrame 3.x, 4.x, and 5.x rules | Additional checks for actual versions and configurations. |
 | Report and criterion coverage templates | Evidence, unresolved items, mandatory checks, and completion conditions. |
 
 The [source record](references/source-baseline.json) contains document revisions and source attachment hashes.
@@ -88,4 +88,3 @@ This does not guarantee identical model wording or findings.
 An internal model and actual isolation controls remain environment prerequisites.
 
 This skill does not replace official certification or legal compliance assessment.
-Bundled case tests do not replace target-project verification.

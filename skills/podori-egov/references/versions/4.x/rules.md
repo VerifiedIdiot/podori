@@ -1,7 +1,11 @@
 # eGovFrame 4.x
 
 Source baseline: runtime `v4.0.0-Final`, common components `v4.0.0`.
-Read [XML rules](../xml-security.md) and [local cases](cases/csrf/README.en.md).
+Read [XML rules](../xml-security.md).
+
+For a confirmed X01 defect, set the `csrf` attribute of the eGov security configuration element to `true`. Keep every other attribute as it is.
+A parser that a test uses to read the configuration must reject document type declarations and external entities.
+Test requests with a missing, a forged, and a valid token in the project.
 
 The runtime security module has the group ID `org.egovframe.rte` and version `4.0.0`. It declares `javax.servlet-api:3.1.0`.
 The common configuration uses `egov-security-4.0.0.xsd` and `spring-security.xsd`.
