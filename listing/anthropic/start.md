@@ -32,12 +32,13 @@
    - `UNFINISHED REPAIR`: check the open items in the code. Do not search for others.
    - `CHANGED FILES`: review the changed files and their callers once, against the `Base` commit.
    - `NO CHANGED FILE`: stop. This content is already reviewed. A general request to review the project does not change this.
+   - `COMPARISON FAILED`: check only the recorded items and the files that the user named, once. Do not check other files. Do not edit code, because Repair cannot save a round without a comparison. Report the defects instead.
 
-   In the first four cases, save each defect as an open item in `.podori/findings.md`. Then do Repair. Fix only the open items, add a regression test for each, and run all tests. Set each item to fixed or open. Then do Close. Do not report before the last step.
+   For the first four results, save each defect as an open item in `.podori/findings.md`. Then do Repair. Fix only the open items, add a regression test for each, and run all tests. Set each item to fixed or open. Then do Close. Do not report before the last step.
 
    **Repair.** Do this before you edit code, each time. It saves the repair round.
 
-   1. Do the comparison again. Write all listed files as lines `<hash> <path>`, sorted by the bytes of the path, each with a line break at its end. The blob ID that Git calculates for this text is the content ID.
+   1. Do the comparison again. If it fails, stop here: its result applies, and you do not edit code. Write all listed files as lines `<hash> <path>`, sorted by the bytes of the path, each with a line break at its end. The blob ID that Git calculates for this text is the content ID.
    2. Read `Repair rounds used`. Use 0 if `State` is not `repairing`.
    3. If the number is not 0 and `Round start` is the content ID, this round is still open. Change nothing in the record. The result is `REPAIR ROUND <n> OF 2 STARTED`.
    4. Otherwise, if the number is 0 or 1, add 1. Set `State: repairing` and `Repair rounds used: <n>`, and put `Round start: <content ID>` on the next line. Leave the other lines unchanged. Read the record again to check that it is saved. The result is `REPAIR ROUND <n> OF 2 STARTED`.
