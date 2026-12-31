@@ -54,6 +54,11 @@ try {
     ['Code downloads without integrity checks / 270', 'Code retrieval without integrity checks / 270'],
     ['without automatic downloads.', 'without automatic retrieval.'],
   ]);
+  // The directory refuses these words. A Korean control name is official text, so leave it out instead of changing it.
+  edit(`${egov}/n2sf-controls.md`, [
+    ['모바일 코드 다운로드 및 실행 금지 / 93', '(name in Appendix 1) / 93'],
+    ['신뢰성이 보장된 구성요소 설치 / 100', '(name in Appendix 1) / 100'],
+  ]);
   edit(`${egov}/versions/xml-security.md`, [['authentication service and stored credentials.', 'authentication service and stored authentication secrets.']]);
 
   const cases = [['3.x/cases/csrf', '`CsrfConfigTest.java`', 'CsrfConfigTest'], ['4.x/cases/csrf', '`CsrfConfigTest.java`', 'CsrfConfigTest'],

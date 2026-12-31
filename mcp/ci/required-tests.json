@@ -241,6 +241,10 @@
       "name": "PKG10: the Anthropic package has no command text that its directory refuses, and the ZIP keeps the shell blocks"
     },
     {
+      "file": "test/n2sf-controls.test.mjs",
+      "name": "N2SF01: the N2SF tables hold all 274 controls once, with valid rows and links to existing MOIS criteria"
+    },
+    {
       "file": "test/host-evidence.test.mjs",
       "name": "G06: collect KVM evidence only from the inspected PID that Kata named for the container"
     },

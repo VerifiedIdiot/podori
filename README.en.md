@@ -111,7 +111,9 @@ Start a new session after the install. Then invoke the skill that you need in th
 | Your app's test command in a container, gVisor, or Kata sandbox | [podori-sandbox](skills/podori-sandbox/SKILL.md) |
 | Security reviews, repairs, and tests | [podori](skills/podori/SKILL.md) |
 | Package and container image provenance and risks | [podori-doubt](skills/podori-doubt/SKILL.md) |
-| eGovFrame security criteria | [podori-egov](skills/podori-egov/README.en.md) |
+| eGovFrame security criteria: MOIS Notice 2025-1, Appendix 3, and on request the National Intelligence Service N2SF Security Guideline 1.0 | [podori-egov](skills/podori-egov/README.en.md) |
+
+The N2SF check in `podori-egov` covers only the 131 of 274 security controls that code and configuration can show, 92 of them only in part. It does not check the other 143, which depend on operation, equipment, or the organization. It uses the C/S/O grade that the institution assigned and never estimates one. The criteria come from a copy that we could not compare with the official file of the National Cyber Security Center. A result does not replace the security review of the National Intelligence Service or a certification. [Scope and limits](skills/podori-egov/README.en.md#n2sf-check)
 
 The plugin that you install from GitHub does not register or start an MCP server. Only the package for the OpenAI plugin directory connects to the [criteria lookup server](criteria-mcp/README.en.md). The server is deployed at `https://podori-criteria.podori-criteria-mcp.workers.dev/mcp`. The plugin is not listed in the OpenAI directory yet. `podori-sandbox` requires separate [local MCP setup](mcp/README.en.md) and execution approval.
 
