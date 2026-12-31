@@ -226,7 +226,7 @@
     },
     {
       "file": "test/package-compatibility.test.mjs",
-      "name": "PKG09: the skills-only ZIP holds the manifest, license, README and complete skills"
+      "name": "PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, license, README and complete skills"
     },
     {
       "file": "test/host-evidence.test.mjs",
