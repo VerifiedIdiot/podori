@@ -8,7 +8,7 @@ This original policy model does not execute `EgovAuthorizationHelper`, Spring, H
 The same 23 assertions cover denied writes, owner/admin boundaries, invalid identities, normal updates, and stored target/attachment binding.
 Immutable records bind authorization and writes to stored identities. Request claims do not select the owner, mutation target, or attachment.
 
-Use a JDK 17 or later that is already on the host.
+Use Java 17 or later, with its compiler, that is already on the host.
 Create the directory `5.x` in an approved temporary directory outside the project. Save each code block of the [case code](code.md) there, unchanged, in a file named after its heading.
 In that directory, compile `OwnershipCase.java` and `OwnershipTest.java` for Java 17 as UTF-8, with all compiler warnings on and treated as errors.
 Then run the class `OwnershipTest` there twice with a heap limit of 64 MB: first with the argument `vulnerable`, then with `fixed`.
