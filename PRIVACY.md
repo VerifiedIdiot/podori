@@ -4,11 +4,25 @@
 
 시행일: 2026-12-30
 
-podori는 AI 코딩 에이전트가 읽는 지침과 템플릿, 예시 코드로 이루어진 공개 소프트웨어입니다. 개발자(GitHub의 VerifiedIdiot)는 podori를 위한 서버나 계정, 분석 도구를 운영하지 않습니다.
+podori는 AI 코딩 에이전트가 읽는 지침과 템플릿, 예시 코드로 이루어진 공개 소프트웨어입니다. 개발자(GitHub의 VerifiedIdiot)는 계정이나 분석 도구를 운영하지 않습니다. OpenAI 플러그인 디렉터리용 패키지는 개발자가 운영하는 [기준 조회 서버](#기준-조회-서버)에 연결합니다. 그 밖의 패키지에는 이 서버가 들어 있지 않습니다.
 
 ## 개발자가 수집하는 정보
 
-없습니다. podori는 코드, 프롬프트, 점검 결과, 사용 기록을 개발자에게 보내지 않습니다. 따라서 개발자가 podori로 얻어 이용하거나, 제3자에게 제공하거나, 보관하는 개인정보도 없습니다.
+스킬은 코드, 프롬프트, 점검 결과, 사용 기록을 개발자에게 보내지 않습니다. 기준 조회 서버를 쓰는 경우에만 아래 정보가 서버로 전달됩니다.
+
+## 기준 조회 서버
+
+정부 보안 기준을 검색하고 점검표를 만드는 공개 읽기 전용 MCP 서버입니다. 로그인이 없고, 스킬은 이 서버 없이도 동작합니다.
+
+| 정보 | 이용 목적 | 처리하는 곳 | 보관 |
+|---|---|---|---|
+| AI 에이전트가 보낸 도구 입력: 검색어, CWE 번호, 기준 번호, 단계, 언어, 전자정부프레임워크 버전, 점검 주제 | 요청한 기준 검색과 점검표 생성 | 서버의 메모리 | 저장하거나 로그로 남기지 않음. 응답 뒤 폐기 |
+| 접속 정보: IP 주소, 접속 시각, 요청 주소, HTTP 헤더 | 요청 전달과 서비스 보호 | 호스팅 사업자 Cloudflare | [Cloudflare 개인정보처리방침](https://www.cloudflare.com/privacypolicy/)에 따름 |
+
+- 서버 프로그램은 접속 정보를 읽어 저장하지 않으며, 배포 설정에서 Cloudflare Workers의 로그 저장을 껐습니다. 개발자는 Cloudflare가 제공하는 요청 수와 오류 수 같은 집계 통계를 볼 수 있습니다.
+- ChatGPT처럼 에이전트 제공자의 서버가 대신 접속하면 Cloudflare에는 사용자 대신 그 제공자의 접속 정보가 전달될 수 있습니다.
+- 소스 코드, 파일, 비밀 값, 개인정보를 보내지 마세요. 서버는 검색어를 120자로 제한하고 코드로 보이는 입력 일부를 거부하지만 모두 걸러내지는 못합니다.
+- 서버로 보내지 않으려면 OpenAI 디렉터리의 플러그인을 제거하고 GitHub에서 스킬만 설치하세요. 저장하는 정보가 없어 열람하거나 삭제할 기록도 없습니다.
 
 ## 사용 중인 AI 에이전트가 처리하는 정보
 
@@ -42,11 +56,25 @@ GitHub이나 플러그인 디렉터리에서 podori를 설치하면 그 서비�
 
 Effective date: 2026-12-30
 
-podori is open-source software made of instructions, templates, and example code that an AI coding agent reads. The developer (VerifiedIdiot on GitHub) runs no server, account system, or analytics for podori.
+podori is open-source software made of instructions, templates, and example code that an AI coding agent reads. The developer (VerifiedIdiot on GitHub) runs no account system or analytics for podori. The package for the OpenAI plugin directory connects to a [criteria lookup server](#criteria-lookup-server) that the developer runs. The other packages do not include this server.
 
 ### Information the developer collects
 
-None. podori does not send code, prompts, review results, or usage records to the developer. The developer therefore has no personal data from podori to use, share, or retain.
+The skills do not send code, prompts, review results, or usage records to the developer. Only the criteria lookup server receives the information below, and only when you use it.
+
+### Criteria lookup server
+
+This public, read-only MCP server searches government security criteria and creates checklists. It has no sign-in, and the skills work without it.
+
+| Information | Purpose | Processed by | Retention |
+|---|---|---|---|
+| Tool input from your AI agent: search text, CWE ID, criterion ID, stage, language, eGovFrame version, and review topics | Search the criteria and create the checklist that you asked for | Server memory | Not stored or logged. Discarded after the response |
+| Connection data: IP address, time, request URL, and HTTP headers | Deliver requests and protect the service | The hosting provider, Cloudflare | Under the [Cloudflare privacy policy](https://www.cloudflare.com/privacypolicy/) |
+
+- The server program does not store connection data, and the deployment settings turn off stored Cloudflare Workers logs. The developer can see aggregate statistics from Cloudflare, such as request and error counts.
+- If your agent provider's servers make the connection, as ChatGPT does, Cloudflare can receive the provider's connection data instead of yours.
+- Do not send source code, files, secrets, or personal data. The server limits search text to 120 characters and rejects some input that looks like code, but it cannot catch everything.
+- To send nothing to the server, remove the plugin from the OpenAI directory and install only the skills from GitHub. The server stores nothing, so there are no records to view or delete.
 
 ### Information your AI agent processes
 
