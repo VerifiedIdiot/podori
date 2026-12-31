@@ -44,7 +44,7 @@ podori는 AI 코딩 에이전트가 읽는 지침과 템플릿, 예시 코드, �
 
 - **CVE 데이터:** 받거나 반입한 공개 취약점 파일을 홈 폴더의 `.podori/cve`나 `PODORI_CVE_DIR` 변수로 정한 폴더에 저장합니다. 프로젝트 정보는 들어 있지 않으며, 폴더를 삭제하면 지워집니다.
 - **프로젝트 파일:** 에이전트는 사용자가 허용한 범위에서 코드와 테스트를 고치고 점검 기록을 남길 수 있습니다. 이 파일은 사용자가 관리하고 삭제합니다.
-- **함정:** `podori-trap`으로 앱에 함정을 만들면 그 앱이 접속 IP나 세션 같은 기록을 남길 수 있습니다. 이 기록은 앱 운영자가 관리하며 개발자에게 전달되지 않습니다. 고지와 보관 기간은 운영자가 정해야 합니다.
+- **허니팟:** `podori-trap`으로 앱에 허니팟을 만들면 그 앱이 접속 IP나 세션 같은 기록을 남길 수 있습니다. 이 기록은 앱 운영자가 관리하며 개발자에게 전달되지 않습니다. 고지와 보관 기간은 운영자가 정해야 합니다.
 
 ## 선택형 로컬 MCP
 
@@ -107,7 +107,7 @@ The update sends no code, package names, versions, or project paths. The compari
 
 - **CVE data:** The public vulnerability files that you get or carry in are stored in `.podori/cve` in your home folder, or in the folder that the variable `PODORI_CVE_DIR` names. They hold no project information. To remove them, delete the folder.
 - **Project files:** Within the access you allow, the agent can change code and tests and write review records. You control and delete these files.
-- **Traps:** If you use `podori-trap` to add traps to your app, your app can record data such as IP addresses and sessions. The app operator controls those records, and the developer does not receive them. The operator must decide on notice and retention.
+- **Honeypots:** If you use `podori-trap` to add honeypots to your app, your app can record data such as IP addresses and sessions. The app operator controls those records, and the developer does not receive them. The operator must decide on notice and retention.
 
 ### Optional local MCP server
 

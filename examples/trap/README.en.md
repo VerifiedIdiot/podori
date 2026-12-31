@@ -1,4 +1,4 @@
-# Standalone trap example
+# Standalone honeypot example
 
 [한국어](README.md)
 
@@ -8,7 +8,7 @@ They do not reproduce earlier application experiments.
 
 The example uses Node.js 22 or later and built-in modules.
 It has no external packages, install step, credentials, or outbound requests.
-The trap defaults to off.
+The honeypot defaults to off.
 
 ## Files
 
@@ -86,7 +86,7 @@ The normal endpoint returns HTTP 200 and `{"tiles":["sample"]}`.
 The disabled decoy returns HTTP 404.
 
 Stop the process with Ctrl+C.
-For this local demo only, start the enabled trap.
+For this local demo only, start the enabled honeypot.
 
 ```sh
 TRAP_ENABLED=1 npm start
@@ -116,7 +116,7 @@ No real export exists.
 
 Stop the process with Ctrl+C.
 To disable the trap, restart without `TRAP_ENABLED=1`.
-The in-process `trap.disable()` method also aborts pending trap bodies and clears trap state.
+The in-process `trap.disable()` method also aborts pending honeypot bodies and clears honeypot state.
 The normal endpoint remains available after that method call.
 
 ## Event contract
@@ -156,7 +156,7 @@ The operator creates a different value for each placement and registers its HMAC
 A registered decoy key grants no access and receives the same HTTP 401 response as any invalid key.
 Each placement has one event. Repeated submissions increase only its use count.
 An event shows only that the value at that placement was read and used.
-While traps are disabled, the server does not match decoy keys or record state.
+While honeypots are disabled, the server does not match decoy keys or record state.
 This example commits no credential-like value. The tests generate values at run time.
 Secret-store access audit logs and AI agent scope decoys are outside this example.
 
@@ -168,10 +168,10 @@ HTTP input cannot change them.
 
 | Resource | Limit |
 |---|---|
-| Trap request body | 512 bytes |
-| Trap body deadline | 500 ms |
-| Concurrent trap bodies | 4 |
-| Trap admissions | 60 per fixed 60-second window |
+| Honeypot request body | 512 bytes |
+| Honeypot body deadline | 500 ms |
+| Concurrent honeypot bodies | 4 |
+| Honeypot admissions | 60 per fixed 60-second window |
 | Outstanding artifacts | 16 |
 | Challenge lifetime | 10 seconds |
 | Events | 32 |
@@ -186,10 +186,10 @@ HTTP input cannot change them.
 
 Budget exhaustion returns HTTP 429 without an unbounded queue.
 Oversized bodies return HTTP 413.
-Trap body expiry returns HTTP 408.
+Honeypot body expiry returns HTTP 408.
 Application responses disable caches.
 Expiry checks run before proof validation and periodically without requests.
-Disable and shutdown remove timers and trap state.
+Disable and shutdown remove timers and honeypot state.
 
 ## Scope and evidence
 
@@ -197,12 +197,12 @@ This is a single-process teaching demo, not a production security boundary.
 The paths and names in this example are public. Do not reuse them in a real project.
 It has no authentication other than one synthetic Bearer key, and no persistent storage, replica coordination, or real application integration.
 Restart discards all proofs and events.
-The normal endpoint shares server and operating-system resources with the trap.
+The normal endpoint shares server and operating-system resources with the honeypot.
 The tests do not establish resistance to general denial-of-service attacks.
 Production activation requires separate review and approval.
 
 The test suite covers normal use, default-off behavior, replay, concurrency, origin checks, expiry, resource budgets, storage failure, disconnects, disable, and cleanup.
-The normal endpoint remains available during tested trap saturation and storage failure.
+The normal endpoint remains available during tested honeypot saturation and storage failure.
 The tests use synthetic data only.
 
 The isolated run used the prepared `node:22.14.0-alpine` image on November 2, 2026.

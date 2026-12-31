@@ -4,5 +4,17 @@ seed.txt
 .seeds/
 mcp/node_modules/
 mcp/dist/
-/docs/
+# Internal documents stay out of the repository. Only these are published.
+/docs/*
+!/docs/agents.md
+!/docs/agents.en.md
+!/docs/cve.md
+!/docs/cve.en.md
+!/docs/honeypot.md
+!/docs/honeypot.en.md
+!/docs/isolation.md
+!/docs/isolation.en.md
+!/docs/review-record.md
+!/docs/review-record.en.md
+!/docs/glossary.md
 __pycache__/
