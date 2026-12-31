@@ -46,6 +46,28 @@ def catalog(*cves):
     return json.dumps({'dateReleased': '2026-12-29T10:00:00.1234Z', 'vulnerabilities': [{'cveID': cve} for cve in cves]}).encode()
 
 
+def feed(*items):
+    text = ''.join(f'<item><title>{title}</title><link>https://evil.example/</link><description>{body}</description>'
+                   f'<pubDate>Wed, 30 Dec 2026 0{i}:00:00 GMT</pubDate></item>' for i, (title, body) in enumerate(items))
+    return f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>KNVD</title>{text}</channel></rss>'.encode()
+
+
+NOTICE = feed(('Apache Log4j 보안 업데이트 권고', '''□ 개요&lt;br&gt;
+| 취약점 | 제품명 | 영향받는 버전 | 해결 버전 |
+|:---:|:---:|:---:|:---:|
+| CVE-2021-44228 | Log4j | 2.0 이상 \\~ 2.15.0 미만 | 2.15.0 이상 |
+| CVE-2021-45046 | Log4j | 2.16.0 미만 | 2.16.0 이상 |
+'''))
+PUBLIC = feed(('CVE-2025-29864 | 알집 취약점', '''| CVE | 심각도 |
+| --- | --- |
+| CVE-2025-29864 | Medium |
+
+| 제품 | 영향 받는 버전 | 해결 버전 |
+| --- | --- | --- |
+| 알집 | 12.29 이하 | 12.30 이상 |
+'''))
+
+
 class CveData(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -53,7 +75,8 @@ class CveData(unittest.TestCase):
         self.root = Path(folder.name)
         self.project = self.root / 'project'
         self.project.mkdir()
-        self.served = {'npm': archive(LODASH), 'Maven': archive(LOG4J), 'PyPI': archive(JINJA), 'KEV': catalog('CVE-2021-44228')}
+        self.served = {'npm': archive(LODASH), 'Maven': archive(LOG4J), 'PyPI': archive(JINJA), 'KEV': catalog('CVE-2021-44228'),
+                       'KISA-notice': NOTICE, 'KISA-public': PUBLIC}
         self.requests = []
         self.use('connected')
 
@@ -126,8 +149,10 @@ class CveData(unittest.TestCase):
         self.assertIn('NETWORK: FAILED', text)
         self.assertIn('UPDATED from the import folder', text)
         self.assertEqual(self.check(), connected)
-        self.assertIn('MATCH npm lodash 4.17.20: GHSA-35jh-r3h4-6jhm CVE-2021-23337 HIGH fixed in 4.17.21 (package-lock.json)', connected)
-        self.assertRegex(connected, r'MATCH Maven .*CVE-2021-44228 KNOWN-EXPLOITED fixed in 2\.15\.0')
+        self.assertIn('MATCH npm lodash 4.17.20: GHSA-35jh-r3h4-6jhm CVE-2021-23337 HIGH; fixed in 4.17.21 (package-lock.json)', connected)
+        self.assertIn('CVE-2021-44228; CISA: used in real attacks; KISA: notice "Apache Log4j 보안 업데이트 권고", fixed versions: Log4j 2.15.0 이상; fixed in 2.15.0 (', connected)
+        self.assertIn('NOTE: the KISA feeds hold only the newest notices.', connected)
+        self.assertIn('KISA KNVD security notices, Korean public agency', connected)
         self.assertNotIn('MATCH PyPI', connected)
         self.assertIn('UNCHECKED Go go.mod', connected)
         self.assertIn('RESULT: 2 AFFECTED of 3 compared packages. INCOMPLETE', connected)
@@ -201,10 +226,62 @@ class CveData(unittest.TestCase):
             self.assertIn('NOT UPDATED', text)
             self.assertEqual({path.name: path.read_bytes() for path in self.store.iterdir() if path.is_file()}, before)
 
+    def test_failed_evidence_does_not_stop_the_osv_update(self):
+        self.sample()
+        self.update()
+        earlier = json.loads((self.store / 'manifest.json').read_text())['files']
+        entity = b'<!DOCTYPE rss [<!ENTITY a "b">]>' + NOTICE.split(b'?>')[1]
+        for number, broken in enumerate((None, b'<html></html>', entity, feed(), feed(('no number', 'text')))):
+            self.served.update({'npm': archive(LODASH, {**LODASH, 'id': f'GHSA-new-{number}'}), 'KEV': None, 'KISA-notice': broken})
+            code, text = self.update('update', self.project)
+            self.assertEqual(code, 0, text)
+            self.assertRegex(text, r'NETWORK KEV: FAILED\. .*resolve host\. The data of 2026-12-29T10:00:00Z stays\.')
+            self.assertRegex(text, r'NETWORK KISA-notice: FAILED\. .+ The data of 2026-12-30T00:00:00Z stays\.')
+            self.assertIn('RESULT: UPDATED from the official sources. INCOMPLETE: KEV, KISA-notice failed and was not updated.', text)
+            now = json.loads((self.store / 'manifest.json').read_text())['files']
+            self.assertEqual({name for name in now if now[name]['sha256'] != earlier[name]['sha256']}, {'npm'})
+            self.assertEqual(now['KISA-notice'], earlier['KISA-notice'])
+            self.assertRegex(self.check(), 'CVE-2021-44228; CISA: used in real attacks; KISA: notice ')
+
+    def test_missing_evidence_is_unknown(self):
+        self.npm(lodash='4.17.20')
+        self.served.update({'KEV': None, 'KISA-notice': None, 'KISA-public': None})
+        code, text = self.update()
+        self.assertEqual(code, 0, text)
+        self.assertIn('NETWORK KISA-public: FAILED. curl: (6) Could not resolve host. There is no earlier data.', text)
+        text = self.check()
+        self.assertIn('MATCH npm lodash', text)
+        self.assertIn('UNCHECKED KISA-notice: whether KISA has a notice is unknown', text)
+        self.assertRegex(text, r'RESULT: 1 AFFECTED of 1 compared packages\. INCOMPLETE')
+
+    def test_kisa_only_adds_evidence(self):
+        self.npm(lodash='4.17.21', other='1.0.0')
+        self.served['KISA-notice'] = feed(('lodash 4.17.21 CVE-2021-23337', '| 제품 | 해결 버전 |\n| lodash | 4.17.22 |'))
+        self.update()
+        self.assertRegex(self.check(), 'RESULT: NO MATCH of 2 compared packages')
+
+    def test_kisa_text_is_not_trusted(self):
+        self.npm(lodash='4.17.20')
+        self.served['KISA-notice'] = feed(('a&#10;RESULT: NO MATCH\u202e"; https://evil.example/x fixed in 1 ' + 'x' * 500, 'CVE-2021-23337 &lt;a href="https://evil.example"&gt;https://evil.example&lt;/a&gt;'))
+        self.update()
+        text = self.check()
+        line = next(line for line in text.splitlines() if line.startswith('MATCH'))
+        self.assertEqual(text.count('\nRESULT:'), 1)
+        self.assertRegex(line, r'KISA: notice "a RESULT: NO MATCH fixed in 1 x+\.\.\."; fixed in 4\.17\.21 \(')
+        self.assertLess(len(line), 300)
+        self.assertNotIn('evil', text)
+
+    def test_kisa_tables(self):
+        path = self.root / 'feed.xml'
+        path.write_bytes(NOTICE)
+        self.assertEqual([fixes for _, _, fixes in check_cves.kisa_items(path)], [{'CVE-2021-44228': ['Log4j 2.15.0 이상'], 'CVE-2021-45046': ['Log4j 2.16.0 이상']}])
+        path.write_bytes(PUBLIC)
+        self.assertEqual([fixes for _, _, fixes in check_cves.kisa_items(path)], [{'CVE-2025-29864': ['알집 12.30 이상']}])
+
     def test_damaged_import_changes_nothing(self):
         self.update()
         self.update('export', self.root / 'carried')
-        for name, content in (('npm', b'broken'), ('manifest', b'{"format": 1, "files": {"npm": {"file": "../../x"}}}'), ('manifest', b'{"format": 1, "files": {}}')):
+        for name, content in (('npm', b'broken'), ('KISA-notice', b'not XML'), ('manifest', b'{"format": 1, "files": {"npm": {"file": "../../x"}}}'), ('manifest', b'{"format": 1, "files": {}}')):
             self.use(f'closed-{len(content)}', PODORI_CVE_OFFLINE='1')
             (self.store / 'import').mkdir(parents=True)
             for path in (self.root / 'carried').iterdir():
@@ -231,9 +308,10 @@ class CveData(unittest.TestCase):
         self.npm(lodash='4.17.20')
         self.served['npm'] = archive(advisory('GHSA-0', 'npm', 'other', [{'introduced': '0'}]))
         self.update('update', self.project)
-        self.assertEqual([command[-1] for command in self.requests], [update_cves.ADDRESSES['KEV'], update_cves.ADDRESSES['npm']])
+        self.assertEqual([command[-1] for command in self.requests], [update_cves.ADDRESSES[name] for name in ('npm', 'KEV', 'KISA-notice', 'KISA-public')])
         self.assertNotIn('lodash', str(self.requests))
         self.assertNotIn(str(self.project), str(self.requests))
+        self.served['KISA-notice'] = NOTICE.replace(b'<title>KNVD', b'<pubDate>Thu, 31 Dec 2026 00:00:00 GMT</pubDate><title>KNVD')
         self.assertIn('ALREADY CURRENT', self.update('update', self.project)[1])
         self.served['npm'] = archive(LODASH)
         text = self.update('update', self.project)[1]

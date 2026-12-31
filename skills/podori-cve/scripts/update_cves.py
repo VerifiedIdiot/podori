@@ -22,8 +22,8 @@ import zipfile
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from check_cves import (BROKEN, ECOSYSTEMS, SOURCES, check_arguments, clean, collect, compare, digest, intact, parse_time,  # noqa: E402
-                        read_manifest, records, store_dir)
+from check_cves import (BROKEN, ECOSYSTEMS, EVIDENCE, SOURCES, check_arguments, clean, collect, compare, digest, intact,  # noqa: E402
+                        kisa_items, parse_time, read_manifest, records, store_dir)
 
 TIME = '%Y-%m-%dT%H:%M:%SZ'
 # The only addresses that podori gets CVE data from.
@@ -32,6 +32,8 @@ ADDRESSES = {
     'Maven': 'https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip',
     'PyPI': 'https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip',
     'KEV': 'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json',
+    'KISA-notice': 'https://knvd.krcert.or.kr/rss/security/notice',
+    'KISA-public': 'https://knvd.krcert.or.kr/rss/security/info',
 }
 
 
@@ -42,6 +44,11 @@ def data_date(name, path):
         if not data['vulnerabilities'] or not all(re.fullmatch(r'CVE-\d+-\d+', v['cveID']) for v in data['vulnerabilities']):
             raise ValueError('it has no KEV entries')
         date = data['dateReleased']
+    elif name in EVIDENCE:
+        published = [(time, fixes) for _, time, fixes in kisa_items(path)]
+        if not any(fixes for _, fixes in published):
+            raise ValueError('it has no notices with a CVE number')
+        return max(time for time, _ in published).strftime(TIME)
     else:
         with zipfile.ZipFile(path) as archive:
             if sum(member.file_size for member in archive.infolist()) > 8 << 30:
@@ -57,7 +64,7 @@ def data_date(name, path):
 
 def describe(name, path, checked, etag):
     value = digest(path)
-    return {'file': f'{name}-{value[:16]}{".json" if name == "KEV" else ".zip"}', 'source': SOURCES[name], 'date': data_date(name, path),
+    return {'file': f'{name}-{value[:16]}{".json" if name == "KEV" else ".xml" if name in EVIDENCE else ".zip"}', 'source': SOURCES[name], 'date': data_date(name, path),
             'checked': checked, 'sha256': value, 'etag': etag}
 
 
@@ -88,22 +95,30 @@ def fetch(name, path, old):
 
 
 def from_network(work, folder, stored, names):
-    files = dict(stored)
+    """Return (new entries, names of the evidence sources that failed). Raise ValueError if OSV fails."""
+    files, failed = dict(stored), []
     for name in names:
         checked = datetime.datetime.now(datetime.timezone.utc).strftime(TIME)
         old = stored.get(name) if intact(folder, stored.get(name)) else None
         try:
             etag = fetch(name, work / 'data', old)
+            # The KISA server writes another time into the head of each answer, so compare the notices.
+            if etag is not None and old and name.startswith('KISA') and list(kisa_items(work / 'data')) == list(kisa_items(folder / old['file'])):
+                etag = None
             if etag is None:
                 files[name] = {**old, 'checked': checked}
-                print(f'NETWORK {name}: not changed, not fetched again')
+                print(f'NETWORK {name}: not changed')
             else:
-                files[name] = describe(name, work / 'data', checked, etag)
+                entry = describe(name, work / 'data', checked, etag)
                 print(f'NETWORK {name}: {(work / "data").stat().st_size} bytes from {ADDRESSES[name]}', flush=True)
-                os.replace(work / 'data', work / files[name]['file'])
+                os.replace(work / 'data', work / entry['file'])
+                files[name] = entry
         except BROKEN as error:
-            raise ValueError(f'{name}: {clean(error)}') from error
-    return files
+            if name in ECOSYSTEMS:
+                raise ValueError(f'{name}: {clean(error)}') from error
+            failed.append(name)
+            print(f'NETWORK {name}: FAILED. {clean(error)}. ' + (f'The data of {old["date"]} stays.' if old else 'There is no earlier data.'))
+    return files, failed
 
 
 def from_import(work, folder, stored):
@@ -133,7 +148,7 @@ def save(work, folder, files):
     os.replace(work / 'manifest', folder / 'manifest.json')
     kept = {entry['file'] for entry in files.values()}
     for path in folder.iterdir():
-        if re.fullmatch(r'(npm|Maven|PyPI|KEV)-[0-9a-f]{16}\.(zip|json)', path.name) and path.name not in kept:
+        if re.fullmatch(r'(npm|Maven|PyPI|KEV|KISA-notice|KISA-public)-[0-9a-f]{16}\.(zip|json|xml)', path.name) and path.name not in kept:
             path.unlink()
 
 
@@ -168,14 +183,15 @@ def update(project, maven_list, folder):
         used = {p[0] for p in packages} | {gap.split()[1] for gap in gaps}
         names = [name for name in ECOSYSTEMS if name in used]
         before = compare(project, maven_list, folder, now)[1]
-    files, origin = None, ''
+    files, origin, failed = None, '', []
     with tempfile.TemporaryDirectory(dir=folder) as name:
         work = Path(name)
         if os.environ.get('PODORI_CVE_OFFLINE') == '1':
             print('NETWORK: off, because PODORI_CVE_OFFLINE is 1')
         else:
             try:
-                files, origin = from_network(work, folder, stored, ['KEV', *(names or ECOSYSTEMS)]), 'the official sources'
+                files, failed = from_network(work, folder, stored, [*(names or ECOSYSTEMS), *EVIDENCE])
+                origin = 'the official sources'
             except BROKEN as error:
                 print(f'NETWORK: FAILED. {error}')
         if files is None:
@@ -196,7 +212,7 @@ def update(project, maven_list, folder):
     for name in SOURCES:
         if name in files_now:
             print(f'DATA {name}: {stored[name]["date"] if name in stored else "none"} -> {files_now[name]["date"]}, '
-                  f'official source checked {files_now[name]["checked"]}')
+                  f'official source checked {files_now[name]["checked"]}, {SOURCES[name]}')
     if project:
         lines, after = compare(project, maven_list, folder, now)
         new = sorted(after.keys() - before.keys())
@@ -206,9 +222,10 @@ def update(project, maven_list, folder):
     if files is None:
         sys.exit('RESULT: NOT UPDATED. The earlier data is unchanged.')
     if any((stored.get(name) or {}).get('sha256') != entry['sha256'] for name, entry in files.items()):
-        print(f'RESULT: UPDATED from {origin}.')
+        result = f'RESULT: UPDATED from {origin}.'
     else:
-        print(f'RESULT: ALREADY CURRENT. There is nothing newer in {origin}.')
+        result = f'RESULT: ALREADY CURRENT. There is nothing newer in {origin}.'
+    print(result + (f' INCOMPLETE: {", ".join(failed)} failed and was not updated.' if failed else ''))
 
 
 def main():

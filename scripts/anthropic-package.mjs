@@ -151,11 +151,11 @@ Test requests with a missing, a forged, and a valid token in the project.`];
   // The branch has no PRIVACY.md. The manifest's privacyPolicyUrl leads to the one on GitHub.
   edit('README.md', [
     ['See the [privacy policy](PRIVACY.md).', 'See the privacy policy in the GitHub repository.'],
-    ['instructions, templates, and example files.', 'instructions and templates.'],
+    ['instructions, templates, example files, and two', 'instructions, templates, and two'],
     [/^- `podori-egov` includes small vulnerable and fixed code examples .+\n/gm, ''],
     ['[Source and documentation](', 'The skill documents name their sources without web addresses. The full addresses are in the same files in the GitHub repository.\n\n[Source and documentation]('],
     [/ `podori-egov`의 예제 코드는 .+? 실행할 수 있습니다\./g, ''],
-    ['지침과 템플릿, 예제만 있으며', '지침과 템플릿만 있으며'],
+    ['지침과 템플릿, 예제, 위의', '지침과 템플릿, 위의'],
     ['[개인정보처리방침](PRIVACY.md) · [문서](', '스킬 문서에는 출처의 웹 주소 없이 이름만 적었습니다. 전체 주소는 GitHub 저장소의 같은 파일에 있습니다. 개인정보처리방침도 GitHub 저장소에 있습니다.\n\n[문서]('],
   ]);
   console.log(git(['write-tree']).trim());

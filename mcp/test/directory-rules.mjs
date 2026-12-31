@@ -27,6 +27,7 @@ const updater = 'skills/podori-cve/scripts/update_cves.py', disclosure = 'Tells 
 export const exceptions = [
   ...['npm', 'Maven', 'PyPI'].map(name => ({ file: updater, text: `'https://osv-vulnerabilities.storage.googleapis.com/${name}/all.zip'`, reason: 'OSV data that podori-cve gets when the user calls it' })),
   { file: updater, text: "'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'", reason: 'CISA KEV data that podori-cve gets when the user calls it' },
+  ...['notice', 'info'].map(name => ({ file: updater, text: `'https://knvd.krcert.or.kr/rss/security/${name}'`, reason: 'Public KISA feed that podori-cve gets when the user calls it' })),
   { file: 'skills/podori-cve/SKILL.md', text: '`curl`', reason: disclosure },
   { file: 'README.md', text: '`curl`', reason: disclosure },
 ];

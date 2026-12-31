@@ -32,12 +32,13 @@ podori는 AI 코딩 에이전트가 읽는 지침과 템플릿, 예시 코드, �
 
 ## CVE 데이터를 갱신할 때
 
-`podori-cve`를 호출했을 때만, 사용자의 컴퓨터가 다음 두 곳에서 공개 취약점 파일을 네트워크로 받습니다. 다른 스킬은 이 파일을 받지 않습니다.
+`podori-cve`를 호출했을 때만, 사용자의 컴퓨터가 다음 세 곳에서 공개 취약점 파일을 네트워크로 받습니다. 다른 스킬은 이 파일을 받지 않습니다.
 
-- [OSV](https://osv.dev): `https://osv-vulnerabilities.storage.googleapis.com/`(Google Cloud Storage)
-- [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog): `https://www.cisa.gov/`
+- [OSV](https://osv.dev): `https://osv-vulnerabilities.storage.googleapis.com/`(Google 운영)
+- [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog): `https://www.cisa.gov/`(미국 정부)
+- [KISA KNVD](https://knvd.krcert.or.kr/footer/rss): `https://knvd.krcert.or.kr/`(한국인터넷진흥원)
 
-코드, 패키지 이름, 버전, 프로젝트 경로는 보내지 않습니다. 두 곳에는 접속 IP, 접속 시각, 요청한 파일이 전달되며 각 운영자의 정책에 따라 처리됩니다. 요청한 파일로 프로젝트가 JavaScript, Java, Python 중 무엇을 쓰는지 짐작할 수 있습니다. 개발자에게는 아무 정보도 전달되지 않습니다. `PODORI_CVE_OFFLINE` 변수를 `1`로 설정하면 접속하지 않습니다.
+코드, 패키지 이름, 버전, 프로젝트 경로는 보내지 않습니다. 대조는 컴퓨터 안에서만 합니다. 세 곳에는 접속 IP, 접속 시각, 요청한 파일이 전달되며 각 운영자의 정책에 따라 처리됩니다. 요청한 파일로 프로젝트가 JavaScript, Java, Python 중 무엇을 쓰는지 짐작할 수 있습니다. 개발자에게는 아무 정보도 전달되지 않습니다. `PODORI_CVE_OFFLINE` 변수를 `1`로 설정하면 접속하지 않습니다.
 
 ## 내 컴퓨터에 남는 정보
 
@@ -94,12 +95,13 @@ Your agent can read personal data or secrets that are in your code. Exclude them
 
 ### CVE data updates
 
-Only when you call `podori-cve`, your computer gets public vulnerability files over the network from these two sources. No other skill gets these files.
+Only when you call `podori-cve`, your computer gets public vulnerability files over the network from these three sources. No other skill gets these files.
 
-- [OSV](https://osv.dev): `https://osv-vulnerabilities.storage.googleapis.com/` (Google Cloud Storage)
-- [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog): `https://www.cisa.gov/`
+- [OSV](https://osv.dev): `https://osv-vulnerabilities.storage.googleapis.com/` (operated by Google)
+- [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog): `https://www.cisa.gov/` (US government)
+- [KISA KNVD](https://knvd.krcert.or.kr/footer/rss): `https://knvd.krcert.or.kr/` (Korea Internet & Security Agency)
 
-The update sends no code, package names, versions, or project paths. The two sources receive your IP address, the time, and the requested files, and process them under the policies of their operators. The requested files can show if a project uses JavaScript, Java, or Python. The developer receives nothing. If you set the variable `PODORI_CVE_OFFLINE` to `1`, no connection is made.
+The update sends no code, package names, versions, or project paths. The comparison runs only on your computer. The three sources receive your IP address, the time, and the requested files, and process them under the policies of their operators. The requested files can show if a project uses JavaScript, Java, or Python. The developer receives nothing. If you set the variable `PODORI_CVE_OFFLINE` to `1`, no connection is made.
 
 ### Information that stays on your computer
 

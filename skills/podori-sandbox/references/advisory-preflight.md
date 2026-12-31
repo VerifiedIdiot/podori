@@ -17,7 +17,16 @@ Every podori skill reads CVE data from one place, and only `podori-cve` writes i
 
 - Folder: `.podori/cve` in the home folder of the user, or the folder that the environment variable `PODORI_CVE_DIR` names. It is not the `.podori/` folder of the project.
 - `manifest.json`: for each data file, its name, official source, the time of its newest record (`date`), the last time that the official source was checked (`checked`), and its SHA-256.
-- Data files: the unchanged OSV exports for JavaScript, Java, and Python packages, and the unchanged CISA KEV catalog.
+- Data files, unchanged from their sources:
+
+| Role | Data | Operator |
+|---|---|---|
+| Finds the affected versions | OSV exports for JavaScript, Java, and Python packages | Google. The OpenSSF maintains the record format |
+| Adds official evidence | CISA KEV catalog of vulnerabilities used in real attacks | CISA, US government |
+| Adds official evidence | Two KISA KNVD feeds: security notices and published vulnerabilities | KISA, Korean public agency |
+
+CISA and KISA data is connected by CVE number only, and only to what OSV found. It never makes a version affected by itself.
+Each KISA feed holds only the newest entries, about 10. No KISA mark does not mean that KISA has no notice.
 
 A closed network uses the same files, format, comparison, and result words. Only the dates can differ.
 The data is old when the last check is more than 7 days ago. The user can set another number of days in the environment variable `PODORI_CVE_MAX_AGE_DAYS`.
@@ -37,10 +46,12 @@ If the data is missing or old, continue, and tell the user in one line to run `p
 | Cross-product CVE details and published severity | NVD, with the record status and metric source |
 | Resolved open-source package and version matches | OSV ecosystem-specific records |
 | Known exploitation | CISA KEV catalog entry, with its date added |
+| Korean notices and fixed versions | KISA KNVD notices |
 
 No single source proves complete or immediate coverage.
 Do not treat missing NVD analysis as absence of a vulnerability.
 A missing KEV entry does not establish absence of exploitation.
+A missing KISA notice does not establish absence of a vulnerability or of a notice.
 Use a KEV entry as priority evidence, not as a severity score or an affected verdict.
 For distribution backports, use vendor package versions and release-specific status rather than upstream version text alone.
 Preserve conflicting source claims and unresolved applicability instead of silent agreement.
