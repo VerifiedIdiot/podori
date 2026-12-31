@@ -53,14 +53,14 @@ hash() {
   else echo deleted; fi
 }
 list() {
-  { git -c core.quotePath=false diff --name-only --no-renames "$base" --
-    git -c core.quotePath=false ls-files -o --exclude-standard
-    echo "$seen" | cut -d' ' -f2-; echo /end; } | LC_ALL=C sort -u |
+  { git -c core.quotePath=false diff --name-only --no-renames "$base" -- &&
+    git -c core.quotePath=false ls-files -o --exclude-standard &&
+    echo "$seen" | cut -d' ' -f2- && echo /end; } | LC_ALL=C sort -u |
   grep -vxE '([.]podori/(review[.]md|findings[.]md|[.]gitignore))?' |
-  while IFS= read -r f; do echo "$(hash "$f") $f"; done
+  while IFS= read -r f; do h=$(hash "$f") || exit 1; echo "$h $f"; done
 }
-all=$(list) end='deleted /end'
-echo "$all" | grep -qxF "$end" || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
+end='deleted /end'
+all=$(list) && echo "$all" | grep -qxF "$end" || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
 state=$(get State)
 [ "$state" != reviewing ] || [ -z "$seen" ] || state=closed
 if [ "$state" != closed ]; then
@@ -93,15 +93,16 @@ hash() {
   else echo deleted; fi
 }
 list() {
-  { git -c core.quotePath=false diff --name-only --no-renames "$base" --
-    git -c core.quotePath=false ls-files -o --exclude-standard
-    echo "$seen" | cut -d' ' -f2-; echo /end; } | LC_ALL=C sort -u |
+  { git -c core.quotePath=false diff --name-only --no-renames "$base" -- &&
+    git -c core.quotePath=false ls-files -o --exclude-standard &&
+    echo "$seen" | cut -d' ' -f2- && echo /end; } | LC_ALL=C sort -u |
   grep -vxE '([.]podori/(review[.]md|findings[.]md|[.]gitignore))?' |
-  while IFS= read -r f; do echo "$(hash "$f") $f"; done
+  while IFS= read -r f; do h=$(hash "$f") || exit 1; echo "$h $f"; done
 }
-all=$(list) end='deleted /end'
-echo "$all" | grep -qxF "$end" || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
-now=$(echo "$all" | grep -vxF "$end" | git hash-object --stdin) used=$(get 'Repair rounds used')
+end='deleted /end'
+all=$(list) && echo "$all" | grep -qxF "$end" || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
+now=$(echo "$all" | grep -vxF "$end" | git hash-object --stdin) || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
+used=$(get 'Repair rounds used')
 [ "$(get State)" = repairing ] || used=0
 if [ "$used" = 0 ] || [ "$(get 'Round start')" != "$now" ]; then
   [ "$used" = 0 ] || [ "$used" = 1 ] || { echo 'RESULT: NO REPAIR ROUND LEFT'; exit; }
@@ -134,22 +135,25 @@ hash() {
   else echo deleted; fi
 }
 list() {
-  { git -c core.quotePath=false diff --name-only --no-renames "$base" --
-    git -c core.quotePath=false ls-files -o --exclude-standard
-    echo "$seen" | cut -d' ' -f2-; echo /end; } | LC_ALL=C sort -u |
+  { git -c core.quotePath=false diff --name-only --no-renames "$base" -- &&
+    git -c core.quotePath=false ls-files -o --exclude-standard &&
+    echo "$seen" | cut -d' ' -f2- && echo /end; } | LC_ALL=C sort -u |
   grep -vxE '([.]podori/(review[.]md|findings[.]md|[.]gitignore))?' |
-  while IFS= read -r f; do echo "$(hash "$f") $f"; done
+  while IFS= read -r f; do h=$(hash "$f") || exit 1; echo "$h $f"; done
 }
-all=$(list) end='deleted /end'
-echo "$all" | grep -qxF "$end" || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
+end='deleted /end'
+compare() { all=$(list) && echo "$all" | grep -qxF "$end" || { echo 'RESULT: COMPARISON FAILED'; exit 1; }; }
+compare
 for f; do
   f=${f#./}
   case $f in .podori/review.md|.podori/findings.md|.podori/.gitignore) continue;; esac
-  seen=$(echo "$seen" | while IFS= read -r l; do [ "${l#* }" = "$f" ] || echo "$l"; done; echo "$(hash "$f") $f")
+  h=$(hash "$f") || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
+  seen=$(echo "$seen" | while IFS= read -r l; do [ "${l#* }" = "$f" ] || echo "$l"; done; echo "$h $f")
 done
 new=$(sed 's/[[:cntrl:]]$//' "$R" | grep -vE "^Round start:|$H" | sed 's/^State:.*/State: closed/') &&
   { echo "$new"; [ -z "$seen" ] || echo "$seen"; } > "$R" || { echo 'RESULT: RECORD NOT WRITABLE'; exit 1; }
-list | grep -vxF -e "$seen" -e "$end" && { echo 'RESULT: CHANGED FILES'; echo 'Run this block again with each file above that you fully checked, or report it as unchecked.'; exit; }
+compare
+echo "$all" | grep -vxF -e "$seen" -e "$end" && { echo 'RESULT: CHANGED FILES'; echo 'Run this block again with each file above that you fully checked, or report it as unchecked.'; exit; }
 grep -E '^[|] *[A-Za-z-]*[0-9]+ *[|] *`?open`? *[|]' "$F"
 echo 'RESULT: NO CHANGED FILE'
 echo 'The record is complete. Set each item above that you fixed and tested to fixed. Then report the result.'

@@ -172,7 +172,7 @@ test('RR02: the start block never reports content as reviewed when it did not co
     }
     write('.podori/review.md', record);
     write('auth.js', 'changed\n');
-    for (const part of ['LC_ALL=C sort -u', 'while IFS= read -r f; do echo "$(hash "$f") $f"; done', 'echo "$seen" | cut']) {
+    for (const part of ['LC_ALL=C sort -u', 'while IFS= read -r f; do h=$(hash "$f") || exit 1; echo "$h $f"; done', 'echo "$seen" | cut']) {
       assert.ok(startBlock.includes(part));
       assert.notEqual(execute(startBlock.replace(part, 'no-such-command')).result, 'NO CHANGED FILE', `a wrong copy of: ${part}`);
     }
@@ -294,5 +294,41 @@ test('RR06: the shell blocks continue a record that follows the written procedur
     assert.equal(read('.podori/review.md'), record, 'the same round continues');
     write('.podori/review.md', record.replace(/^Round start: .*\n/m, '').replace('State: repairing', 'State: closed') + lines);
     assert.equal(start().result, 'NO CHANGED FILE');
+  });
+});
+
+test('RR07: a failed Git command gives COMPARISON FAILED in all three blocks and changes no record', () => {
+  repository(({ cwd, git, write, read, execute, start, repair, close }) => {
+    const fails = (run, reason) => {
+      const before = read('.podori/review.md'), { result, status, stdout } = run();
+      assert.equal(result, 'COMPARISON FAILED', `${reason}\n${stdout}`);
+      assert.notEqual(status, 0, reason);
+      assert.equal(read('.podori/review.md'), before, reason);
+    };
+    for (const [block, command, reason] of [[startBlock, 'ls-files -o', 'git ls-files fails'], [repairBlock, 'hash-object --stdin)', 'the hash of the round fails']]) {
+      const broken = block.replace(command, command.replace(' -', ' --no-such-option -'));
+      assert.notEqual(broken, block);
+      fails(() => execute(broken), reason);
+    }
+
+    // A required filter that fails makes git hash-object fail, also for root.
+    git('config', 'filter.broken.clean', 'false');
+    git('config', 'filter.broken.required', 'true');
+    write('.git/info/attributes', 'new.js filter=broken\n');
+    write('new.js', 'untracked\n');
+    for (const run of [start, repair, () => close('new.js')]) fails(run, 'git hash-object fails for a listed file');
+    rmSync(join(cwd, 'new.js'));
+    write('.git/info/attributes', 'ignored.js filter=broken\n');
+    write('.git/info/exclude', 'ignored.js\n');
+    write('ignored.js', 'not listed\n');
+    assert.equal(start().result, 'NO CHANGED FILE');
+    fails(() => close('ignored.js'), 'git hash-object fails for a file that only Close names');
+
+    // The base commit exists, but its tree does not. git cat-file finds the commit, and git diff fails.
+    write('auth.js', 'changed\n');
+    git('commit', '-qam', 'change');
+    const tree = git('rev-parse', 'HEAD~^{tree}');
+    rmSync(join(cwd, '.git/objects', tree.slice(0, 2), tree.slice(2)));
+    for (const run of [start, repair, () => close('auth.js')]) fails(run, 'git diff fails');
   });
 });

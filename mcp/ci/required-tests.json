@@ -89,6 +89,10 @@
       "name": "RR06: the shell blocks continue a record that follows the written procedure of the Anthropic package"
     },
     {
+      "file": "test/review-record.test.mjs",
+      "name": "RR07: a failed Git command gives COMPARISON FAILED in all three blocks and changes no record"
+    },
+    {
       "file": "test/rootfs-probe.test.mjs",
       "name": "native fixed metadata check rejects actual invalid local fixture metadata"
     },
