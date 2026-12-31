@@ -1,5 +1,23 @@
 # 변경 이력
 
+## 1.6.1
+
+- Anthropic 플러그인 디렉터리가 1.6.0 업데이트를 웹 주소 때문에 거절해("download, web address, or link") Anthropic용 패키지에서 `README.md`와 `plugin.json`을 뺀 모든 파일의 웹 주소를 제거. 출처는 문서 이름과 발행 기관, 버전, 커밋으로 표시하며, 전체 주소는 GitHub 저장소의 같은 파일에 있음
+- Anthropic용 패키지의 3.x·4.x CSRF 사례는 핵심 설정과 코드만 발췌해 제공. XML 네임스페이스 선언에 주소가 필요해 생략했으며, **이 패키지에서는 두 사례를 실행할 수 없음.** 실행할 수 있는 전체 파일은 GitHub 저장소에 있음
+- Anthropic용 패키지에서 `PRIVACY.md`를 제외. `plugin.json`의 개인정보처리방침 주소는 그대로 GitHub 문서를 가리킴
+- Anthropic용 패키지의 3.x·4.x `rules.md`에서 주소이거나 주소처럼 보이는 이름을 생략: eGov 네임스페이스 URI의 앞부분, 실행환경 보안 모듈의 아티팩트 ID, `EgovSessionMapping`의 Java 패키지 이름. 그룹 ID, 버전, 클래스 이름은 유지
+- 행정안전부 69개·N2SF 274개 항목과 버전별 규칙 표는 그대로. GitHub에서 설치하는 플러그인과 OpenAI용 ZIP은 버전 표기만 변경
+- 패키지 테스트가 웹 주소도 확인하고, 주소처럼 보이는 Java 패키지 이름에 두었던 예외를 제거
+
+### English
+
+- The Anthropic plugin directory refused the 1.6.0 update for web addresses ("download, web address, or link"), so the Anthropic package no longer has web addresses in any file except `README.md` and `plugin.json`. Sources are given by document name, publisher, version, and commit. The full addresses are in the same files in the GitHub repository.
+- In the Anthropic package, the 3.x and 4.x CSRF cases are now excerpts of the main configuration and code. They leave out the XML namespace declarations, which need addresses, so **these two cases cannot run from this package.** The complete files are in the GitHub repository.
+- The Anthropic package no longer contains `PRIVACY.md`. The privacy policy address in `plugin.json` still leads to the document on GitHub.
+- In the Anthropic package, the 3.x and 4.x `rules.md` leave out names that are or look like addresses: the first part of the eGov namespace URI, the artifact ID of the runtime security module, and the Java package name of `EgovSessionMapping`. The group ID, version, and class name stay.
+- The 69 MOIS criteria, the 274 N2SF controls, and the rule tables for each version do not change. Plugins installed from GitHub and the OpenAI ZIP change only in their version number.
+- The package test now also checks for web addresses, and no longer has exceptions for Java package names that look like addresses.
+
 ## 1.6.0
 
 - `podori-egov`에 국가정보원 국가 망 보안체계(N2SF) 보안 가이드라인 1.0의 보안통제 점검을 추가. 부록 1의 274개 중 코드·설정에서 확인할 수 있는 39개와 일부만 확인할 수 있는 92개의 점검 방법과 검증 기준을 제공하고, 나머지 143개는 코드로 확인할 수 없는 항목으로 구분

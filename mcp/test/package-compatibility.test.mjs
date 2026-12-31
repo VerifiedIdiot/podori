@@ -144,17 +144,17 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
     const list = (...args) => git('ls-tree', '-r', '-z', '--name-only', ...args).split('\0').filter(Boolean);
     const skills = list('HEAD', 'skills').filter(name => !name.startsWith('skills/podori-sandbox/')), packed = list('plugin');
     assert.deepEqual(names.filter(name => !skills.includes(`skills/${name}/SKILL.md`)), ['podori-sandbox']);
-    assert.deepEqual(packed.toSorted(), ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'LICENSE', 'PRIVACY.md', 'README.md', ...skills].sort());
+    assert.deepEqual(packed.toSorted(), ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'LICENSE', 'README.md', ...skills].sort());
     assert.deepEqual(run('unzip', ['-Z1', zip]).split('\n').filter(name => name && !name.endsWith('/')).sort(),
-      [...packed.filter(name => name !== '.claude-plugin/icon.png'), 'assets/icon.png', 'plugin.json'].sort());
-    for (const name of ['plugin.json', '.claude-plugin/plugin.json']) assert.equal(run('unzip', ['-p', zip, name]), git('show', `HEAD:${name}`));
+      [...packed.filter(name => name !== '.claude-plugin/icon.png'), 'assets/icon.png', 'plugin.json', 'PRIVACY.md'].sort());
+    for (const name of ['plugin.json', '.claude-plugin/plugin.json', 'PRIVACY.md', ...skills]) assert.equal(run('unzip', ['-p', zip, name]), git('show', `HEAD:${name}`));
+    assert.equal(run('unzip', ['-p', zip, 'README.md']), git('show', 'HEAD:listing/README.md'));
     assert.equal(git('rev-parse', 'plugin:.claude-plugin/icon.png'), git('rev-parse', 'HEAD:assets/icon.png'));
     const manifest = JSON.parse(git('show', 'plugin:.claude-plugin/plugin.json'));
     assert.deepEqual(manifest, { ...JSON.parse(git('show', 'HEAD:.claude-plugin/plugin.json')), icon: './.claude-plugin/icon.png' });
     git('archive', '-o', join(root, 'plugin.tar'), 'plugin');
     mkdirSync(files);
     run('tar', ['-xf', join(root, 'plugin.tar'), '-C', files]);
-    assert.equal(git('show', 'plugin:README.md'), git('show', 'HEAD:listing/README.md'));
 
     assert.deepEqual([...new Set(git('ls-tree', '-r', 'plugin').trim().split('\n').map(line => line.slice(0, 6)))], ['100644'], 'Only regular files without the executable bit');
     let size = 0;
@@ -174,6 +174,7 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
       }
       if (/\.json$/.test(name)) assert.doesNotMatch(text, /"(hooks|env|permissions|command)"\s*:/, `${name} has a key that the directory refuses`);
       assert.doesNotMatch(text, /-----BEGIN [A-Z ]*PRIVATE KEY|\b(AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_\w{36}|\bgithub_pat_\w{20}|\bsk-[\w-]{20}|\bxox[abpr]-|\bAIza[\w-]{35}|\beyJ[\w-]+\.eyJ/, `Credential-like string in ${name}`);
+      assert.doesNotMatch(text, /\bPRIVACY\.md\b(?!")/, `${name} names a file that is not in the package`);
       assert.doesNotMatch(text, /podori-sandbox/, `${name} mentions a skill that is not in the package`);
       if (/\.md$/.test(name)) for (const [, target] of text.matchAll(/\]\(([^)#:]+)(#[^)]*)?\)/g))
         assert.ok(existsSync(join(files, name, '..', target)), `Broken link in ${name}: ${target}`);
@@ -208,9 +209,20 @@ const refusedAgain = {
   [`${versions}/4.x/cases/csrf/README.md`]: korean,
 };
 
+// The same for 1.6.0, an update, which the directory refused for web addresses.
+const preflight = '- CVE record format: https://www.cve.org/AllResources/CveServices\n';
+const refusedUpdate = {
+  'PRIVACY.md': '문의는 [GitHub Issues](https://github.com/VerifiedIdiot/podori/issues)로 받습니다.\n',
+  'skills/podori-doubt/references/advisory-preflight.md': preflight,
+  'skills/podori-doubt/references/artifact-inspection.md': '- [OCI image manifests](https://github.com/opencontainers/image-spec/blob/main/manifest.md)\n',
+  'skills/podori-egov/references/advisory-preflight.md': preflight,
+  'skills/podori-egov/references/common.md': '- [KISA Software Development Security Guide](https://www.kisa.or.kr/2060204/form?page=1&postSeq=5), revision 2021.11, attachment dated 2021.12.29.\n',
+};
+
 test('PKG10: the Anthropic package has no command text that its directory refuses, and the ZIP keeps the shell blocks', () => {
   for (const [name, text] of Object.entries(refused)) assert.notDeepEqual(flagged(name, text), [], `1.5.2 must fail: ${name}`);
   for (const [name, text] of Object.entries(refusedAgain)) assert.notDeepEqual(flagged(name, text), [], `1.5.3 must fail: ${name}`);
+  for (const [name, text] of Object.entries(refusedUpdate)) assert.ok(flagged(name, text).some(({ rule }) => rule === 'web address'), `1.6.0 must fail: ${name}`);
   for (const text of ['npm', '$TOKEN', '.mcp.json', 'SessionStart', 'CLAUDE.md', '--allowedTools', '${user_config.name}', '&#39;', 'window.top', '[a](b c.md)'])
     assert.notDeepEqual(flagged('README.md', `Text ${text} here.`), [], `An example of the directory must fail: ${text}`);
 
@@ -238,6 +250,13 @@ test('PKG10: the Anthropic package has no command text that its directory refuse
       assert.equal(packed.slice(packed.indexOf('\n2. Start one task clock')), original.slice(original.indexOf('\n2. Start one task clock')));
       for (const file of [path, `skills/${name}/references/review-record.md`])
         assert.doesNotMatch(git('show', `plugin:${file}`), /\b(Start|Repair|Close)\*{0,2} block|this block/, `${file} names a block that is not there`);
+    }
+
+    for (const version of ['3.x', '4.x']) {
+      const path = `${versions}/${version}/cases/csrf/code.md`, original = git('show', `HEAD:${path}`);
+      for (const [, code] of git('show', `plugin:${path}`).matchAll(/^```(?:java|xml)\n([\s\S]+?)^```$/gm))
+        for (const line of code.split('\n').filter(line => !line.includes('Omitted:')))
+          assert.ok(original.includes(line.replace(/ \/>$/, '')), `Excerpt line that is not in the ${version} case: ${line}`);
     }
 
     // If a text to replace is missing, the build must stop and leave the branch as it was.
