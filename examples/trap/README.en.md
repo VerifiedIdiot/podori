@@ -115,7 +115,7 @@ The replay returns HTTP 409.
 No real export exists.
 
 Stop the process with Ctrl+C.
-To disable the trap, restart without `TRAP_ENABLED=1`.
+To disable the honeypot, restart without `TRAP_ENABLED=1`.
 The in-process `trap.disable()` method also aborts pending honeypot bodies and clears honeypot state.
 The normal endpoint remains available after that method call.
 
