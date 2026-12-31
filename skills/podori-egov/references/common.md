@@ -25,12 +25,12 @@ Neither set establishes certification, legal compliance, or current vulnerabilit
 
 ## Sources
 
-Links identify provenance, not required inputs.
+These names identify provenance, not required inputs.
 The rules above contain the selected checks and expected results.
 
-- [KISA Software Development Security Guide](https://www.kisa.or.kr/2060204/form?page=1&postSeq=5), revision 2021.11, attachment dated 2021.12.29.
+- KISA Software Development Security Guide, revision 2021.11, attachment dated 2021.12.29.
   Chapter 4: SQL 136, paths 146, XSS 152, uploads 162, XML 170, CSRF 188, SSRF 191.
   Authentication 212, authorization 215, concurrency 279, resource bounds 285, errors 287, deserialization 311.
-- [OWASP Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html): default denial and permission checks on every request.
-- [OWASP File Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html): file validation, controlled storage, and retrieval authorization.
-- [OWASP SSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html): destination policies, redirects, and address checks.
+- OWASP Authorization Cheat Sheet: default denial and permission checks on every request.
+- OWASP File Upload Cheat Sheet: file validation, controlled storage, and retrieval authorization.
+- OWASP SSRF Prevention Cheat Sheet: destination policies, redirects, and address checks.

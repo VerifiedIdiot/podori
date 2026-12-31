@@ -3,10 +3,10 @@
 ## Pinned sources
 
 Profile: `MOIS-2025-1-A3/KISA-2021.11/r1`.
-The [source record](source-baseline.json) contains document versions, source URLs, attachment hashes, and category counts.
+The [source record](source-baseline.json) contains document versions, attachment hashes, and category counts.
 The baseline contains all 20 design criteria and 49 implementation criteria from the pinned Appendix 3.
 The [design catalog](government-design.md) and [implementation catalog](government-implementation.md) contain the local assessment instructions.
-Source URLs establish provenance and support separate maintenance.
+The source record in the podori GitHub repository also has the source URLs, for provenance and separate maintenance.
 Neither the source PDFs nor a live website are required review inputs.
 
 The source notice is MOIS Notice 2025-1, effective 2025-01-02, Article 52 and Appendix 3.

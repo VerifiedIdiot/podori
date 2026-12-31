@@ -39,7 +39,7 @@ Test seed failures, persistence, replicas, derivation fixtures, collisions, quot
 
 ## Optional Background
 
-These links provide background, not required tools or procedures.
+These documents provide background, not required tools or procedures.
 Do not fetch them automatically.
 
-- [HKDF: RFC 5869](https://www.rfc-editor.org/rfc/rfc5869.html)
+- HKDF: IETF RFC 5869, May 2010

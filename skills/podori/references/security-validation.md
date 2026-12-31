@@ -84,7 +84,7 @@ Review unrated items by documented impact and evidence gaps, never as automatica
 A lower severity does not remove frozen required items.
 Severity grants no authority, budget extension, or general safety verdict.
 
-Optional provenance: [FIRST CVSS v4.0, qualitative severity scale](https://www.first.org/cvss/v4.0/specification-document#Qualitative-Severity-Rating-Scale).
+Optional provenance: FIRST CVSS v4.0, qualitative severity scale.
 Do not fetch the source during review.
 
 ## Safe execution

@@ -7,8 +7,6 @@
     "effective_date": "2025-01-02",
     "article": 52,
     "appendix": 3,
-    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000252582&chrClsCd=010201",
-    "attachment_url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=148014109",
     "attachment_sha256": "caa5b533584de7e41608d7a9236c21963bb2fc4334f607ea93e5b163336aa7d1",
     "attachment_pages": 6
   },
@@ -17,8 +15,6 @@
     "title": "Software Development Security Guide",
     "revision": "2021.11",
     "attachment_date": "2021-12-29",
-    "url": "https://www.kisa.or.kr/2060204/form?page=1&postSeq=5",
-    "attachment_url": "https://www.kisa.or.kr/post/fileDownload?menuSeq=2060204&postSeq=5&attachSeq=2&lang_type=KO",
     "attachment_sha256": "5098c1abc6574e35f6ac08a2587e0d731b21296cb9bae349221a2f8024cb32b8",
     "attachment_pages": 381,
     "page_reference": "Printed page numbers, not PDF viewer positions",

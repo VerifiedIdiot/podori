@@ -79,10 +79,10 @@ Do not claim zero-token operation or measured savings without actual measurement
 
 ## Optional source documentation
 
-- CVE record format: https://www.cve.org/AllResources/CveServices
-- NVD API: https://nvd.nist.gov/developers/vulnerabilities
-- OSV data exports: https://google.github.io/osv.dev/data/
-- CISA KEV catalog: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
-- Ubuntu security data: https://ubuntu.com/security/cves
+- CVE record format: CVE Program, CVE Services documentation
+- NVD API: NIST National Vulnerability Database, vulnerability API documentation
+- OSV data exports: OSV project, data documentation
+- CISA KEV catalog: CISA, Known Exploited Vulnerabilities Catalog
+- Ubuntu security data: Canonical, Ubuntu CVE reports
 
-These links identify maintenance sources, not review steps or network prerequisites.
+These names identify maintenance sources, not review steps or network prerequisites.

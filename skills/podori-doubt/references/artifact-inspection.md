@@ -120,13 +120,13 @@ Keep frozen required checks and the existing work budget.
 A critical rating grants no execution, repair, quarantine, or deletion authority.
 A none rating does not establish artifact trust or absence of malicious behavior.
 
-Optional provenance: [FIRST CVSS v4.0, qualitative severity scale](https://www.first.org/cvss/v4.0/specification-document#Qualitative-Severity-Rating-Scale).
+Optional provenance: FIRST CVSS v4.0, qualitative severity scale.
 Do not fetch the source during review.
 
 ## Optional Background
 
-These links provide background, not required tools or procedures.
+These documents provide background, not required tools or procedures.
 Do not fetch them automatically.
 
-- [OCI image manifests](https://github.com/opencontainers/image-spec/blob/main/manifest.md)
-- [Sigstore offline verification](https://sigstore.github.io/sigstore-python/advanced/offline/)
+- OCI Image Format Specification, image manifests
+- Sigstore, sigstore-python documentation, offline verification

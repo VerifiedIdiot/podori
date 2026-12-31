@@ -23,9 +23,9 @@ Seed SQL or a version label does not prove deployed DB permissions.
 
 These revisions establish the inspected controls, not all 5.x releases.
 
-- [Common properties](https://github.com/eGovFramework/egovframe-common-components/blob/7912e13ca5a064a4dc81d5772582f928e985e653/src/main/resources/egovframework/egovProps/conf/egov-security-config.properties)
-- [Authorization helper](https://github.com/eGovFramework/egovframe-common-components/blob/7912e13ca5a064a4dc81d5772582f928e985e653/src/main/java/egovframework/com/cmm/util/EgovAuthorizationHelper.java)
-- [MVC aspect](https://github.com/eGovFramework/egovframe-common-components/blob/7912e13ca5a064a4dc81d5772582f928e985e653/src/main/webapp/WEB-INF/config/egovframework/springmvc/egov-com-loginaop.xml)
-- [Article update](https://github.com/eGovFramework/egovframe-common-components/blob/7912e13ca5a064a4dc81d5772582f928e985e653/src/main/java/egovframework/com/cop/bbs/web/EgovArticleController.java#L625-L686)
-- [Filter configuration](https://github.com/eGovFramework/egovframe-runtime/blob/8f47a567ec4a8d3969f423c195115648cf562ae0/Foundation/org.egovframe.rte.fdl.security/src/main/java/org/egovframe/rte/fdl/security/config/EgovSecurityConfiguration.java)
-- [Configuration reader](https://github.com/eGovFramework/egovframe-runtime/blob/8f47a567ec4a8d3969f423c195115648cf562ae0/Foundation/org.egovframe.rte.fdl.security/src/main/java/org/egovframe/rte/fdl/security/config/EgovSecurityConfigReader.java)
+- Common properties: eGovFramework `egovframe-common-components`, commit `7912e13ca5a064a4dc81d5772582f928e985e653`, `egov-security-config.properties`
+- Authorization helper: eGovFramework `egovframe-common-components`, commit `7912e13ca5a064a4dc81d5772582f928e985e653`, `EgovAuthorizationHelper.java`
+- MVC aspect: eGovFramework `egovframe-common-components`, commit `7912e13ca5a064a4dc81d5772582f928e985e653`, `egov-com-loginaop.xml`
+- Article update: eGovFramework `egovframe-common-components`, commit `7912e13ca5a064a4dc81d5772582f928e985e653`, `EgovArticleController.java`, lines 625-686
+- Filter configuration: eGovFramework `egovframe-runtime`, commit `8f47a567ec4a8d3969f423c195115648cf562ae0`, `EgovSecurityConfiguration.java`
+- Configuration reader: eGovFramework `egovframe-runtime`, commit `8f47a567ec4a8d3969f423c195115648cf562ae0`, `EgovSecurityConfigReader.java`

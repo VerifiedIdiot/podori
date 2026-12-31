@@ -36,5 +36,5 @@ Verify discovery, full content load, and CI enforcement separately through the l
 
 ## Optional Background
 
-[OWASP REST security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html) is optional background, not a required tool or procedure.
+The OWASP REST Security Cheat Sheet is optional background, not a required tool or procedure.
 Do not fetch it automatically.
