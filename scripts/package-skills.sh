@@ -45,10 +45,10 @@ adapter=$({
   printf '100644 blob %s\tplugin.json\n' "$manifest"
 } | git mktree)
 tree=$({
-  git ls-tree "$tree" | grep -v '[[:space:]]\(\.claude-plugin\|assets\|plugin\.json\)$'
+  git ls-tree "$tree" | grep -v '[[:space:]]\(\.claude-plugin\|assets\|plugin\.json\|PRIVACY\.md\)$'
   printf '040000 tree %s\t.claude-plugin\n' "$adapter"
 } | git mktree)
-# listing/anthropic replaces shell blocks and other text that the directory refuses. If a text to replace is missing, stop.
+# listing/anthropic replaces shell blocks, web addresses and other text that the directory refuses. If a text to replace is missing, stop.
 tree=$(git show HEAD:scripts/anthropic-package.mjs | node --input-type=module - "$tree")
 parent=$(git rev-parse -q --verify "refs/heads/$branch^{commit}" || true)
 if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then exit 0; fi
