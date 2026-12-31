@@ -8,7 +8,7 @@
 출처: `context-security.xml`과 `EgovSecurityConfigBeanDefinitionParser.java`.
 이 설정 조각은 불완전한 구성이며 배포용 템플릿이 아닙니다.
 7개 설정 검증 항목으로 네임스페이스, 기준 XSD 문자열, 기존 속성 보존, DTD 거부와 CSRF를 확인합니다.
-스키마 검증이나 Spring·필터 체인 시험은 아닙니다.
+스키마 검증이나 Spring·필터 체인 테스트는 아닙니다.
 파서는 DTD와 외부 엔티티를 거부합니다. XSD URL에 접근하지 않습니다.
 
 이미 설치한 JDK 17 이상을 `JAVA_HOME`으로 지정합니다.
@@ -24,5 +24,5 @@ cd "${PODORI_CASE_OUT:?Set PODORI_CASE_OUT}/3.x"
 "$JDK/java" -Xmx64m -cp . CsrfConfigTest fixed
 ```
 
-기대 결과: 취약본은 RED, 6/7 통과, 종료 코드 1입니다. 수정본은 GREEN, 7/7 통과, 종료 코드 0입니다.
-토큰 누락·위조·정상 토큰, 세션, 로그인·로그아웃, AJAX, multipart 요청은 프로젝트 통합 시험에서 별도로 검증해야 합니다.
+기대 결과: 취약 버전은 RED, 6/7 통과, 종료 코드 1입니다. 수정 버전은 GREEN, 7/7 통과, 종료 코드 0입니다.
+토큰 누락·위조·정상 토큰, 세션, 로그인·로그아웃, AJAX, multipart 요청은 프로젝트 통합 테스트에서 별도로 검증해야 합니다.
