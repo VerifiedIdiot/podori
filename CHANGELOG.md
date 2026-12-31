@@ -1,5 +1,19 @@
 # 변경 이력
 
+## 1.5.2
+
+- Anthropic 플러그인 디렉터리의 자동 심사가 1.5.1의 아이콘을 거절해 Anthropic용 패키지의 구성을 변경: 아이콘을 `.claude-plugin/icon.png`에 두고 루트 `plugin.json`을 제외. 심사 결과에 아이콘을 가리키는 파일이 나오지 않아 정확한 원인은 확인하지 못함
+- GitHub에서 설치하는 플러그인과 OpenAI용 ZIP의 구성은 그대로. 스킬 내용도 버전 표기 외에는 그대로
+- `scripts/package-skills.sh`의 ZIP은 OpenAI용, 브랜치는 Anthropic용으로 구분
+- 패키지 테스트가 Anthropic용 패키지의 이미지가 아이콘 하나뿐인지, `.claude-plugin/plugin.json`의 `icon` 외에 이미지나 폰트 파일명을 적은 곳이 없는지 확인
+
+### English
+
+- The automated review of the Anthropic plugin directory refused the icon in 1.5.1, so the Anthropic package has a new layout: the icon is at `.claude-plugin/icon.png`, and the root `plugin.json` is left out. The review did not say which file points to the icon, so the exact cause is not confirmed.
+- Plugins installed from GitHub and the OpenAI ZIP keep their layout. The skills change only in their version number.
+- `scripts/package-skills.sh` now builds the ZIP for OpenAI and the branch for Anthropic.
+- The package test checks that the icon is the only image in the Anthropic package and that nothing except `icon` in `.claude-plugin/plugin.json` names an image or font file.
+
 ## 1.5.1
 
 - Anthropic 플러그인 디렉터리가 허용하지 않는 Java·XML 파일을 패키지에서 제거: `podori-egov`의 3.x·4.x CSRF, 5.x 소유권 사례 코드를 각 사례의 `code.md`에 코드 블록으로 제공. 코드 내용은 그대로

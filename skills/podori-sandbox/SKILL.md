@@ -3,7 +3,7 @@ name: podori-sandbox
 description: Use for execution in an isolated sandbox. Run a host-approved command over a read-only mount of the project, or compare authorization and input-validation fixes in the bundled fixture. Requires a separately installed local MCP server.
 license: MIT
 metadata:
-  version: "1.5.1"
+  version: "1.5.2"
   author: VerifiedIdiot
   platforms: "linux, macos"
 compatibility: Execution requires a separately prepared local stdio MCP server and approved images. The Docker host must provide Linux ARM64 or AMD64 with runc, runsc, or kata. runsc and kata require a native Linux host, and kata requires KVM. The trusted host operator must issue approval before execution. Prepare all runtime dependencies before the task.
