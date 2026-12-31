@@ -111,7 +111,9 @@ podori는 개방형 규격인 [Agent Plugins 1.0](https://agent-plugins.org)을 
 | 컨테이너·gVisor·Kata 샌드박스에서 내 앱의 테스트 명령 실행 | [podori-sandbox](skills/podori-sandbox/SKILL.md) |
 | 보안 문제 점검·수정·테스트 | [podori](skills/podori/SKILL.md) |
 | 패키지·컨테이너 이미지의 출처와 위험 점검 | [podori-doubt](skills/podori-doubt/SKILL.md) |
-| 전자정부프레임워크 보안 기준 점검 | [podori-egov](skills/podori-egov/README.md) |
+| 전자정부프레임워크 보안 기준 점검: 행정안전부고시 제2025-1호 별표 3, 요청하면 국가정보원 N2SF 보안 가이드라인 1.0 | [podori-egov](skills/podori-egov/README.md) |
+
+`podori-egov`의 N2SF 점검은 보안통제 274개 중 코드와 설정에서 확인할 수 있는 131개만 다루며, 그중 92개는 일부만 확인합니다. 나머지 143개는 운영·장비·조직 통제라 점검하지 않습니다. C/S/O 등급은 기관이 정한 값을 받아 쓰고 추정하지 않습니다. 기준은 국가사이버안보센터의 공식 파일과 대조하지 못한 사본으로 만들었고, 점검 결과는 국가정보원 보안성 검토나 인증을 대신하지 않습니다. [적용 범위와 한계](skills/podori-egov/README.md#국가정보원-n2sf-점검)
 
 GitHub에서 설치한 플러그인은 MCP 서버를 등록하거나 실행하지 않습니다. OpenAI 플러그인 디렉터리용 패키지만 [기준 조회 서버](criteria-mcp/README.md)에 연결합니다. 서버는 `https://podori-criteria.podori-criteria-mcp.workers.dev/mcp`에 배포했고, 플러그인은 아직 OpenAI 디렉터리에 등록되지 않았습니다. `podori-sandbox`에는 별도의 [로컬 MCP 설정](mcp/README.md)과 실행 승인이 필요합니다.
 

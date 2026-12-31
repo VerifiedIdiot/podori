@@ -1,5 +1,21 @@
 # 변경 이력
 
+## 미출시
+
+- `podori-egov`에 국가정보원 국가 망 보안체계(N2SF) 보안 가이드라인 1.0의 보안통제 점검을 추가. 부록 1의 274개 중 코드·설정에서 확인할 수 있는 39개와 일부만 확인할 수 있는 92개의 점검 방법과 검증 기준을 제공하고, 나머지 143개는 코드로 확인할 수 없는 항목으로 구분
+- 요청했거나 프로젝트에 근거가 있을 때만 N2SF 기준을 읽음. C/S/O 등급을 추정하지 않으며, 등급이 없으면 등급에 따라 달라지는 판정은 확인하지 못함으로 둠
+- 행정안전부 기준과 겹치는 항목을 연결하고 같은 결함은 한 번만 보고
+- Anthropic용 패키지는 디렉터리가 거절할 수 있는 말("다운로드", "설치")이 든 통제 항목 이름 두 개(`N2SF-MD-1`, `N2SF-IN-12`)를 빼고 번호와 페이지만 표시
+- **제한:** 국가사이버안보센터의 공식 파일과 대조하지 못한 사본으로 작성. 에이전트로 실행해 테스트하지 않음. 점검 결과는 인증이나 국가정보원 보안성 검토를 대신하지 않음
+
+### English
+
+- `podori-egov` can now check security controls of the National Intelligence Service N2SF (National Network Security Framework) Security Guideline 1.0. Of the 274 controls in Appendix 1, it gives checks and verification targets for 39 that code and configuration can show and 92 that they show in part. It lists the other 143 as not visible in code.
+- The skill reads the N2SF criteria only on request or with evidence in the project. It never estimates a C/S/O grade. Without a grade, every result that depends on it stays unverified.
+- Controls that overlap with the MOIS criteria are linked, and one defect is reported once.
+- The Anthropic package leaves out the names of two controls (`N2SF-MD-1`, `N2SF-IN-12`) that contain words its directory can refuse, and shows only their ID and page.
+- **Limit:** The criteria come from a copy that we could not compare with the official file of the National Cyber Security Center. No agent run has tested them. A result does not replace a certification or the security review of the National Intelligence Service.
+
 ## 1.5.4
 
 - Anthropic 플러그인 디렉터리의 자동 심사가 1.5.3도 거절해("Files with commands or web addresses") Anthropic용 패키지에서 `JDK`라는 말을 모두 "Java"로 변경. 지적된 5개 파일에 공통으로 있고 심사 목록에서 그보다 앞선 스킬 파일에는 없는 말이 `JDK`뿐이어서 원인으로 추정했으며, 심사 결과로 확인된 것은 아님

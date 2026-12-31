@@ -1,6 +1,6 @@
 ---
 name: podori-egov
-description: Use for a requested security review or vulnerability fix, or when a change affects authentication, authorization, input handling, secrets, external requests, dependencies, or security configuration in an eGovFrame project. Apply version-specific security rules and code cases. Do not use for podori's own fixes, formatting-only changes, or content already recorded in .podori/review.md.
+description: Use for a requested security review or vulnerability fix, or when a change affects authentication, authorization, input handling, secrets, external requests, dependencies, or security configuration in an eGovFrame project. Apply version-specific security rules and code cases. Also use for a requested check against N2SF (국가 망 보안체계). Do not use for podori's own fixes, formatting-only changes, or content already recorded in .podori/review.md.
 license: MIT
 metadata:
   version: "1.5.4"
@@ -241,6 +241,7 @@ Do not require another agent or another provider.
 | Application changes or required executable checks | [Test verification](references/test-verification.md) |
 | Explicit additional review or approval | [External requirements](references/decision-gate.md) |
 | Advisories, dependency changes, or release gates | [Lifecycle](references/lifecycle-and-cve.md) |
+| The user asks for N2SF (국가 망 보안체계), or project material names N2SF or an assigned C/S/O grade | [N2SF baseline](references/n2sf-baseline.md). Otherwise, do not read it. A requested N2SF check can continue after `NO CHANGED FILE` under its rules |
 | Required current advisory evidence | [Advisory preflight](references/advisory-preflight.md), before the evidence freeze |
 
 Use the approved local advisory snapshot without task-time advisory network access.
