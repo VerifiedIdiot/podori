@@ -1,0 +1,9 @@
+{
+  "name": "podori-public-attack-check-example",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.2" },
+  "scripts": {
+    "check": "node check.mjs"
+  }
+}

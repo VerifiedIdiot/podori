@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { artifacts, prepared, save, waitUntil } from '../helpers.mjs';
 import { DockerBackend } from '../../dist/docker.js';
 import { BASE_IMAGE } from '../../dist/policy.js';
 import { ProjectRunner } from '../../dist/project.js';
 import { Store } from '../../dist/store.js';
+import { compare } from '../../../examples/attack-check/compare.mjs';
 
 const CHECK=`import {readFileSync,writeFileSync} from 'node:fs';
 import {connect} from 'node:net';
@@ -28,7 +29,7 @@ async function session(label, files, options, argv) {
   const store=new Store(dir),backend=new DockerBackend(config,dir),runner=await ProjectRunner.open(store,config,backend);
   const created=runner.create(store.read(approved.capabilityFile));
   const leftovers=()=>backend.command(['container','ls','-a','--filter',`label=io.podori.project=${config.owner}`,'--format','{{.ID}}']);
-  return {runner,leftovers,credentials:{projectId:created.projectId,accessToken:created.accessToken}};
+  return {app,runner,leftovers,credentials:{projectId:created.projectId,accessToken:created.accessToken}};
 }
 const finished=(runner,credentials)=>waitUntil(()=>{const run=runner.status(credentials).runs.at(-1);return run.state==='running'?null:run;},60000);
 
@@ -52,6 +53,26 @@ test('P11: a real project command that exceeds its time limit is killed and remo
     runner.run(credentials);
     const run=await finished(runner,credentials);save('project-timeout-run',run);
     assert.deepEqual([run.state,run.reason],['timed_out','run-timeout']);
+    assert.equal(await leftovers(),'');
+  } finally {await runner.close();}
+});
+
+test('P13: one approval confirms that the attacks work before a fix and are refused after it', async () => {
+  const example=name=>readFileSync(join('../examples/attack-check',name),'utf8');
+  const files=Object.fromEntries(['app.mjs','rules.mjs','check.mjs'].map(name=>[name,example(name)]));
+  const {app,runner,leftovers,credentials}=await session('attack-check',files,['--memory-mib=256','--cpus=1','--timeout=60'],['/usr/local/bin/node','check.mjs']);
+  const attack=async label=>{runner.run(credentials);const run=await finished(runner,credentials);save(`attack-check-${label}`,run);return run;};
+  try {
+    const before=await attack('before');
+    writeFileSync(join(app,'rules.mjs'),example('rules.fixed.mjs'));
+    const after=await attack('after');
+    assert.deepEqual([before.state,before.exitCode,after.state,after.exitCode],['exited',10,'exited',0],before.outputTail+after.outputTail);
+    assert.deepEqual(compare(before,after),{fixed:true,items:{authorization:'fixed','input-validation':'fixed'}});
+    // An app that does not start must not look like a blocked attack.
+    writeFileSync(join(app,'app.mjs'),'process.exit(1);\n');
+    const broken=await attack('broken');
+    assert.deepEqual([broken.state,broken.exitCode],['exited',20],broken.outputTail);
+    assert.deepEqual(compare(before,broken),{fixed:false,reason:'unverified-run'});
     assert.equal(await leftovers(),'');
   } finally {await runner.close();}
 });

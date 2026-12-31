@@ -76,7 +76,7 @@ Pick where the test code runs to match your host. Each row down the table expose
 
 All three runtimes apply the same controls: no network, a non-root user, and a read-only filesystem. Each run checks the isolation state in the actual container. **This adds a protection layer for the host OS that runs the test code.**
 
-The optional local MCP mounts your project directory read-only and runs an approved test command in isolation. It can also compare behavior before and after fixes with the bundled sample app. The default is `runc`. Select `runsc` or `kata` during preparation.
+The optional local MCP mounts your project directory read-only and runs an approved test command in isolation. It can also compare behavior before and after fixes with the bundled sample app. For a found authorization bypass or input-validation vulnerability, it can [send real requests to your app inside the sandbox](examples/attack-check/README.en.md) to check that they work before the fix and are refused after it. The default is `runc`. Select `runsc` or `kata` during preparation.
 
 Trap implementation and general security reviews do not require MCP. For isolated execution, follow the [sandbox guide](mcp/README.en.md).
 
