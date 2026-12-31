@@ -21,7 +21,7 @@ Profile: `N2SF-1.0-A1/r1`.
 | Control source | Appendix 1, 보안통제 항목 해설서, version 1.0, 103 PDF pages. Printed page = PDF page - 1. |
 | Main volume | 88 PDF pages, used only for the grade and selection rules on printed pages 40-43 and 52-53. |
 | Publisher | National Intelligence Service (국가정보원). The page that supplied the copy names the National Security Research Institute (국가보안기술연구소) as author. |
-| Copy | From the [data room of the Korea Smart Village Association](https://www.svakorea.org/bbs/board.php?bo_table=datas&wr_id=345), posted on 2025-10-14. |
+| Copy | From the data room (자료실) of the Korea Smart Village Association (한국스마트빌리지협회), post "[가이드라인] 국가 망 보안체계(N2SF) 보안가이드라인 1.0", dated 2025-10-14. |
 | SHA-256, Appendix 1 | `808930e4b48d270967939c7c04b4b9a0cbf14f705d0b5e129d10e5a8d58a3d83` |
 | SHA-256, main volume | `8702ca53d94ae226365b16b19e71a445a94e2f8237b801c1b4dbd96db689aad7` |
 
