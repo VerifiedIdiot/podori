@@ -87,7 +87,7 @@ class CveData(unittest.TestCase):
                 print(error.code)
                 code = 1
         output.flush()
-        return code, output.buffer.getvalue().decode()
+        return code, output.buffer.getvalue().decode().replace('\r\n', '\n')
 
     def update(self, *arguments):
         return self.call(update_cves, *arguments)
