@@ -2,7 +2,7 @@
 
 [한국어 안내](README.md) | English
 
-This optional local stdio package accompanies `1.6.1`. The other five skills work without this package.
+This optional local stdio package accompanies `1.7.0`. The other five skills work without this package.
 
 ## Supported scope
 

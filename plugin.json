@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "podori",
-  "version": "1.6.2",
+  "version": "1.7.0",
   "description": "Security skills for AI coding agents: eGovFrame, MOIS Notice 2025-1, and NIS N2SF criteria, app code review, tested fixes, and decoys for your own app.",
   "author": {
     "name": "VerifiedIdiot",
