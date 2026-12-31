@@ -85,6 +85,10 @@
       "name": "RR05: the start block changes no file"
     },
     {
+      "file": "test/review-record.test.mjs",
+      "name": "RR06: the shell blocks continue a record that follows the written procedure of the Anthropic package"
+    },
+    {
       "file": "test/rootfs-probe.test.mjs",
       "name": "native fixed metadata check rejects actual invalid local fixture metadata"
     },
@@ -227,6 +231,10 @@
     {
       "file": "test/package-compatibility.test.mjs",
       "name": "PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, license, README and complete skills"
+    },
+    {
+      "file": "test/package-compatibility.test.mjs",
+      "name": "PKG10: the Anthropic package has no command text that its directory refuses, and the ZIP keeps the shell blocks"
     },
     {
       "file": "test/host-evidence.test.mjs",

@@ -9,7 +9,7 @@ Create the applicable record before application edits.
 Do not fabricate vulnerability findings for feature work.
 Without write authority, include required report and coverage fields in the response.
 Otherwise, write the report and its coverage record to `.podori/findings.md` under the [review record](review-record.md) rules.
-When a template leaves the package, resolve its links to the approved installed references or accompanying local copies.
+When a template leaves the package, resolve its links to the approved references in the skill folder or accompanying local copies.
 Link companion reports and coverage records to their actual output paths.
 Do not preserve package-relative links that fail from the output directory.
 Scale records to scope.
@@ -70,7 +70,7 @@ Classify confirmed vulnerabilities with CVSS v4.0.
 Use CVSS-B for new local assessments.
 Record the version, nomenclature, vector, metric evidence, score source, and assessment date.
 Use approved local score records or an available, verified calculator.
-Do not estimate scores or install calculators during review.
+Do not estimate scores or add calculators during review.
 Accept scores from 0.0 through 10.0 with one decimal place.
 For unsupported scores or unconfirmed candidates, record `unrated` without a local score or CVSS rating.
 `unrated` is an assessment state, not a CVSS rating.
@@ -97,25 +97,25 @@ Do not fetch the source during review.
 
 ## Safe execution
 
-Inspect relevant commands, hooks, and dependencies before execution.
+Inspect relevant commands, the scripts that they trigger, and dependencies before execution.
 Run target code on the host only when every condition holds.
 
 - The project configuration declares the command as a test or check command.
-- You read the command, its hooks, and the project files that it runs.
-- The command installs and downloads nothing.
-- The project has no dependencies, or its installed dependencies match an unchanged lockfile.
-- The command needs no credentials, production data, or external network.
+- You read the command, every script that it triggers, and the project files that it runs.
+- The command adds no software and fetches nothing.
+- The project has no dependencies, or the dependencies already in place match an unchanged lockfile.
+- The command needs no authentication secrets, production data, or external network.
 
 Loopback connections are not external network.
 These conditions need no separate approval.
 Otherwise, execute target code only in an approved disposable OS-level sandbox.
 Record the execution location as `host` or `sandbox`.
-In the sandbox, exclude host credentials, production data, privileges, and unrelated host mounts.
+In the sandbox, exclude host authentication secrets, production data, privileges, and unrelated host mounts.
 Disable external network for review and test execution.
 Treat any external-network exception as a separate approved task outside this offline assessment.
 In the sandbox, bound CPU, memory, storage, and runtime.
 Use synthetic data and controlled test services.
-Do not download or execute malware.
+Do not fetch or execute malware.
 Without required isolation, continue static review without runtime claims.
 
 ## Feature verification

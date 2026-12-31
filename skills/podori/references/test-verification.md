@@ -23,7 +23,7 @@ For the final candidate, reuse valid results before any new execution.
 Run only required checks with absent or invalid evidence.
 If fresh execution is explicitly required, retain that check in the frozen worklist.
 Respect approvals, isolation, network limits, and the remaining task budget for every test command.
-Do not invoke another agent or decision skill as a routine verification prerequisite.
+Do not make another agent or decision skill a routine verification prerequisite.
 
 ## Result rules
 

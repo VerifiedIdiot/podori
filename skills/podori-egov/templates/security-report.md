@@ -56,7 +56,7 @@ Do not count default template markers as completed assessments.
 |---|---|---|---|---|---|---|---|
 
 State: `open`, `fixed`, `accepted`, or `rejected`.
-Type: the weakness name in Appendix 3, then CWE. Location: file and function, route, or setting.
+Type: the weakness name in Appendix 3, then CWE. Location: file and function, route, or configuration key.
 
 Then repeat per candidate with stable root-cause/boundary IDs:
 
@@ -94,7 +94,7 @@ Keep prior attempts and evidence when the report changes.
 |---|---|---|---|---|---|
 
 Mark missing execution evidence unverified.
-Exclude credentials, private data, and unredacted secrets.
+Exclude passwords, keys, tokens, private data, and other unredacted secrets.
 
 ## Completion Outcome
 

@@ -1,5 +1,25 @@
 # 변경 이력
 
+## 1.5.3
+
+- Anthropic 플러그인 디렉터리의 자동 심사가 1.5.2의 문구를 거절해("Commands in the plugin's text") Anthropic용 패키지에서 셸 블록, 명령, 변수, 패키지 매니저 이름, 설정·자격 증명 파일 이름을 제거
+- Anthropic용 패키지의 `podori`·`podori-egov`는 Start·Repair·Close를 셸 블록 대신 글로 쓴 절차로 제공하며, 에이전트가 직접 Git으로 비교. 바뀐 파일만 점검, 수정 최대 2회, 비교 실패 보고, `.podori/review.md` 형식은 그대로
+- GitHub에서 설치하는 플러그인과 OpenAI용 ZIP은 기존 셸 블록을 그대로 사용. 그 밖의 문서는 뜻을 유지하며 표현만 수정
+- **제한:** 글로 쓴 절차는 아직 에이전트로 테스트하지 않음. 셸 블록과 달리 에이전트가 단계를 빠뜨리거나 해시를 잘못 적을 수 있음
+- 디렉터리용 README에 에이전트가 Git으로 비교하고 `.podori/`에 기록하는 동작을 명시. 개인정보처리방침은 표현만 수정
+- `scripts/package-skills.sh`가 `listing/anthropic/`의 절차를 `plugin` 브랜치에만 넣고, 바꿀 원문을 찾지 못하면 실패
+- 패키지 테스트가 디렉터리의 문구 규칙을 확인. 공식 단어 목록이 없어 공개된 종류와 예시로 작성
+
+### English
+
+- The automated review of the Anthropic plugin directory refused text in 1.5.2 ("Commands in the plugin's text"). The Anthropic package no longer has shell blocks, commands, variables, package manager names, or names of settings and credentials files.
+- In the Anthropic package, `podori` and `podori-egov` describe Start, Repair, and Close in words instead of shell blocks, and the agent compares the files with Git itself. They still review only changed files, make at most two repair rounds, report a failed comparison, and use the same `.podori/review.md` format.
+- Plugins installed from GitHub and the OpenAI ZIP keep the shell blocks. Other documents change only in wording, not in meaning.
+- **Limit:** The written procedure has not been tested with an agent yet. Unlike with the shell blocks, an agent can skip a step or record a wrong hash.
+- The directory README now says that the agent compares files with Git and writes to `.podori/`. The privacy policy changes only in wording.
+- `scripts/package-skills.sh` puts the procedure from `listing/anthropic/` only into the `plugin` branch, and fails if it does not find the text to replace.
+- The package test checks the text rules of the directory. There is no official word list, so the test uses the published kinds and examples.
+
 ## 1.5.2
 
 - Anthropic 플러그인 디렉터리의 자동 심사가 1.5.1의 아이콘을 거절해 Anthropic용 패키지의 구성을 변경: 아이콘을 `.claude-plugin/icon.png`에 두고 루트 `plugin.json`을 제외. 심사 결과에 아이콘을 가리키는 파일이 나오지 않아 정확한 원인은 확인하지 못함

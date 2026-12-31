@@ -43,8 +43,8 @@ Source links and original PDFs are not required review inputs.
 4. Invoke the skill in the target project through the host's documented syntax.
 
 A copy of `SKILL.md` alone lacks required references.
-The skill does not install or download prerequisites.
-Installation paths and invocation syntax depend on the host.
+The skill does not provide or fetch prerequisites.
+The skill location and invocation syntax depend on the host.
 
 The [offline procedure](references/offline-execution.md) defines execution and missing-capability behavior.
 Reviews do not automatically refresh official sources, CVE data, or dependencies.
@@ -56,7 +56,7 @@ Maintenance requires a separate approved task.
 - Unexecuted required tests and missing advisory data do not establish safety.
 - Supported local checks continue.
 - If mandatory verification is blocked, the skill returns verified partial results and the blocker.
-- A test command that the project declares runs on the host when it needs no installation, download, or external network. Other target code runs in an approved sandbox.
+- A test command that the project declares runs on the host when it adds no software, fetches nothing, and needs no external network. Other target code runs in an approved sandbox.
 - The task ends after its required fixes and checks pass.
 - Separate new defects remain follow-up items.
 

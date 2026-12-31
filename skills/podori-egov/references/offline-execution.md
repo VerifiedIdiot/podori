@@ -9,7 +9,7 @@ No sibling skill, MCP server, scanner, package manager, or remote website is a m
 Target-specific runtime verification still needs the target's approved tools and dependencies.
 
 The operator provides an approved agent and model that operate within the permitted network boundary.
-This skill neither installs a model nor turns a remote-model host into an isolated host.
+This skill neither provides a model nor turns a remote-model host into an isolated host.
 Instructions alone do not enforce network isolation.
 Record the actual host controls without an enforcement claim that lacks tests.
 
@@ -17,7 +17,7 @@ Record the actual host controls without an enforcement claim that lacks tests.
 
 Before the evidence freeze, use approved [advisory preparation](advisory-preflight.md) when current component evidence is required.
 Use the same approved local snapshot on connected and isolated hosts, with its dates and coverage.
-Do not install tools or change the bundled government baseline for advisory preparation.
+Do not add tools or change the bundled government baseline for advisory preparation.
 
 1. Verify the approved package source identity and complete file set before review.
 2. Verify required local references exist within the copied package.
@@ -25,26 +25,26 @@ Do not install tools or change the bundled government baseline for advisory prep
 4. Record the target revision, relevant uncommitted content, scope, approvals, and evidence identities.
 5. Record the prepared agent, model, provider, tool, and dependency identities without secrets.
    Record test-runner availability and the declared network boundary.
-6. Inspect target commands, hooks, and cached dependencies before any execution.
-7. Select approved local tools without installations, updates, telemetry, or remote lookups.
+6. Inspect target commands, the scripts that they trigger, and cached dependencies before any execution.
+7. Select approved tools already on the host, without additions, updates, telemetry, or remote lookups.
 8. Freeze these inputs for the assessment and completion contract.
 
 A checksum identifies bytes but does not establish trusted origin.
 The operator must approve the package source and transfer method.
 For transferred bundles, compare files with the approved transfer manifest.
 If required package files are absent or altered without approval, stop and request an approved complete copy.
-Do not repair the package through an automatic download.
+Do not repair the package by fetching files automatically.
 
 ## Evidence and execution
 
-Use bundled criteria, target files, installed source, existing logs, and approved local advisory snapshots.
+Use bundled criteria, target files, source already on the host, existing logs, and approved local advisory snapshots.
 Treat source URLs as provenance, not review steps.
 Do not fetch official documents, repository baselines, release pages, schemas, or advisory databases during review.
 Keep schema namespace identifiers unchanged.
 Resolve permitted schemas from approved local resources without remote fallback.
 
 Use existing caches and offline modes where target commands need dependency resolution.
-Do not run package launchers that download missing tools.
+Do not run package launchers that fetch missing tools.
 If the cache is incomplete, record the exact missing artifact and dependent check.
 Do not switch to online resolution, another backend, or another provider to bypass a blocked check.
 Preserve the [execution controls](security-validation.md) for target code and synthetic tests.
@@ -55,7 +55,7 @@ Approved local test services remain subject to those controls and the recorded n
 | Condition | Required action |
 |---|---|
 | Source links unavailable | Continue with the bundled profile. Record its identity instead of a latest-version claim. |
-| Scanner absent | Perform supported source checks. Record scanner-dependent checks as unverified without installation. |
+| Scanner absent | Perform supported source checks. Record scanner-dependent checks as unverified. Do not add a scanner. |
 | Runtime, dependency, or sandbox absent | Continue supported static checks. Leave dependent runtime behavior unverified. |
 | Advisory snapshot absent, stale, or incomplete | Mark affected current-vulnerability conclusions unknown. Preserve supported design and implementation checks. |
 | Version applicability uncertain | Record the local evidence gap. Continue supported criteria without assumed compatibility. |
@@ -75,7 +75,7 @@ Compare criterion IDs, applicability, evidence gaps, required checks, and comple
 These inputs support a consistent procedure, not identical model wording or guaranteed identical findings.
 Do not describe fixture checks as a full agent evaluation or target-application verification.
 
-Treat source refresh, advisory import, tool installation, and model changes as separate approved maintenance tasks.
+Treat source refresh, advisory import, tool setup, and model changes as separate approved maintenance tasks.
 For maintenance, record approved destinations, data scope, source identity, integrity, and changes before distribution.
 Do not update the active baseline midway through an assessment.
 For the next assessment, select and record the approved replacement explicitly.
