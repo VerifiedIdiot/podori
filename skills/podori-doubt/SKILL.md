@@ -3,7 +3,7 @@ name: podori-doubt
 description: Use when dependencies or images need trust checks. Inspect package and container image provenance through read-only checks.
 license: MIT
 metadata:
-  version: "1.5.4"
+  version: "1.6.0"
   author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---

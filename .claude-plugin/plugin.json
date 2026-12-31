@@ -1,7 +1,7 @@
 {
   "name": "podori",
-  "version": "1.5.4",
-  "description": "Security skills for AI coding agents: eGovFrame and MOIS Notice 2025-1 criteria, app code review, tested fixes, and decoys for your own app.",
+  "version": "1.6.0",
+  "description": "Security skills for AI coding agents: eGovFrame, MOIS Notice 2025-1, and NIS N2SF criteria, app code review, tested fixes, and decoys for your own app.",
   "author": {
     "name": "VerifiedIdiot",
     "url": "https://github.com/VerifiedIdiot"
