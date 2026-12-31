@@ -61,12 +61,12 @@ try {
   for (const [path, sources, main] of cases) {
     const version = path.slice(0, 3);
     edit(`${egov}/versions/${path}/README.en.md`, [[/^Use an existing JDK 17[\s\S]+?^```sh\n[\s\S]+?^```$/gm, () =>
-      `Use a JDK 17 or later that is already on the host.
+      `Use Java 17 or later, with its compiler, that is already on the host.
 Create the directory \`${version}\` in an approved temporary directory outside the project. Save each code block of the [case code](code.md) there, unchanged, in a file named after its heading.
 In that directory, compile ${sources} for Java 17 as UTF-8, with all compiler warnings on and treated as errors.
 Then run the class \`${main}\` there twice with a heap limit of 64 MB: first with the argument \`vulnerable\`, then with \`fixed\`.`]]);
     edit(`${egov}/versions/${path}/README.md`, [[/^이미 설치한 JDK 17[\s\S]+?^```sh\n[\s\S]+?^```$/gm, () =>
-      `호스트에 이미 있는 JDK 17 이상을 사용합니다.
+      `호스트에 이미 있는 Java 17 이상과 그 컴파일러를 사용합니다.
 프로젝트 밖의 승인된 임시 디렉터리에 \`${version}\` 디렉터리를 만들고, [사례 코드](code.md)의 각 코드 블록을 제목과 같은 이름의 파일로 저장합니다. 코드는 수정하지 않습니다.
 그 디렉터리에서 ${sources.replace(' and ', ', ')} 파일을 Java 17, UTF-8 기준으로 컴파일합니다. 컴파일러 경고를 모두 켜고 경고를 오류로 처리합니다.
 이어서 힙을 64MB로 제한하고 \`${main}\` 클래스를 두 번 실행합니다. 첫 실행의 인자는 \`vulnerable\`, 두 번째 실행의 인자는 \`fixed\`입니다.`]]);

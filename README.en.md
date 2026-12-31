@@ -4,7 +4,7 @@
 
 **App-specific traps and isolated security tests, with your usual AI agent.**
 
-[한국어 안내](README.md) | English · `1.5.3`
+[한국어 안내](README.md) | English · `1.5.4`
 
 podori gives your usual AI coding agent skills for security reviews, repairs, and tests. It also guides app-specific trap implementation and runs test code in the isolation you pick: a container, gVisor, or Kata.
 
@@ -117,7 +117,7 @@ The plugin that you install from GitHub does not register or start an MCP server
 
 ### Copy a skill folder yourself
 
-For a single skill, or for an agent without plugin support, copy the **complete skill folder** from release tag `v1.5.3` into your agent's skill directory. Of the agents above, Claude Code reads `.claude/skills/` in the project and the other five read `.agents/skills/`. Copied skills have no `podori:` prefix.
+For a single skill, or for an agent without plugin support, copy the **complete skill folder** from release tag `v1.5.4` into your agent's skill directory. Of the agents above, Claude Code reads `.claude/skills/` in the project and the other five read `.agents/skills/`. Copied skills have no `podori:` prefix.
 
 ```text
 /podori-trap

@@ -3,7 +3,7 @@ name: podori-trap
 description: Use when the user explicitly requests web app traps. Create isolated decoys with server-verified detection. Require separate production approval.
 license: MIT
 metadata:
-  version: "1.5.3"
+  version: "1.5.4"
   author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---

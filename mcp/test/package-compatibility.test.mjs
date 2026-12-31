@@ -198,8 +198,19 @@ const refused = {
   'skills/podori-egov/references/versions/3.x/cases/csrf/README.md': '이미 설치한 JDK 17 이상을 `JAVA_HOME`으로 지정합니다.\n',
 };
 
+// The same for 1.5.3.
+const versions = 'skills/podori-egov/references/versions', english = 'Use a JDK 17 or later that is already on the host.\n', korean = '호스트에 이미 있는 JDK 17 이상을 사용합니다.\n';
+const refusedAgain = {
+  [`${versions}.md`]: "1. Record each module's resolved runtime, common-component, Spring, Spring Security, Servlet, JDK, and container versions separately.\n",
+  [`${versions}/3.x/cases/csrf/README.en.md`]: english,
+  [`${versions}/3.x/cases/csrf/README.md`]: korean,
+  [`${versions}/4.x/cases/csrf/README.en.md`]: english,
+  [`${versions}/4.x/cases/csrf/README.md`]: korean,
+};
+
 test('PKG10: the Anthropic package has no command text that its directory refuses, and the ZIP keeps the shell blocks', () => {
   for (const [name, text] of Object.entries(refused)) assert.notDeepEqual(flagged(name, text), [], `1.5.2 must fail: ${name}`);
+  for (const [name, text] of Object.entries(refusedAgain)) assert.notDeepEqual(flagged(name, text), [], `1.5.3 must fail: ${name}`);
   for (const text of ['npm', '$TOKEN', '.mcp.json', 'SessionStart', 'CLAUDE.md', '--allowedTools', '${user_config.name}', '&#39;', 'window.top', '[a](b c.md)'])
     assert.notDeepEqual(flagged('README.md', `Text ${text} here.`), [], `An example of the directory must fail: ${text}`);
 

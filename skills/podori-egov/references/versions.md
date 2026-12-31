@@ -1,6 +1,6 @@
 # Version Selection
 
-1. Record each module's resolved runtime, common-component, Spring, Spring Security, Servlet, JDK, and container versions separately.
+1. Record each module's resolved runtime, common-component, Spring, Spring Security, Servlet, Java, and container versions separately.
 2. Record authentication mode, configuration source, overrides, active filters, and available local evidence.
 3. Retain affected government criterion IDs in the task record.
 4. For shared controls, read applicable [common rules](common.md).

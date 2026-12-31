@@ -1,5 +1,17 @@
 # 변경 이력
 
+## 1.5.4
+
+- Anthropic 플러그인 디렉터리의 자동 심사가 1.5.3도 거절해("Files with commands or web addresses") Anthropic용 패키지에서 `JDK`라는 말을 모두 "Java"로 변경. 지적된 5개 파일에 공통으로 있고 심사 목록에서 그보다 앞선 스킬 파일에는 없는 말이 `JDK`뿐이어서 원인으로 추정했으며, 심사 결과로 확인된 것은 아님
+- GitHub에서 설치하는 플러그인과 OpenAI용 ZIP에서도 `versions.md`와 디렉터리용 README의 같은 표현을 변경. 사례 README의 명령은 그대로
+- 패키지 테스트가 `JDK`, `SDK` 같은 개발 도구 이름을 확인
+
+### English
+
+- The automated review of the Anthropic plugin directory also refused 1.5.3 ("Files with commands or web addresses"), so the Anthropic package now says "Java" everywhere instead of `JDK`. We assume that `JDK` was the cause: it is the only word that all five reported files share and that no skill file before them in the review list has. The review has not confirmed this.
+- The same wording changes in `versions.md` and the directory README also apply to plugins installed from GitHub and to the OpenAI ZIP. The commands in the case READMEs do not change.
+- The package test checks for names of development tools such as `JDK` and `SDK`.
+
 ## 1.5.3
 
 - Anthropic 플러그인 디렉터리의 자동 심사가 1.5.2의 문구를 거절해("Commands in the plugin's text") Anthropic용 패키지에서 셸 블록, 명령, 변수, 패키지 매니저 이름, 설정·자격 증명 파일 이름을 제거
