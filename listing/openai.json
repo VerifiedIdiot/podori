@@ -2,8 +2,8 @@
   "interface": {
     "termsOfServiceURL": "https://github.com/VerifiedIdiot/podori/blob/main/TERMS.md"
   },
-  "longDescriptionNote": "This package also connects to a public, read-only server that looks up the government criteria. It searches them by symptom, CWE, stage, or eGovFrame version, shows the check and tests for one criterion, and creates a checklist for a review scope. It needs no sign-in and must not receive source code, files, secrets, or personal data. The skills work without it.",
-  "koreanNote": "이 패키지는 정부 기준을 조회하는 공개 읽기 전용 서버에도 연결합니다. 증상, CWE, 단계, 전자정부프레임워크 버전으로 기준을 검색하고, 한 기준의 확인 방법과 테스트를 조회하고, 점검 범위에 맞는 점검표를 만듭니다. 로그인이 필요 없으며 소스 코드, 파일, 비밀 값, 개인정보를 보내면 안 됩니다. 스킬은 이 서버 없이도 동작합니다.",
+  "longDescriptionNote": "This package also connects to a public, read-only server that looks up only the MOIS Notice 2025-1 criteria, not the N2SF controls. It searches them by symptom, CWE, stage, or eGovFrame version, shows the check and tests for one criterion, and creates a checklist for a review scope. It needs no sign-in and must not receive source code, files, secrets, or personal data. The skills work without it.",
+  "koreanNote": "이 패키지는 행정안전부고시 제2025-1호 기준을 조회하는 공개 읽기 전용 서버에도 연결합니다. N2SF 보안통제는 조회하지 않습니다. 증상, CWE, 단계, 전자정부프레임워크 버전으로 기준을 검색하고, 한 기준의 확인 방법과 테스트를 조회하고, 점검 범위에 맞는 점검표를 만듭니다. 로그인이 필요 없으며 소스 코드, 파일, 비밀 값, 개인정보를 보내면 안 됩니다. 스킬은 이 서버 없이도 동작합니다.",
   "release_notes": "First release with an MCP server. It searches the 20 design and 49 implementation criteria in MOIS Notice 2025-1, Appendix 3, shows the check and tests for one criterion, and creates a review checklist. The package also includes four security skills.",
   "review": {
     "test_cases": {

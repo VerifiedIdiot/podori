@@ -1,6 +1,6 @@
 # 변경 이력
 
-## 미출시
+## 1.6.0
 
 - `podori-egov`에 국가정보원 국가 망 보안체계(N2SF) 보안 가이드라인 1.0의 보안통제 점검을 추가. 부록 1의 274개 중 코드·설정에서 확인할 수 있는 39개와 일부만 확인할 수 있는 92개의 점검 방법과 검증 기준을 제공하고, 나머지 143개는 코드로 확인할 수 없는 항목으로 구분
 - 요청했거나 프로젝트에 근거가 있을 때만 N2SF 기준을 읽음. C/S/O 등급을 추정하지 않으며, 등급이 없으면 등급에 따라 달라지는 판정은 확인하지 못함으로 둠
@@ -16,7 +16,7 @@
 - `podori-egov` can now check security controls of the National Intelligence Service N2SF (National Network Security Framework) Security Guideline 1.0. Of the 274 controls in Appendix 1, it gives checks and verification targets for 39 that code and configuration can show and 92 that they show in part. It lists the other 143 as not visible in code.
 - The skill reads the N2SF criteria only on request or with evidence in the project. It never estimates a C/S/O grade. Without a grade, every result that depends on it stays unverified.
 - Controls that overlap with the MOIS criteria are linked, and one defect is reported once.
-- The Anthropic package leaves out the names of two controls (`N2SF-MD-1`, `N2SF-IN-12`) that contain words its directory can refuse, and shows only their ID and page.
+- The Anthropic package leaves out the names of two controls (`N2SF-MD-1`, `N2SF-IN-12`) that contain words its directory can refuse ("다운로드", download, and "설치", install), and shows only their ID and page.
 - **Limit:** The criteria come from a copy that we could not compare with the official file of the National Cyber Security Center. No agent run has tested them. A result does not replace a certification or the security review of the National Intelligence Service.
 - `podori-sandbox` has a procedure that confirms a found authorization bypass or input-validation vulnerability with real requests to the app inside the sandbox. With one approval, it checks that the attack works before the fix, and that the same request is refused and normal requests work after it.
 - Added the runnable example `examples/attack-check`. It separates a successful fix from an app that did not start and from an attack that did not work before the fix. The sandbox CI runs it with `runc`, gVisor, and Kata.
