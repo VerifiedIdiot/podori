@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -273,7 +273,7 @@ test('RR03: both skills carry the same start block, review record, its template 
     assert.ok(description.length <= 1024);
     assert.match(description, /Do not use for podori's own fixes, .*\.podori\/review\.md\.$/);
   }
-  assert.ok(!existsSync('../skills/podori/scripts'), 'The loop must end without a script file');
+  assert.deepEqual(readdirSync('../skills/podori/scripts').filter(name => name !== '__pycache__'), ['check_cves.py'], 'The loop must end without a script file');
 });
 
 test('RR06: the shell blocks continue a record that follows the written procedure of the Anthropic package', () => {

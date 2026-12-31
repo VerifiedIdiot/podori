@@ -10,6 +10,7 @@ Approved read operations and required completion checks:
 
 Targets, exact digests, platforms, origin, acquisition time, and evidence paths:
 Approved policy, independent baseline, expected identities, and network scope:
+CVE data date, last source check, SHA-256, and comparison result:
 Approved registries, cluster contexts, namespaces, selectors, time window, and read operations:
 
 ## Progress Ledger

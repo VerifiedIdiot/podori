@@ -10,6 +10,7 @@ Use this template only when the entry document selects the full report.
 - Request/permitted operations/required approvals:
 - Convention baseline path/revision:
 - Scope/exclusions/unresolved limits:
+- CVE data date, last source check, SHA-256, and comparison result:
 
 ## Completion Contract
 

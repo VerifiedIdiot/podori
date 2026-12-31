@@ -4,43 +4,29 @@
 
 Use this preflight when component or release evidence needs a current vulnerability check.
 Keep this preparation separate from the frozen review and repair phases.
-Use the same approved local advisory snapshot on connected and isolated hosts.
+Use the same stored CVE data on connected and isolated hosts.
 Network availability does not change the evidence source, checks, or verdict meanings.
 Do not query advisory sources during a task.
-Do not install a scanner, MCP server, package, or replacement tool for this preflight.
-A missing required freshness check blocks its dependent verdict, not unrelated authorized work.
+Do not add a scanner, MCP server, package, or replacement tool for this preflight.
+A missing required freshness check leaves its dependent verdict unverified, not unrelated authorized work.
+Keep private package names, source code, repository paths, authentication secrets, and inventory local.
 
-## Snapshot match
+## Stored CVE data
 
-1. Record the exact resolved components, versions, OS release, image identity, and affected task boundaries.
-2. Select one approved local snapshot before the evidence freeze.
-3. Record its origin, sources, integrity digest, export date, import date, and ecosystem coverage.
-4. Compare the export date with the approved maximum age.
-   Without an approved limit, report the age without a freshness claim.
-5. Run each tool offline, without remote queries, database updates, usage reports, or implicit pulls.
-6. Match exact components against the snapshot with prepared tools.
-7. Parse and filter records with prepared tools before model context receives the result.
-8. Preserve source identifiers, publication dates, modification dates, and exact target matches.
-9. Freeze the snapshot identity and match results before review or repairs.
+Every podori skill reads CVE data from one place, and only `podori-cve` writes it. Only the user starts `podori-cve`.
 
-Perform one bounded match pass per task within the existing task budget.
-Do not repeat the pass after each edit or reviewer response.
-Changed components require a separately identified affected check against the same snapshot.
-No new identifier, context, or source resets the budget.
-For an absent, stale, or incomplete snapshot, record incomplete coverage and block its dependent verdict.
-Empty matches, stale records, and unsupported ecosystems do not establish absence of vulnerabilities.
-Do not switch to live queries, another provider, or another tool after a failure.
+- Folder: `.podori/cve` in the home folder of the user, or the folder that the environment variable `PODORI_CVE_DIR` names. It is not the `.podori/` folder of the project.
+- `manifest.json`: for each data file, its name, official source, the time of its newest record (`date`), the last time that the official source was checked (`checked`), and its SHA-256.
+- Data files: the unchanged OSV exports for JavaScript, Java, and Python packages, and the unchanged CISA KEV catalog.
 
-## Snapshot maintenance
+A closed network uses the same files, format, comparison, and result words. Only the dates can differ.
+The data is old when the last check is more than 7 days ago. The user can set another number of days in the environment variable `PODORI_CVE_MAX_AGE_DAYS`.
 
-Refresh the snapshot only as separate approved maintenance outside the task.
-A connected host exports from approved official sources.
-An isolated host imports the same exported files through the approved transfer method.
-Prefer complete source exports over per-component queries, so target inventory stays local.
-Keep private package names, source code, repository paths, credentials, and inventory local.
-Verify each file against the export manifest before use.
-A checksum identifies bytes but does not establish trusted origin.
-Do not change the active snapshot during a task.
+## Comparison
+
+This skill has no comparison program. It does not compare dependencies.
+If a required check needs current CVE evidence, report the date in `manifest.json` and mark the CVE status of the dependencies as unchecked.
+If the data is missing or old, continue, and tell the user in one line to run `podori-cve`. Do not run it yourself, and do not get data another way.
 
 ## Source selection
 
@@ -70,7 +56,7 @@ Do not require Context7, a specific agent, or a new MCP service.
 
 Return the exact component, version, advisory identifiers, affected status, fix status, dates, and official source references.
 Use affected, unaffected, or unknown with the source evidence.
-Retain the snapshot identity, incomplete counts, unsupported ecosystems, and match failures.
+Retain the data identity and dates, incomplete counts, unsupported ecosystems, and match failures.
 Do not hide relevant records merely to shorten model context.
 Keep complete records in the approved local evidence area rather than the conversation.
 A prepared parser can collect and filter records without an LLM call.

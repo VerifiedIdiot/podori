@@ -2,9 +2,9 @@
 
 한국어 | [English](#english)
 
-시행일: 2026-12-30
+시행일: 2026-12-31
 
-podori는 AI 코딩 에이전트가 읽는 지침과 템플릿, 예시 코드로 이루어진 공개 소프트웨어입니다. 개발자(GitHub의 VerifiedIdiot)는 계정이나 분석 도구를 운영하지 않습니다. OpenAI 플러그인 디렉터리용 패키지는 개발자가 운영하는 [기준 조회 서버](#기준-조회-서버)에 연결합니다. 그 밖의 패키지에는 이 서버가 들어 있지 않습니다.
+podori는 AI 코딩 에이전트가 읽는 지침과 템플릿, 예시 코드, 작은 프로그램으로 이루어진 공개 소프트웨어입니다. 개발자(GitHub의 VerifiedIdiot)는 계정이나 분석 도구를 운영하지 않습니다. OpenAI 플러그인 디렉터리용 패키지는 개발자가 운영하는 [기준 조회 서버](#기준-조회-서버)에 연결합니다. 그 밖의 패키지에는 이 서버가 들어 있지 않습니다.
 
 ## 개발자가 수집하는 정보
 
@@ -30,8 +30,18 @@ podori는 AI 코딩 에이전트가 읽는 지침과 템플릿, 예시 코드로
 
 코드에 개인정보나 비밀 값이 있으면 에이전트가 읽을 수 있습니다. 점검 전에 제외하거나 에이전트의 접근 범위를 제한하세요.
 
+## CVE 데이터를 갱신할 때
+
+`podori-cve`를 호출했을 때만, 사용자의 컴퓨터가 다음 두 곳에서 공개 취약점 파일을 네트워크로 받습니다. 다른 스킬은 이 파일을 받지 않습니다.
+
+- [OSV](https://osv.dev): `https://osv-vulnerabilities.storage.googleapis.com/`(Google Cloud Storage)
+- [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog): `https://www.cisa.gov/`
+
+코드, 패키지 이름, 버전, 프로젝트 경로는 보내지 않습니다. 두 곳에는 접속 IP, 접속 시각, 요청한 파일이 전달되며 각 운영자의 정책에 따라 처리됩니다. 요청한 파일로 프로젝트가 JavaScript, Java, Python 중 무엇을 쓰는지 짐작할 수 있습니다. 개발자에게는 아무 정보도 전달되지 않습니다. `PODORI_CVE_OFFLINE` 변수를 `1`로 설정하면 접속하지 않습니다.
+
 ## 내 컴퓨터에 남는 정보
 
+- **CVE 데이터:** 받거나 반입한 공개 취약점 파일을 홈 폴더의 `.podori/cve`나 `PODORI_CVE_DIR` 변수로 정한 폴더에 저장합니다. 프로젝트 정보는 들어 있지 않으며, 폴더를 삭제하면 지워집니다.
 - **프로젝트 파일:** 에이전트는 사용자가 허용한 범위에서 코드와 테스트를 고치고 점검 기록을 남길 수 있습니다. 이 파일은 사용자가 관리하고 삭제합니다.
 - **함정:** `podori-trap`으로 앱에 함정을 만들면 그 앱이 접속 IP나 세션 같은 기록을 남길 수 있습니다. 이 기록은 앱 운영자가 관리하며 개발자에게 전달되지 않습니다. 고지와 보관 기간은 운영자가 정해야 합니다.
 
@@ -54,9 +64,9 @@ GitHub이나 플러그인 디렉터리에서 podori를 추가하거나 업데이
 
 ## English
 
-Effective date: 2026-12-30
+Effective date: 2026-12-31
 
-podori is open-source software made of instructions, templates, and example code that an AI coding agent reads. The developer (VerifiedIdiot on GitHub) runs no account system or analytics for podori. The package for the OpenAI plugin directory connects to a [criteria lookup server](#criteria-lookup-server) that the developer runs. The other packages do not include this server.
+podori is open-source software made of instructions, templates, example code, and small programs for AI coding agents. The developer (VerifiedIdiot on GitHub) runs no account system or analytics for podori. The package for the OpenAI plugin directory connects to a [criteria lookup server](#criteria-lookup-server) that the developer runs. The other packages do not include this server.
 
 ### Information the developer collects
 
@@ -82,8 +92,18 @@ When you call a skill, your AI agent reads code and configuration in your projec
 
 Your agent can read personal data or secrets that are in your code. Exclude them, or limit the agent's access, before a review.
 
+### CVE data updates
+
+Only when you call `podori-cve`, your computer gets public vulnerability files over the network from these two sources. No other skill gets these files.
+
+- [OSV](https://osv.dev): `https://osv-vulnerabilities.storage.googleapis.com/` (Google Cloud Storage)
+- [CISA KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog): `https://www.cisa.gov/`
+
+The update sends no code, package names, versions, or project paths. The two sources receive your IP address, the time, and the requested files, and process them under the policies of their operators. The requested files can show if a project uses JavaScript, Java, or Python. The developer receives nothing. If you set the variable `PODORI_CVE_OFFLINE` to `1`, no connection is made.
+
 ### Information that stays on your computer
 
+- **CVE data:** The public vulnerability files that you get or carry in are stored in `.podori/cve` in your home folder, or in the folder that the variable `PODORI_CVE_DIR` names. They hold no project information. To remove them, delete the folder.
 - **Project files:** Within the access you allow, the agent can change code and tests and write review records. You control and delete these files.
 - **Traps:** If you use `podori-trap` to add traps to your app, your app can record data such as IP addresses and sessions. The app operator controls those records, and the developer does not receive them. The operator must decide on notice and retention.
 

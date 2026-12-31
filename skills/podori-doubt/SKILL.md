@@ -80,5 +80,5 @@ Reference reads do not isolate context or supply independent review.
 Do not require another agent or another provider.
 
 Before material trust decisions, read [decision gates](references/decision-gate.md).
-For required current advisory evidence, read [advisory preflight](references/advisory-preflight.md) before the evidence freeze.
-Use the approved local advisory snapshot without task-time advisory network access.
+For the vulnerabilities of dependencies, read [advisory preflight](references/advisory-preflight.md) before the evidence freeze.
+Use only the stored CVE data for advisories, without network access. Always report its date.

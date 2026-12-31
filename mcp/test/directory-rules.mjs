@@ -21,10 +21,21 @@ const rules = {
 
 // The directory refused 1.6.0, an update of a published plugin, for "download, web address, or link" in PRIVACY.md and four skill files. Its list did not name these two files.
 const mayHoldAddresses = ['README.md', '.claude-plugin/plugin.json'];
+
+// Text that stays, with the reason. Only this exact text in this file is allowed.
+const updater = 'skills/podori-cve/scripts/update_cves.py', disclosure = 'Tells the user which program the CVE update uses for its network access';
+export const exceptions = [
+  ...['npm', 'Maven', 'PyPI'].map(name => ({ file: updater, text: `'https://osv-vulnerabilities.storage.googleapis.com/${name}/all.zip'`, reason: 'OSV data that podori-cve gets when the user calls it' })),
+  { file: updater, text: "'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'", reason: 'CISA KEV data that podori-cve gets when the user calls it' },
+  { file: 'skills/podori-cve/SKILL.md', text: '`curl`', reason: disclosure },
+  { file: 'README.md', text: '`curl`', reason: disclosure },
+];
 const address = /https?:\/\/[^\s)"'`<>|]+/g;
 
 export function flagged(name, text) {
-  const body = mayHoldAddresses.includes(name) ? text.replace(address, 'URL') : text, found = [];
+  let body = mayHoldAddresses.includes(name) ? text.replace(address, 'URL') : text;
+  for (const { file, text: allowed } of exceptions) if (file === name) body = body.replaceAll(allowed, 'ALLOWED');
+  const found = [];
   for (const [rule, pattern] of Object.entries(rules))
     for (const match of body.matchAll(pattern))
       found.push({ name, line: body.slice(0, match.index).split('\n').length, rule, text: match[0] });

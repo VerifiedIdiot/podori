@@ -71,7 +71,7 @@ if [ "$state" != closed ]; then
 fi
 echo "$all" | grep -vxF -e "$seen" -e "$end" && { echo 'RESULT: CHANGED FILES'; todo "Review the files above and their callers once. Compare with: git diff $base"; }
 echo 'RESULT: NO CHANGED FILE'
-echo 'Stop. This content is already reviewed. A general request to review the project does not change this.'
+echo 'Stop. This content is already reviewed. A general request to review the project does not change this. Only compare the dependencies with the stored CVE data.'
 )
 ```
 
@@ -179,7 +179,7 @@ echo 'The record is complete. Set each item above that you fixed and tested to f
    If the user forbids file writes, run only Start. Report the defects in your response without Repair, a fix, or Close, and say that the next call cannot continue from this review.
    Never say that content is reviewed or unchanged, or that a record is missing, without the `RESULT` line of a block.
    Only if the user says, in any language, that everything must be reviewed again, do a first review whatever the result is. A general request such as "review this project and fix what is needed" does not say that.
-   An advisory check continues after `NO CHANGED FILE`.
+   Whatever the `RESULT` of Start is, also compare the dependencies with the stored CVE data once, with the program that the [advisory preflight](references/advisory-preflight.md) describes. It uses no network. Report the matches and the date of the data. After `NO CHANGED FILE`, do only this comparison, and do not review or edit code.
    Before you review or edit, read the [review record](references/review-record.md) rules. `references/` and `templates/` are next to this `SKILL.md`, not in `.podori/`.
 2. Start one task clock. Record scope, authority, required evidence, security criteria, normal-use criteria, and checks.
    Distinguish requested assessment deliverables from required repairs or execution verification.
@@ -196,7 +196,7 @@ Without write authority, keep the record in your response.
 Use the same [offline procedure](references/offline-execution.md) on connected and isolated hosts.
 Prepare the agent, model, tools, and dependencies before the task.
 Network access does not change the procedure or relax required controls.
-Use bundled criteria, local target evidence, and approved advisory snapshots.
+Use bundled criteria, local target evidence, and the stored CVE data.
 Do not fetch sources, add tools, or call external services during review.
 Keep baseline maintenance separate from the task.
 When current advisory evidence is required, complete approved preflight before the evidence freeze.
@@ -242,7 +242,7 @@ Do not require another agent or another provider.
 | Explicit additional review or approval | [External requirements](references/decision-gate.md) |
 | Advisories, dependency changes, or release gates | [Lifecycle](references/lifecycle-and-cve.md) |
 | The user asks for N2SF (국가 망 보안체계), or project material names N2SF or an assigned C/S/O grade | [N2SF baseline](references/n2sf-baseline.md). Otherwise, do not read it. A requested N2SF check can continue after `NO CHANGED FILE` under its rules |
-| Required current advisory evidence | [Advisory preflight](references/advisory-preflight.md), before the evidence freeze |
+| Every review, and required advisory evidence | [Advisory preflight](references/advisory-preflight.md), before the evidence freeze |
 
-Use the approved local advisory snapshot without task-time advisory network access.
+Use only the stored CVE data for advisories, without network access. Always report its date.
 Keep ordinary local implementation free from mandatory network access.

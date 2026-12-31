@@ -20,7 +20,7 @@ No other podori skill is required or invoked.
 - Do not require additional task text. Derive suitable traps from project routes, architecture, authentication, and deployment configuration.
 - Ask only for unresolved material scope choices or required approvals.
 - For review-only or design-only requests and skill document edits, do not change the application.
-- Use local routes, source, logs, tests, help, and approved advisory snapshots.
+- Use local routes, source, logs, tests, help, and the stored CVE data.
 
 ## Start
 
@@ -93,4 +93,4 @@ Do not require another agent or another provider.
 | Synthetic pages or mazes | [Maze rules](references/maze-and-fidelity.md) |
 | Required current advisory evidence | [Advisory preflight](references/advisory-preflight.md), before the evidence freeze |
 
-Use the approved local advisory snapshot without task-time advisory network access.
+Use only the stored CVE data for advisories, without network access. Always report its date.
