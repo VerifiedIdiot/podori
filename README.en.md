@@ -113,7 +113,7 @@ Start a new session after the install. Then invoke the skill that you need in th
 | Package and container image provenance and risks | [podori-doubt](skills/podori-doubt/SKILL.md) |
 | eGovFrame security criteria | [podori-egov](skills/podori-egov/README.en.md) |
 
-The plugin that you install from GitHub does not register or start an MCP server. Only the package for the OpenAI plugin directory is built to connect to the [criteria lookup server](criteria-mcp/README.en.md), which is not deployed yet. `podori-sandbox` requires separate [local MCP setup](mcp/README.en.md) and execution approval.
+The plugin that you install from GitHub does not register or start an MCP server. Only the package for the OpenAI plugin directory connects to the [criteria lookup server](criteria-mcp/README.en.md). The server is deployed at `https://podori-criteria.podori-criteria-mcp.workers.dev/mcp`. The plugin is not listed in the OpenAI directory yet. `podori-sandbox` requires separate [local MCP setup](mcp/README.en.md) and execution approval.
 
 ### Copy a skill folder yourself
 
