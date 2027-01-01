@@ -3,7 +3,7 @@
 Format: 1
 Criteria: podori-egov <version>
 Base: <commit>
-Scope: <project or change>
+Scope: podori-egov = <project, part, or change>
 State: reviewing
 Repair rounds used: 0
 Written: <date>, <agent>

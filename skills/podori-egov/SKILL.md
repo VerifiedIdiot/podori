@@ -40,6 +40,7 @@ todo() {
   echo '- Set each item to fixed or open. Then run the Close block.'
   exit
 }
+[ -f "$R" ] || git rev-parse -q --verify 'HEAD^{commit}' >/dev/null 2>&1 || { echo 'RESULT: NO GIT COMMIT'; echo 'Review the requested scope once and report it. Do not edit code and do not create a record.'; exit 1; }
 [ -f "$R" ] || { echo 'RESULT: NO RECORD'; todo 'Do a first review of the requested scope, also when the worktree is clean.'; }
 git rev-parse --git-dir >/dev/null 2>&1 || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
 get() { sed -n "s/^$1: *//p" "$R" | sed 's/[^0-9a-z].*//' | head -n 1; }
@@ -69,9 +70,15 @@ if [ "$state" != closed ]; then
   [ -f "$F" ] || { echo 'RESULT: UNFINISHED REPAIR WITHOUT ITS LIST'; exit; }
   echo 'RESULT: UNFINISHED REPAIR'; todo 'Check the open items above in the code. Do not search for others.'
 fi
-echo "$all" | grep -vxF -e "$seen" -e "$end" && { echo 'RESULT: CHANGED FILES'; todo "Review the files above and their callers once. Compare with: git diff $base"; }
+echo "$all" | grep -vxF -e "$seen" -e "$end" && {
+  echo 'RESULT: CHANGED FILES'
+  grep -E '^(Criteria|Scope):' "$R"
+  echo 'For a user request, also apply the Missing part rule of SKILL.md to this Scope.'
+  todo "Review the files above and their callers once. Compare with: git diff $base"
+}
 echo 'RESULT: NO CHANGED FILE'
-echo 'Stop. This content is already reviewed. A general request to review the project does not change this. Only compare the dependencies with the stored CVE data.'
+grep -E '^(Criteria|Scope):' "$R"
+echo 'Apply the Missing part rule of SKILL.md to this Scope. If no part is missing, stop, also for a general request to review the project: this content is already reviewed. Then only compare the dependencies with the stored CVE data.'
 )
 ```
 
@@ -162,24 +169,30 @@ echo 'The record is complete. Set each item above that you fixed and tested to f
 
    | `RESULT` | Meaning and details |
    |---|---|
+   | `NO GIT COMMIT` | There is no record, and Git finds no commit to compare with. Review the requested scope once and report it. Do not edit code and do not create a record. Tell the user that a fix needs a Git repository with at least one commit. |
    | `NO RECORD` | Create the record from the templates, then do the steps. |
    | `CHANGED FILES` | The record exists. Each line above it is a hash and a file that is not reviewed. |
    | `UNFINISHED REVIEW` | An earlier session stopped during the first review. |
    | `UNFINISHED REPAIR` | An earlier session stopped during a repair. Continue it now. The Repair block counts the round. An item is fixed only if its required test exists and passes. |
    | `REPAIR ROUND <n> OF 2 STARTED` | This round is saved and open, also round 2. Edit code now. |
    | `NO REPAIR ROUND LEFT` | Do not start another fix. If podori's last change does not fix an open item, undo only that change and keep the item open. Close, and report the open items. |
-   | `NO CHANGED FILE` | From Start: stop, say that this content is already reviewed, and report the open items in `.podori/findings.md`. From Close: finished. |
+   | `NO CHANGED FILE` | From Start: apply **Missing part**. If no part is missing, stop, name the `Scope`, and report the open and deferred items in `.podori/findings.md`. From Close: finished. |
    | `UNFINISHED REPAIR WITHOUT ITS LIST` | Ask the user for the open items. Do not search for them again and do not edit code. |
    | `BASE COMMIT NOT FOUND` | Set `Base` to the new merge base, keep the hashes, and run the block again. Report that changes between the two bases are unchecked. |
    | `COMPARISON FAILED` | Check only the recorded items and the files that the user named, once. Say that the comparison failed. |
    | `RECORD NOT WRITABLE` | Do not edit code. Report that the record cannot be saved. |
+
+   **Missing part.** Apply this only to a user request, after `NO CHANGED FILE` from Start or together with `CHANGED FILES`.
+   Read `Scope` in the record. It has one entry for each criteria name. A line without `=` applies to each name in `Criteria`. `project` covers every part.
+   Review a part once if the user names it or asks for the whole project, and no entry covers it. `podori-egov` and N2SF each need their own entry. For `podori`, a `podori-egov` entry also counts. If you are not sure, the part is covered.
+   Save the defects as a new list. Then add the part to `Scope` before Repair, also without a defect, for a review-only request, or if some of it is deferred. Check a deferred item only when the user names it.
 
    Without a defect, or for a review-only request, skip Repair and the fix, and Close.
    Restore a removed check exactly as it was. Keep other allowed uses working, such as administrators. After a fix, do not search for new findings.
    If the user forbids file writes, run only Start. Report the defects in your response without Repair, a fix, or Close, and say that the next call cannot continue from this review.
    Never say that content is reviewed or unchanged, or that a record is missing, without the `RESULT` line of a block.
    Only if the user says, in any language, that everything must be reviewed again, do a first review whatever the result is. A general request such as "review this project and fix what is needed" does not say that.
-   Whatever the `RESULT` of Start is, also compare the dependencies with the stored CVE data once, with the program that the [advisory preflight](references/advisory-preflight.md) describes. It uses no network. Report the matches and the date of the data. After `NO CHANGED FILE`, do only this comparison, and do not review or edit code.
+   Whatever the `RESULT` of Start is, also compare the dependencies with the stored CVE data once, with the program that the [advisory preflight](references/advisory-preflight.md) describes. It uses no network. Report the matches and the date of the data. After `NO CHANGED FILE` without a missing part, do only this comparison, and do not review or edit code.
    Before you review or edit, read the [review record](references/review-record.md) rules. `references/` and `templates/` are next to this `SKILL.md`, not in `.podori/`.
 2. Start one task clock. Record scope, authority, required evidence, security criteria, normal-use criteria, and checks.
    Distinguish requested assessment deliverables from required repairs or execution verification.

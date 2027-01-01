@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { create, scenarios } from './scope-scenarios.mjs';
 
 const skill = name => resolve('..', 'skills', name);
 const reference = readFileSync(join(skill('podori'), 'references/review-record.md'), 'utf8');
@@ -178,10 +179,29 @@ test('RR02: the start block never reports content as reviewed when it did not co
     }
     mkdirSync(join(root, 'plain/.podori'), { recursive: true });
     const plain = at(join(root, 'plain'));
-    assert.equal(plain.start().result, 'NO RECORD', 'no Git repository and no record');
+    const noCommit = (run, reason) => {
+      const { result, status, stdout } = run();
+      assert.equal(result, 'NO GIT COMMIT', reason);
+      assert.notEqual(status, 0, reason);
+      assert.match(stdout, /Do not edit code and do not create a record/);
+      assert.doesNotMatch(stdout, /^NEXT:/m, 'no repair step without a commit');
+    };
+    noCommit(plain.start, 'no Git repository and no record');
+    assert.deepEqual(readdirSync(plain.cwd), ['.podori']);
+    plain.git('init', '-q');
+    plain.write('auth.js', 'not committed\n');
+    noCommit(plain.start, 'a repository without a commit and no record');
+    const withoutGit = `git() { return 127; }\n${startBlock}`;
+    noCommit(() => plain.execute(withoutGit), 'Git is not there and no record');
     plain.write('.podori/review.md', record);
-    assert.equal(plain.start().result, 'COMPARISON FAILED');
-    assert.notEqual(plain.start().status, 0);
+    assert.equal(plain.execute(withoutGit).result, 'COMPARISON FAILED', 'a record, but no Git');
+    assert.equal(plain.start().result, 'BASE COMMIT NOT FOUND', 'a record, but no commit');
+    mkdirSync(join(root, 'copy/.podori'), { recursive: true });
+    const copy = at(join(root, 'copy'));
+    copy.write('.podori/review.md', record);
+    assert.equal(copy.start().result, 'COMPARISON FAILED', 'a record, but no Git repository');
+    assert.notEqual(copy.start().status, 0);
+    assert.equal(copy.read('.podori/review.md'), record);
     rmSync(join(cwd, '.podori/review.md'));
     const { result, stdout } = start();
     assert.equal(result, 'NO RECORD');
@@ -264,10 +284,14 @@ test('RR03: both skills carry the same start block, review record, its template 
     const text = file => readFileSync(join(skill(name), file), 'utf8');
     assert.equal(text('references/review-record.md'), reference, `${name} must use the same record rules`);
     assert.match(text('templates/review-record.md'), new RegExp(`^Criteria: ${name} <version>$`, 'm'));
+    assert.match(text('templates/review-record.md'), new RegExp(`^Scope: ${name} = <project, part, or change>$`, 'm'));
     // The first top-level step holds the blocks and their rules.
     const step = body => body.match(/^1\. Before anything else[\s\S]+?(?=^2\. )/m)[0];
     assert.equal(step(text('SKILL.md')), step(main), `${name} must use the same start step`);
     assert.equal(blocks(main).length, 3);
+    // The Start block only names this rule, so it must be in the same step.
+    assert.match(startBlock, /Missing part rule of SKILL\.md/);
+    assert.match(step(main), /^ {3}\*\*Missing part\.\*\* Apply this only to a user request/m);
     for (const [, result] of main.matchAll(/echo ["']RESULT: ([A-Z ]+[A-Z])/g)) assert.ok(step(main).includes(`| \`${result}`), `No meaning for ${result}`);
     const description = text('SKILL.md').match(/^description: (.+)$/m)[1];
     assert.ok(description.length <= 1024);
@@ -331,4 +355,56 @@ test('RR07: a failed Git command gives COMPARISON FAILED in all three blocks and
     rmSync(join(cwd, '.git/objects', tree.slice(0, 2), tree.slice(2)));
     for (const run of [start, repair, () => close('auth.js')]) fails(run, 'git diff fails');
   });
+});
+
+test('RR08: the start block shows the recorded scope of unchanged and changed content, and a missing part gets its own rounds', () => {
+  repository(({ write, read, start, repair, close, set }) => {
+    const template = read('.podori/review.md');
+    const scopes = ['Criteria: podori 1.7.2\nScope: podori = login', 'Criteria: podori 1.7.2, podori-egov 1.7.2\nScope: podori = project; podori-egov = 게시판 목록',
+      'Criteria: podori-egov 1.7.1, N2SF-1.0-A1/r1\nScope: project'];
+    for (const lines of scopes) for (const end of ['\n', '\r\n']) {
+      write('.podori/review.md', template.replace(/^Criteria: .*\nBase: (.*)\nScope: .*/m, (_, base) => lines.replace('\n', `\nBase: ${base}\n`)).replaceAll('\n', end));
+      write('auth.js', 'vulnerable auth.js\n');
+      for (const expected of ['NO CHANGED FILE', 'CHANGED FILES']) {
+        const before = read('.podori/review.md'), { stdout, result } = start();
+        assert.equal(result, expected);
+        assert.ok(stdout.replaceAll('\r', '').includes(`RESULT: ${expected}\n${lines}\n`), stdout);
+        assert.match(stdout, /Missing part rule of SKILL\.md/);
+        assert.equal(/^NEXT:/m.test(stdout), expected === 'CHANGED FILES', 'unchanged content alone names no repair step');
+        assert.equal(read('.podori/review.md'), before);
+        write('auth.js', 'changed\n');
+      }
+    }
+
+    // Two used rounds stay used for their own list. A missing part starts at round 1 and has two rounds as well.
+    write('.podori/review.md', template.replace(/^Scope: .*/m, 'Scope: podori = login; podori-egov = project'));
+    write('auth.js', 'vulnerable auth.js\n');
+    set('closed', 2);
+    for (const round of [1, 2]) {
+      assert.equal(repair().result, `REPAIR ROUND ${round} OF 2 STARTED`);
+      write('auth.js', `try ${round}\n`);
+    }
+    assert.equal(repair().result, 'NO REPAIR ROUND LEFT');
+    assert.equal(close('auth.js').result, 'NO CHANGED FILE');
+    assert.match(read('.podori/review.md'), /^Scope: podori = login; podori-egov = project$/m, 'the blocks keep the scope');
+    assert.equal(start().result, 'NO CHANGED FILE');
+  });
+});
+
+test('RR09: the prepared repositories for a manual test start as their scenario says', () => {
+  const root = mkdtempSync(join(tmpdir(), 'podori-scope-'));
+  try {
+    for (const phase of ['before', 'after']) for (const scenario of scenarios) {
+      const repo = create(join(root, phase), scenario, phase), after = phase === 'after';
+      const { stdout, stderr } = spawnSync('sh', ['-c', startBlock], { cwd: repo, encoding: 'utf8' });
+      const result = after ? 'NO CHANGED FILE' : scenario.result ?? 'NO CHANGED FILE';
+      assert.match(stdout, new RegExp(`^RESULT: ${result}$`, 'm'), `${phase} ${scenario.name}\n${stdout}${stderr}`);
+      if (result === 'NO CHANGED FILE') assert.ok(stdout.includes(`\nScope: ${after ? scenario.prepared ?? scenario.done : scenario.scope}\n`), stdout);
+      const env = { ...process.env };
+      delete env.NODE_TEST_CONTEXT;
+      if (!after) assert.equal(spawnSync(process.execPath, ['--test'], { cwd: repo, env }).status, 0, 'normal use passes');
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

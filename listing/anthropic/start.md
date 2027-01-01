@@ -18,23 +18,25 @@
 
    **Start.** The first line that applies gives the result:
 
-   1. There is no record: `NO RECORD`.
-   2. The comparison fails: its result.
-   3. `State` is `reviewing`, and the record has no line with a hash: `UNFINISHED REVIEW`.
-   4. `State` is neither `closed` nor `reviewing`: `UNFINISHED REPAIR`, or `UNFINISHED REPAIR WITHOUT ITS LIST` if `.podori/findings.md` is missing.
-   5. A listed file is changed: `CHANGED FILES`.
-   6. Otherwise: `NO CHANGED FILE`.
+   1. There is no record, and the project has no Git repository or no commit: `NO GIT COMMIT`.
+   2. There is no record: `NO RECORD`.
+   3. The comparison fails: its result.
+   4. `State` is `reviewing`, and the record has no line with a hash: `UNFINISHED REVIEW`.
+   5. `State` is neither `closed` nor `reviewing`: `UNFINISHED REPAIR`, or `UNFINISHED REPAIR WITHOUT ITS LIST` if `.podori/findings.md` is missing.
+   6. A listed file is changed: `CHANGED FILES`.
+   7. Otherwise: `NO CHANGED FILE`.
 
-   Write `RESULT: <result>` in your reply, with every changed file. Then do every step for that result now, in this turn. A request to fix is permission to edit the project.
+   Write `RESULT: <result>` in your reply, with every changed file. After `CHANGED FILES` and `NO CHANGED FILE`, also write the `Criteria` and `Scope` lines of the record. Then do every step for that result now, in this turn. A request to fix is permission to edit the project.
 
+   - `NO GIT COMMIT`: review the requested scope once and report it. Do not edit code and do not create a record.
    - `NO RECORD`: do a first review of the requested scope, also when the worktree is clean.
    - `UNFINISHED REVIEW`: finish the first review of the recorded scope.
    - `UNFINISHED REPAIR`: check the open items in the code. Do not search for others.
-   - `CHANGED FILES`: review the changed files and their callers once, against the `Base` commit.
-   - `NO CHANGED FILE`: stop. This content is already reviewed. A general request to review the project does not change this.
+   - `CHANGED FILES`: review the changed files and their callers once, against the `Base` commit. For a user request, also apply **Missing part** below.
+   - `NO CHANGED FILE`: apply **Missing part** below. If no part is missing, stop, also for a general request to review the project: this content is already reviewed.
    - `COMPARISON FAILED`: check only the recorded items and the files that the user named, once. Do not check other files. Do not edit code, because Repair cannot save a round without a comparison. Report the defects instead.
 
-   For the first four results, save each defect as an open item in `.podori/findings.md`. Then do Repair. Fix only the open items, add a regression test for each, and run all tests. Set each item to fixed or open. Then do Close. Do not report before the last step.
+   For `NO RECORD`, `UNFINISHED REVIEW`, `UNFINISHED REPAIR`, and `CHANGED FILES`, and for a missing part, save each defect as an open item in `.podori/findings.md`. Then do Repair. Fix only the open items, add a regression test for each, and run all tests. Set each item to fixed or open. Then do Close. Do not report before the last step.
 
    **Repair.** Do this before you edit code, each time. It saves the repair round.
 

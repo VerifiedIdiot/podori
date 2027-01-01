@@ -43,7 +43,7 @@ Update the CVE data with podori-cve
 
 ### Reviews and fixes for apps and websites
 
-podori looks for missing authorization checks and input validation, and fixes confirmed problems following your project's conventions. Each fix comes with a test that fails before it and passes after it, and existing features are tested again. The next review [looks only at files that changed](docs/review-record.en.md).
+podori looks for missing authorization checks and input validation, and fixes confirmed problems following your project's conventions. Each fix comes with a test that fails before it and passes after it, and existing features are tested again. The next review [looks only at files that changed and at parts not reviewed yet](docs/review-record.en.md). Fixes need a Git repository with at least one commit.
 
 ### eGovFrame and Korean government criteria
 
