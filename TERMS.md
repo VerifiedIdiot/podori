@@ -16,7 +16,7 @@
 8. **개인정보:** [개인정보처리방침](PRIVACY.md)을 따릅니다.
 9. **문의와 변경:** 문의는 [GitHub Issues](https://github.com/VerifiedIdiot/podori/issues)로 받습니다. 변경 내용은 이 파일의 커밋 기록에 남습니다.
 
-podori는 행정안전부, 한국인터넷진흥원, 경찰청과 관련이 없는 개인 프로젝트입니다.
+podori는 행정안전부, 국가정보원, 한국인터넷진흥원(KISA), 경찰청을 포함한 모든 정부 기관과 관련이 없는 개인 프로젝트입니다.
 
 ## English
 
@@ -34,4 +34,4 @@ These terms cover the podori skills and the criteria lookup server that the deve
 8. **Privacy:** See the [privacy policy](PRIVACY.md).
 9. **Contact and changes:** Contact the developer through [GitHub Issues](https://github.com/VerifiedIdiot/podori/issues). The commit history of this file records changes.
 
-podori is a personal project. It is not affiliated with the Ministry of the Interior and Safety, the Korea Internet & Security Agency, or the Korean National Police Agency.
+podori is a personal project. It is not affiliated with or endorsed by any government agency, including the Korean Ministry of the Interior and Safety (MOIS), National Intelligence Service (NIS), Korea Internet & Security Agency (KISA), and National Police Agency.

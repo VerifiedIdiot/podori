@@ -23,7 +23,7 @@ const rules = {
   'link that is not plain': /!\[|\]\([^)]*\s[^)]*\)|\]\(<|\]\[[^\]]*\]|^ *\[[^\]]+\]: |<(?:https?:|a[\s>]|img[\s>]|script|iframe)|\]\((?:javascript|data):/gim,
 };
 
-// An update is checked in every file, also in those that did not change: 1.6.0 was refused for five files that were the same in 1.5.4. So no file is an exception.
+// An update is checked in every file, also in those that did not change: 1.6.0 was refused for five files that were the same in 1.5.4. So no file is an exception. The package test allows one line, the address in author.url of the manifest.
 export function flagged(name, text) {
   const found = [];
   for (const [rule, pattern] of Object.entries(rules))

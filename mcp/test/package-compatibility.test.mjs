@@ -157,9 +157,8 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
     const { name, version, license } = JSON.parse(git('show', 'HEAD:.claude-plugin/plugin.json'));
     // The description of the published 1.5.4.
     const description = 'Security skills for AI coding agents: eGovFrame and MOIS Notice 2025-1 criteria, app code review, tested fixes, and decoys for your own app.';
-    // The directory refused the author's address, and asks for the name on the listing as displayName.
     assert.equal(name, 'podori');
-    assert.deepEqual(manifest, { name, displayName: 'Podori', version, description, author: { name: 'VerifiedIdiot' }, license, icon: './.claude-plugin/icon.png' });
+    assert.deepEqual(manifest, { name, version, description, author: { name: 'VerifiedIdiot', url: 'https://github.com/VerifiedIdiot' }, license, icon: './.claude-plugin/icon.png' });
     assert.deepEqual(JSON.parse(git('show', 'plugin:.claude-plugin/marketplace.json')).plugins, [{ name, source: './', description }]);
     assert.equal(git('show', 'plugin:README.md'), git('show', 'HEAD:listing/anthropic/README.md'));
     // The package keeps every criterion, control, and version rule of main.
@@ -192,6 +191,8 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
       }
       if (/\.json$/.test(name)) assert.doesNotMatch(text, /"(hooks|env|permissions|command)"\s*:/, `${name} has a key that the directory refuses`);
       assert.doesNotMatch(text, /-----BEGIN [A-Z ]*PRIVATE KEY|\b(AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_\w{36}|\bgithub_pat_\w{20}|\bsk-[\w-]{20}|\bxox[abpr]-|\bAIza[\w-]{35}|\beyJ[\w-]+\.eyJ/, `Credential-like string in ${name}`);
+      // The directory allows the address in author.url only if no other text names that field or its file.
+      if (name !== '.claude-plugin/plugin.json') assert.doesNotMatch(text, /\bauthor\b|\bplugin\.json\b/i, `${name} names the author field or its file`);
       assert.doesNotMatch(text, /\bPRIVACY\.md\b(?!")/, `${name} names a file that is not in the package`);
       assert.doesNotMatch(text, /podori-sandbox|podori-cve|_cves\b|\.podori\/cve|PODORI_CVE|stored CVE data/i, `${name} mentions a skill, program or data that is not in the package`);
       if (/\.md$/.test(name)) for (const [, target] of text.matchAll(/\]\(([^)#:]+)(#[^)]*)?\)/g))
@@ -289,7 +290,15 @@ test('PKG10: the Anthropic package has no command text that its directory refuse
     const built = build();
     assert.equal(built.status, 0, built.stderr);
     const names = git('ls-tree', '-r', '-z', '--name-only', 'plugin').split('\0').filter(name => name && !name.endsWith('.png'));
-    assert.deepEqual(names.flatMap(name => flagged(name, git('show', `plugin:${name}`))), []);
+    const link = '"url": "https://github.com/VerifiedIdiot"\n';
+    const texts = new Map(names.map(name => [name, git('show', `plugin:${name}`)])), manifest = texts.get('.claude-plugin/plugin.json');
+    assert.equal(manifest.split(link).length, 2);
+    // The only exception: this exact line, once, in this file.
+    texts.set('.claude-plugin/plugin.json', manifest.replace(link, ''));
+    assert.deepEqual([...texts].flatMap(([name, text]) => flagged(name, text)), []);
+    for (const [name, part] of [['versions/3.x/rules.md', 'from the `targetNamespace` of the XSD'], ['versions/4.x/rules.md', 'from the `targetNamespace` of the XSD'],
+      ['versions/5.x/rules.md', '\nFor owner-only updates whose stored owner is a unique ID,'], ['n2sf-controls.md', 'two Korean control names']])
+      assert.ok(texts.get(`skills/podori-egov/references/${name}`).includes(part), name);
     assert.doesNotMatch(git('show', 'plugin:README.md'), /\]\(/, 'The README has no link');
 
     const main = git('show', 'HEAD:skills/podori/SKILL.md');
@@ -298,6 +307,7 @@ test('PKG10: the Anthropic package has no command text that its directory refuse
       assert.equal(original.match(/^```sh$/gm).length, 3);
       assert.equal(spawnSync('unzip', ['-p', zip, path], { encoding: 'utf8' }).stdout, original, 'The ZIP must keep the shell blocks');
       assert.ok(packed.includes(git('show', 'HEAD:listing/anthropic/start.md')));
+      assert.match(packed, /^ {3}\*\*Missing part\.\*\*/m, 'The written procedure points to this rule');
       // Only the lines about advisories differ, because the package has no CVE data.
       const rest = text => text.slice(text.indexOf('\n2. Start one task clock')).split('\n').filter(line => !/advisor|stored CVE data/i.test(line));
       assert.deepEqual(rest(packed), rest(original));

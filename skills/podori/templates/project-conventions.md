@@ -12,7 +12,7 @@
 | ID | Affected area | Rule/pattern | Source | Explicit/inferred/unresolved | Scope |
 |---|---|---|---|---|---|
 
-Use the areas in [validation](../references/security-validation.md#report-and-conventions) only where affected.
+Use the areas in [validation](../references/security-validation.md#record-and-conventions) only where affected.
 Do not promote observations into mandatory policy.
 
 ## Commands

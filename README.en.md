@@ -4,7 +4,7 @@
 
 Skills that let your AI coding agent find security problems in apps and websites, fix them, and test the fixes. They also cover eGovFrame, the Korean government's Java framework, and work on closed networks.
 
-[한국어](README.md) | English · latest version `1.7.1`
+[한국어](README.md) | English · latest version `1.7.2`
 
 podori is listed in the Claude plugin directory. The directory has version 1.5.4, and the latest version is on GitHub.
 
@@ -21,7 +21,7 @@ Run the command for your agent in a terminal, then start a new session.
 | Gemini CLI | `gemini extensions install https://github.com/VerifiedIdiot/podori` |
 | GitHub Copilot CLI | `copilot plugin marketplace add VerifiedIdiot/podori`<br>`copilot plugin install podori@podori` |
 
-You get all six skills. If you would rather copy a skill folder, take it from release tag `v1.7.1`. The [agent guide](docs/agents.en.md) covers updates and what we tested with each agent.
+You get all six skills. If you would rather copy a skill folder, take it from release tag `v1.7.2`. The [agent guide](docs/agents.en.md) covers updates and what we tested with each agent.
 
 ## Try it
 
@@ -38,6 +38,8 @@ Review this project against MOIS Notice 2025-1, Appendix 3 with podori-egov. Do 
 ```text
 Update the CVE data with podori-cve
 ```
+
+Your agent can also use podori without your request. When a change affects authentication, authorization, input handling, secrets, external requests, dependencies, or security configuration, it can choose `podori` or `podori-egov`. It then reviews only the files of the current task, and writes its record to `.podori/` unless you forbid file writes.
 
 ## What it does
 
@@ -111,6 +113,6 @@ The criteria and procedures ship with the skills, so a review does not look them
 
 ## License
 
-[MIT](LICENSE). podori is a personal project and is not affiliated with or endorsed by the Korean National Police Agency.
+[MIT](LICENSE). podori is a personal project. It is not affiliated with or endorsed by any government agency, including the Korean Ministry of the Interior and Safety (MOIS), National Intelligence Service (NIS), Korea Internet & Security Agency (KISA), and National Police Agency.
 
 [Changelog](CHANGELOG.md) · [Terms](TERMS.md#english) · [Issues](https://github.com/VerifiedIdiot/podori/issues)

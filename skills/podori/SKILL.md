@@ -3,7 +3,7 @@ name: podori
 description: Use for a requested security review or vulnerability fix, or when a change affects authentication, authorization, input handling, secrets, external requests, dependencies, or security configuration. Do not use for podori's own fixes, formatting-only changes, or content already recorded in .podori/review.md.
 license: MIT
 metadata:
-  version: "1.7.1"
+  version: "1.7.2"
   author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---
