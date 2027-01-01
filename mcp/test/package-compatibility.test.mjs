@@ -158,7 +158,7 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
     // The description of the published 1.5.4.
     const description = 'Security skills for AI coding agents: eGovFrame and MOIS Notice 2025-1 criteria, app code review, tested fixes, and decoys for your own app.';
     assert.equal(name, 'podori');
-    assert.deepEqual(manifest, { name, version, description, author: { name: 'VerifiedIdiot', url: 'https://github.com/VerifiedIdiot' }, license, icon: './.claude-plugin/icon.png' });
+    assert.deepEqual(manifest, { name, version, description, author: { name: 'VerifiedIdiot' }, license, icon: './.claude-plugin/icon.png' });
     assert.deepEqual(JSON.parse(git('show', 'plugin:.claude-plugin/marketplace.json')).plugins, [{ name, source: './', description }]);
     assert.equal(git('show', 'plugin:README.md'), git('show', 'HEAD:listing/anthropic/README.md'));
     // The package keeps every criterion, control, and version rule of main.
@@ -191,8 +191,8 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
       }
       if (/\.json$/.test(name)) assert.doesNotMatch(text, /"(hooks|env|permissions|command)"\s*:/, `${name} has a key that the directory refuses`);
       assert.doesNotMatch(text, /-----BEGIN [A-Z ]*PRIVATE KEY|\b(AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_\w{36}|\bgithub_pat_\w{20}|\bsk-[\w-]{20}|\bxox[abpr]-|\bAIza[\w-]{35}|\beyJ[\w-]+\.eyJ/, `Credential-like string in ${name}`);
-      // The directory allows the address in author.url only if no other text names that field or its file.
-      if (name !== '.claude-plugin/plugin.json') assert.doesNotMatch(text, /\bauthor\b|\bplugin\.json\b/i, `${name} names the author field or its file`);
+      // The directory refused 1.7.2 (eb731ae) for "Names a new web address". Its only address was author.url, so that this field was the cause is a guess.
+      assert.doesNotMatch(text, /\bhttps?:|\bwww\.|\bmailto:/i, `${name} has a web address`);
       assert.doesNotMatch(text, /\bPRIVACY\.md\b(?!")/, `${name} names a file that is not in the package`);
       assert.doesNotMatch(text, /podori-sandbox|podori-cve|_cves\b|\.podori\/cve|PODORI_CVE|stored CVE data/i, `${name} mentions a skill, program or data that is not in the package`);
       if (/\.md$/.test(name)) for (const [, target] of text.matchAll(/\]\(([^)#:]+)(#[^)]*)?\)/g))
@@ -290,11 +290,7 @@ test('PKG10: the Anthropic package has no command text that its directory refuse
     const built = build();
     assert.equal(built.status, 0, built.stderr);
     const names = git('ls-tree', '-r', '-z', '--name-only', 'plugin').split('\0').filter(name => name && !name.endsWith('.png'));
-    const link = '"url": "https://github.com/VerifiedIdiot"\n';
-    const texts = new Map(names.map(name => [name, git('show', `plugin:${name}`)])), manifest = texts.get('.claude-plugin/plugin.json');
-    assert.equal(manifest.split(link).length, 2);
-    // The only exception: this exact line, once, in this file.
-    texts.set('.claude-plugin/plugin.json', manifest.replace(link, ''));
+    const texts = new Map(names.map(name => [name, git('show', `plugin:${name}`)]));
     assert.deepEqual([...texts].flatMap(([name, text]) => flagged(name, text)), []);
     for (const [name, part] of [['versions/3.x/rules.md', 'from the `targetNamespace` of the XSD'], ['versions/4.x/rules.md', 'from the `targetNamespace` of the XSD'],
       ['versions/5.x/rules.md', '\nFor owner-only updates whose stored owner is a unique ID,'], ['n2sf-controls.md', 'two Korean control names']])
