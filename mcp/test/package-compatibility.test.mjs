@@ -155,9 +155,9 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
     assert.equal(git('rev-parse', 'plugin:.claude-plugin/icon.png'), git('rev-parse', 'HEAD:assets/icon.png'));
     const manifest = JSON.parse(git('show', 'plugin:.claude-plugin/plugin.json'));
     const { name, version, description, license } = JSON.parse(git('show', 'HEAD:.claude-plugin/plugin.json'));
-    // The name and author of the published 1.5.4, which has no displayName. The directory refuses an update that changes them.
+    // The directory refused the author's address, and asks for the name on the listing as displayName.
     assert.equal(name, 'podori');
-    assert.deepEqual(manifest, { name, version, description, author: { name: 'VerifiedIdiot', url: 'https://github.com/VerifiedIdiot' }, license, icon: './.claude-plugin/icon.png' });
+    assert.deepEqual(manifest, { name, displayName: 'Podori', version, description, author: { name: 'VerifiedIdiot' }, license, icon: './.claude-plugin/icon.png' });
     assert.equal(git('show', 'plugin:README.md'), git('show', 'HEAD:listing/anthropic/README.md'));
     // The package keeps every criterion, control, and version rule of main.
     const ids = (ref, file, id) => [...new Set(git('show', `${ref}:skills/podori-egov/references/${file}`).split('\n').filter(line => line.startsWith('|')).join('\n').match(id))];
@@ -247,7 +247,7 @@ const refusedCases = {
 // The same for 1.6.2, in the five files that the directory named.
 const refusedRules = {
   [`${versions}/5.x/rules.md`]: ['Trace the effective `egov-security-config.properties`.\n', '- MVC aspect: `egov-com-loginaop.xml`\n', 'For `@RequireAdmin`, verify the aspect.\n', 'The common configuration sets `csrf=true`.\n'],
-  '.claude-plugin/plugin.json': ['  "homepage": "https://github.com/VerifiedIdiot/podori",\n'],
+  '.claude-plugin/plugin.json': ['  "homepage": "https://github.com/VerifiedIdiot/podori",\n', '    "url": "https://github.com/VerifiedIdiot"\n'],
   'README.md': ['[Support](https://github.com/VerifiedIdiot/podori/issues)\n'],
   'skills/podori-egov/README.en.md': ['```text\nCheck this project against N2SF with podori-egov.\n```\n'],
   'skills/podori-egov/README.md': ['```text\n/podori-egov\n```\n'],
@@ -269,10 +269,6 @@ test('PKG10: the Anthropic package has no command text that its directory refuse
   for (const [name, text] of Object.entries(refusedUpdate)) assert.ok(flagged(name, text).some(({ rule }) => rule === 'web address'), `1.6.0 must fail: ${name}`);
   for (const [name, text] of Object.entries(refusedCases)) assert.notDeepEqual(flagged(name, text), [], `1.6.1 must fail: ${name}`);
   for (const [name, texts] of Object.entries(refusedRules)) for (const text of texts) assert.notDeepEqual(flagged(name, text), [], `1.6.2 must fail: ${name} ${text}`);
-  const author = url => `{\n  "author": {\n    "name": "VerifiedIdiot",\n    "url": "${url}"\n  }\n}\n`, published = author('https://github.com/VerifiedIdiot');
-  assert.deepEqual(flagged('.claude-plugin/plugin.json', published), [], 'The published author must pass');
-  for (const [name, text] of [['.claude-plugin/plugin.json', author('https://github.com/VerifiedIdiot/podori')], ['.claude-plugin/plugin.json', published + published], ['.claude-plugin/marketplace.json', published]])
-    assert.notDeepEqual(flagged(name, text), [], `Only the published author in the manifest may hold an address: ${name} ${text}`);
   for (const [name, text] of Object.entries(accepted)) assert.deepEqual(flagged(name, text), [], `1.6.2 must pass: ${name}`);
   for (const text of ['npm', '$TOKEN', '.mcp.json', 'SessionStart', 'CLAUDE.md', '--allowedTools', '${user_config.name}', '&#39;', 'window.top', 'saved.id()', 'EgovArticleController.java:625', '[a](b c.md)'])
     assert.notDeepEqual(flagged('README.md', `Text ${text} here.`), [], `An example of the directory must fail: ${text}`);
