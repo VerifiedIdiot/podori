@@ -4,7 +4,8 @@
 
 `podori` and `podori-egov` store content hashes of the reviewed files in `.podori/review.md` in your repository. This keeps an agent from reviewing and fixing the same code forever.
 
-- The next call reviews only the files whose content differs from the record. If there are none, it stops at once.
+- The next call reviews only the files whose content differs from the record. If there are none and the record covers what you asked for, it stops at once.
+- If you ask for a part that was not reviewed yet, it reviews only that part, once. For example, you can ask for the whole project after a review of only the authorization, or for the MOIS criteria with `podori-egov` after a review with `podori`. An N2SF check is recorded separately too.
 - After a fix, the agent checks only that fix. An item that two repair rounds do not solve stays `open`, and the work stops.
 - Other sessions and other agents continue from the same record.
 - If the agent finds an existing problem that the change did not cause, it reports it at the top of the result and does not fix it. Ask for that fix separately.
@@ -13,7 +14,7 @@ Every result uses the same format: the boundaries it reviewed, what it fixed, an
 
 | File | Content | Commit |
 |---|---|---|
-| `.podori/review.md` | Hashes of reviewed content and the repair count | Together with the fix |
+| `.podori/review.md` | The reviewed scope and criteria, content hashes, and the repair count | Together with the fix |
 | `.podori/findings.md` | Vulnerability locations and states, and the unchecked scope | Never (listed in `.podori/.gitignore`) |
 
 ## Full review
@@ -24,7 +25,11 @@ Every result uses the same format: the boundaries it reviewed, what it fixed, an
 Run a full review again with podori
 ```
 
-We recommend a full review at important points, such as before a release. The comparison uses Git. If the agent cannot run Git commands, it checks only the recorded items and the files that you name, once.
+We recommend a full review at important points, such as before a release. When `podori` reviews and records a later change, `podori-egov` also treats that code as reviewed, although nobody checked it against the MOIS criteria. If you need that check, ask for a full review with `podori-egov`.
+
+## Why it needs Git
+
+The comparison uses Git. A fix needs a Git repository with at least one commit. Without a record and without a commit, the agent reviews what you asked for once and only reports the result. It changes no code and writes no record. If there is a record but the agent cannot run Git commands, it checks only the recorded items and the files that you name, once.
 
 ## Test results for 1.5.1
 

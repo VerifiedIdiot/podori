@@ -30,7 +30,8 @@ Five security skills for AI coding agents, with support for Korean public-sector
 - When you call `podori` or `podori-egov`, your agent uses Git in your project. It compares your files with a base commit and with the content hashes in `.podori/review.md` to find the files to review. The comparison itself changes no file and makes no commit.
 - When you ask for a fix, your agent can edit the project and run its tests within the permissions you give. Review-only requests leave the code unchanged.
 - `podori` and `podori-egov` write the base commit, content hashes, number of repair rounds, and findings to `.podori/` in your project, also for a review-only request, unless you forbid file writes. Commit `.podori/review.md` with the fix. Never commit `.podori/findings.md`, which holds vulnerability locations.
-- After the first review, they review only content that changed. A vulnerability that the first review misses is not looked for again until related code changes. Ask for a full review to start over.
+- A fix needs a Git repository with at least one commit. Without one, they only report the result of the review.
+- After the first review, they review only content that changed and parts that you ask for and that were not reviewed yet. A vulnerability that the first review misses is not looked for again until related code changes. Ask for a full review to start over.
 - **CVE update, uses the network:** When you call `podori-cve`, your agent runs `update_cves.py` of that skill with Python 3. It uses `curl` to get public vulnerability files over the network from three sources, and from no other address:
   - https://osv-vulnerabilities.storage.googleapis.com/ (OSV, operated by Google): one complete export each for JavaScript, Java, and Python packages, only for the kinds that your project uses. All three are about 280 MB.
   - https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json (CISA KEV, US government), about 2 MB.
@@ -67,7 +68,7 @@ AI 코딩 에이전트를 위한 보안 스킬 다섯 개입니다. 국내 공�
 - `podori-egov로 이 프로젝트를 행안부고시 제2025-1호 별표 3 기준으로 점검해줘. 코드는 고치지 마`
 - `podori-doubt로 이 프로젝트의 패키지와 컨테이너 이미지 출처를 확인해줘. 추가하거나 실행하지 마`
 
-`podori`나 `podori-egov`를 호출하면 에이전트가 프로젝트에서 Git을 사용합니다. 기준 커밋과 `.podori/review.md`의 내용 해시를 현재 파일과 비교해 점검할 파일을 찾습니다. 비교만으로 파일을 바꾸거나 커밋하지는 않습니다. 검토만 요청해도 프로젝트의 `.podori/`에 기준 커밋, 내용 해시, 수정 횟수, 점검 결과를 남깁니다. `.podori/review.md`는 수정과 함께 커밋하고, 취약점 위치가 든 `.podori/findings.md`는 커밋하지 마세요. 파일을 쓰지 말라고 요청하면 기록하지 않습니다. 첫 점검 뒤에는 달라진 내용만 점검하므로, 첫 점검에서 놓친 취약점은 관련 코드가 바뀌기 전까지 다시 찾지 않습니다. 처음부터 다시 점검하려면 "전체 재점검"을 요청하세요.
+`podori`나 `podori-egov`를 호출하면 에이전트가 프로젝트에서 Git을 사용합니다. 기준 커밋과 `.podori/review.md`의 내용 해시를 현재 파일과 비교해 점검할 파일을 찾습니다. 비교만으로 파일을 바꾸거나 커밋하지는 않습니다. 검토만 요청해도 프로젝트의 `.podori/`에 기준 커밋, 내용 해시, 수정 횟수, 점검 결과를 남깁니다. `.podori/review.md`는 수정과 함께 커밋하고, 취약점 위치가 든 `.podori/findings.md`는 커밋하지 마세요. 파일을 쓰지 말라고 요청하면 기록하지 않습니다. 코드를 고치려면 커밋이 하나 이상 있는 Git 저장소가 필요하며, 없으면 점검 결과만 알려 줍니다. 첫 점검 뒤에는 달라진 내용과 요청한 범위 중 아직 점검하지 않은 부분만 점검하므로, 첫 점검에서 놓친 취약점은 관련 코드가 바뀌기 전까지 다시 찾지 않습니다. 처음부터 다시 점검하려면 "전체 재점검"을 요청하세요.
 
 수정을 요청하면 에이전트가 허용된 권한 안에서 코드를 고치고 테스트를 실행합니다. `podori-egov`의 예제 코드는 승인한 프로젝트 밖 임시 디렉터리에서 컴퓨터에 이미 있는 Java로 컴파일하고 실행할 수 있습니다. `podori-doubt`는 레지스트리나 클러스터를 조회할 수 있지만 승인한 곳만 조회합니다.
 

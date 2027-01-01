@@ -93,6 +93,14 @@
       "name": "RR07: a failed Git command gives COMPARISON FAILED in all three blocks and changes no record"
     },
     {
+      "file": "test/review-record.test.mjs",
+      "name": "RR08: the start block shows the recorded scope of unchanged and changed content, and a missing part gets its own rounds"
+    },
+    {
+      "file": "test/review-record.test.mjs",
+      "name": "RR09: the prepared repositories for a manual test start as their scenario says"
+    },
+    {
       "file": "test/rootfs-probe.test.mjs",
       "name": "native fixed metadata check rejects actual invalid local fixture metadata"
     },

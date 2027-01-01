@@ -78,10 +78,10 @@ A separate MOIS criterion or a confirmed vulnerability does not wait for a grade
    For a requested full N2SF check, include every row of the control tables.
 4. Reuse the evidence of the MOIS criteria in the last column. Check only what the N2SF control adds.
 5. Add one line for the controls that code cannot show, with their count and a link to their list.
-6. Add `N2SF-1.0-A1/r1` to the `Criteria` line of `.podori/review.md`.
+6. In `.podori/review.md`, add `N2SF-1.0-A1/r1` to the `Criteria` line and `N2SF-1.0-A1/r1 = <project or part>` to the `Scope` line.
 
-If this request asks for N2SF and the `Criteria` line does not name this profile, continue after `NO CHANGED FILE` and check only the N2SF controls once.
-Without such a request, `NO CHANGED FILE` still ends the review.
+If the user asks for N2SF and no `N2SF-1.0-A1/r1` entry in `Scope` covers the request, it is a missing part: continue after `NO CHANGED FILE` and check only the N2SF controls once.
+Without such a request, N2SF is not a missing part.
 
 ## One defect, one finding
 
