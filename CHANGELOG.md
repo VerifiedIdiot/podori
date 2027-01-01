@@ -1,5 +1,29 @@
 # 변경 이력
 
+## 1.7.2
+
+- **일부만 점검한 뒤 전체 점검을 요청하거나, `podori`로 점검한 뒤 `podori-egov`로 행정안전부 기준 점검을 요청하면 `NO CHANGED FILE`로 멈추던 문제 수정.** 이제 아직 점검하지 않은 부분만 한 번 점검함. 이미 점검한 범위를 다시 요청하면 전처럼 바로 멈추고, 수정 횟수 제한도 그대로임
+- `.podori/review.md`의 `Scope`에 기준별로 점검한 범위를 기록(`podori = project; podori-egov = login` 형식). 이전 형식의 기록도 그대로 사용 가능
+- 커밋이 없는 폴더에서는 점검만 하고 수정하지 못하는 이유를 처음부터 안내(`NO GIT COMMIT`). 코드를 고치려면 커밋이 하나 이상 있는 Git 저장소가 필요함
+- `podori`의 프로젝트 컨벤션 템플릿에서 깨진 링크 수정
+- README를 실제 동작에 맞게 수정: 에이전트가 요청 없이 스킬을 고를 수 있는 경우와 그때의 점검 범위, N2SF 사본을 공식 파일과 대조하지 않은 사실, 모든 정부 기관과 관련이 없다는 내용, 한국어 안내에 빠져 있던 허니팟 설명과 한계
+- Anthropic용 패키지: 3.x·4.x 네임스페이스 URI를 로컬 JAR의 XSD에서 확인하는 방법 안내, 5.x V54의 소유자 비교를 소유자만 수정할 수 있는 경우로 한정, 이름을 뺀 N2SF 통제 두 개를 부록에서 찾는 방법 안내
+- Anthropic용 패키지의 `plugin.json`에 게시된 1.5.4처럼 `author.url`을 넣고 `displayName`을 제외. 디렉터리 안내가 허용하는 링크 필드에 `author.url`이 포함되는지는 추정임
+- 행정안전부 69개·N2SF 274개 항목과 버전별 규칙 표는 그대로
+- **제한:** `podori`가 나중에 바뀐 코드를 점검해 기록하면 `podori-egov`는 그 코드를 행정안전부 기준으로 점검하지 않았어도 점검한 것으로 봄. 에이전트로 스킬을 실행하는 테스트는 하지 않음
+
+### English
+
+- **Fixed: a request for the whole project after a review of one part, or for the MOIS criteria with `podori-egov` after a review with `podori`, stopped with `NO CHANGED FILE`.** The review now covers the missing part, once. A repeated request for a reviewed scope still stops at once, and the limit on repair rounds does not change.
+- `Scope` in `.podori/review.md` records the reviewed scope for each criteria name, such as `podori = project; podori-egov = login`. Earlier records still work.
+- In a folder without a commit, the review now says from the start that it cannot fix code (`NO GIT COMMIT`). A fix needs a Git repository with at least one commit.
+- Fixed a broken link in the project conventions template of `podori`.
+- The READMEs now match the actual behavior: when an agent can choose a skill without a request and what it then reviews, that the N2SF copy was not compared with the official file, and that podori is not affiliated with any government agency. The Korean text also has the honeypot description and two limits that only the English text had.
+- Anthropic package: the 3.x and 4.x rules say how to find the namespace URI in the XSD of the local JAR, the owner comparison of V54 in 5.x applies only to owner-only updates, and the N2SF table says where to find the two control names that it leaves out.
+- In the Anthropic package, `plugin.json` has `author.url` again, as in the published 1.5.4, and no `displayName`. That `author.url` is one of the link fields that the directory allows is a guess.
+- The 69 MOIS criteria, the 274 N2SF controls, and the rule tables for each version do not change.
+- **Limit:** When `podori` reviews and records a later change, `podori-egov` treats that code as reviewed, although nobody checked it against the MOIS criteria. The skills were not tested with an agent.
+
 ## 1.7.1
 
 - Anthropic 플러그인 디렉터리가 1.7.0 업데이트를 `.py` 파일 때문에 거절해(Verified 조직만 제출 가능) Anthropic용 패키지에서 `podori-cve`와 모든 프로그램을 제외. 이 패키지에는 문서와 아이콘만 있음. **CVE 데이터 갱신과 의존성 버전 대조는 GitHub에서 설치한 플러그인과 OpenAI용 ZIP에만 있음**

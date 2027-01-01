@@ -3,7 +3,7 @@ name: podori-cve
 description: Updates the CVE vulnerability data that the podori review skills compare dependencies with. It is not a plugin update. Use only when the user calls it or asks for an update of the CVE data, such as "podori 최신화해줘", "CVE 갱신해줘", or "update the podori CVE data", or for an export of that data to a closed network. Do not use it during a review or for a question about a CVE.
 license: MIT
 metadata:
-  version: "1.7.1"
+  version: "1.7.2"
   author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---

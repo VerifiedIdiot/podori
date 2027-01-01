@@ -35,12 +35,12 @@ try {
   // Only a verified organization may submit programs, so podori-cve and the comparison program stay in the GitHub version and the OpenAI ZIP.
   git(['rm', '-r', '-q', '-f', '--cached', '--', 'skills/podori-cve', ...['podori', 'podori-egov', 'podori-doubt'].map(name => `skills/${name}/scripts`)]);
 
-  // The directory keeps the addresses of the first submission for its listing, and refuses them in the text of an update.
-  // It refused the author's address too, and without that address it asked for the name on the listing as displayName.
+  // The guidance of the directory allows an address only in a link field, if no other text names that file or field.
+  // That author.url is such a field is a guess. So it is the only address here, and no other file says "author" or "plugin.json".
   const { name, version, description, author, license, icon } = JSON.parse(show('.claude-plugin/plugin.json'));
   // The directory refused a name or listing text without naming it, so keep the description of the published 1.5.4. The README covers N2SF.
   const published = 'Security skills for AI coding agents: eGovFrame and MOIS Notice 2025-1 criteria, app code review, tested fixes, and decoys for your own app.';
-  put('.claude-plugin/plugin.json', `${JSON.stringify({ name, displayName: 'Podori', version, description: published, author: { name: author.name }, license, icon }, null, 2)}\n`);
+  put('.claude-plugin/plugin.json', `${JSON.stringify({ name, version, description: published, author, license, icon }, null, 2)}\n`);
   edit('.claude-plugin/marketplace.json', [[description, published]]);
   put('README.md', git(['show', 'HEAD:listing/anthropic/README.md']));
 
@@ -49,14 +49,15 @@ try {
   for (const skill of ['podori', 'podori-egov', 'podori-doubt', 'podori-trap']) put(`skills/${skill}/references/advisory-preflight.md`, preflight);
   const snapshot = ['Use only the stored CVE data for advisories, without network access. Always report its date.',
     'Use the approved local advisory snapshot without task-time advisory network access. Without a snapshot, report the CVE status of the dependencies as unchecked.'];
+  const unnamed = [/^ {2}author: .+\n/gm, ''];
   const row = [/CVE data date(?:, last source check, SHA-256,)? and comparison result:/g, 'Advisory snapshot date and match result, or unchecked:'];
-  edit('skills/podori-doubt/SKILL.md', [snapshot, ['For the vulnerabilities of dependencies, read', 'For required current advisory evidence, read']]);
-  edit('skills/podori-trap/SKILL.md', [snapshot, ['help, and the stored CVE data.', 'help, and approved advisory snapshots.']]);
+  edit('skills/podori-doubt/SKILL.md', [unnamed, snapshot, ['For the vulnerabilities of dependencies, read', 'For required current advisory evidence, read']]);
+  edit('skills/podori-trap/SKILL.md', [unnamed, snapshot, ['help, and the stored CVE data.', 'help, and approved advisory snapshots.']]);
   for (const path of ['podori/templates/compact-record.md', 'podori/templates/security-report.md', 'podori-egov/templates/security-report.md', 'podori-doubt/templates/assessment.md']) edit(`skills/${path}`, [row]);
 
   const start = git(['show', 'HEAD:listing/anthropic/start.md']);
   for (const name of ['podori', 'podori-egov']) {
-    edit(`skills/${name}/SKILL.md`, [
+    edit(`skills/${name}/SKILL.md`, [unnamed,
       // From step 1 to the end of the last shell block. The table and the rules after it stay.
       [/^1\. Before anything else, run the \*\*Start\*\* block[\s\S]+^```\n(?=\n {3}\| `RESULT`)/gm, () => start],
       ['Each line above it is a hash and a file that is not reviewed.', 'Each file that you listed is not reviewed.'],
@@ -93,9 +94,11 @@ try {
   ]);
   // The directory refuses these words. A Korean control name is official text, so leave it out instead of changing it.
   edit(`${egov}/n2sf-controls.md`, [
+    ['It is not an official translation.\n', 'It is not an official translation.\nThis package leaves out two Korean control names, of `N2SF-MD-1` and `N2SF-IN-12`. Find them by ID in Appendix 1.\n'],
     ['모바일 코드 다운로드 및 실행 금지 / 93', '(name in Appendix 1) / 93'],
     ['신뢰성이 보장된 구성요소 설치 / 100', '(name in Appendix 1) / 100'],
   ]);
+  edit(`${egov}/n2sf-baseline.md`, [['names the National Security Research Institute (국가보안기술연구소) as author.', 'credits the National Security Research Institute (국가보안기술연구소).']]);
   edit(`${egov}/versions/xml-security.md`, [['authentication service and stored credentials.', 'authentication service and stored authentication secrets.']]);
 
   // The directory refuses web addresses in an update, so sources keep only their name, publisher, version and date.
@@ -153,20 +156,24 @@ try {
   ]);
   // The directory refuses code blocks.
   edit('skills/podori-egov/README.en.md', [
+    ['[한국어 안내](README.md) | English', 'The Korean guide is in the same folder.'],
     ['version-specific rules and code examples.', 'version-specific rules.'],
     ['Additional checks and local code cases for actual versions', 'Additional checks for actual versions'],
     ['\nBundled case tests do not replace target-project verification.', ''],
-    ['invoke the skill in the target project:\n\n```text\n/podori-egov\n```\n', 'invoke the skill `podori-egov` in the target project.\n'],
+    ['For agents with slash-command support, invoke the skill in the target project:\n\n```text\n/podori-egov\n```\n',
+      'Open the target project and ask your agent to review it with the `podori-egov` skill. If your agent supports slash commands, you can also choose `podori-egov` from its list.\n'],
     [/```text\n(Check this project against N2SF .+)\n```/g, '- $1'],
     ['Both compare dependencies with stored CVE data in the same format.', 'Advisory checks use the same local snapshot on both.'],
     ['The user updates or imports CVE data separately with `podori-cve`. Other maintenance requires', 'Maintenance requires'],
   ]);
   edit('skills/podori-egov/README.md', [
+    ['한국어 안내 | [English](README.en.md)', '영문 안내는 같은 폴더에 있습니다.'],
     ['버전별 규칙과 코드 사례도 함께 제공합니다.', '버전별 규칙도 함께 제공합니다.'],
     ['추가 점검과 로컬 코드 사례 |', '추가 점검 |'],
     [' 동봉한 사례의 테스트도 실제 프로젝트 검증을 대신하지 않습니다.', ''],
-    ['대상 프로젝트에서 다음과 같이 호출합니다.\n\n```text\n/podori-egov\n```\n', '대상 프로젝트에서 `podori-egov` 스킬을 호출합니다.\n'],
-    [/```text\n(podori-egov로 N2SF .+)\n```/g, '- $1'],
+    ['슬래시 호출을 지원하는 에이전트에서는 대상 프로젝트에서 다음과 같이 호출합니다.\n\n```text\n/podori-egov\n```\n',
+      '대상 프로젝트를 열고 에이전트에게 `podori-egov` 스킬로 점검해 달라고 요청합니다. 슬래시 호출을 지원하는 에이전트에서는 목록에서 `podori-egov`를 골라도 됩니다.\n'],
+    [/```text\n(podori-egov로 .+ N2SF .+)\n```/g, '- $1'],
     ['의존성도 두 망에서 같은 형식의 저장된 CVE 데이터로 대조합니다.', '보안 권고도 두 망에서 같은 로컬 스냅샷으로 대조합니다.'],
     ['CVE 데이터는 사용자가 `podori-cve`로 따로 갱신하거나 반입하고, 그 밖의 갱신은 승인된', '갱신은 승인된'],
   ]);
@@ -185,8 +192,8 @@ try {
     [', `egov-com-loginaop.xml`\n', ', the Spring MVC configuration file of the login aspect\n'],
     ['For `@RequireAdmin`, verify', 'For the `RequireAdmin` annotation, verify'],
     ['\nThe common configuration sets `csrf=true`', `
-For V54, compare the unique ID of the authenticated user with the owner in the stored record.
-Write to that record only. Do not use an owner, write target, or attachment ID from the request in place of the stored value.
+For owner-only updates whose stored owner is a unique ID, compare the unique ID of the authenticated user with that owner (V54).
+Write only to the stored record. Do not use an owner, write target, or attachment ID from the request in place of the stored value.
 Test both the denials and a normal owner update in the project, through its real authentication, HTTP, and database layers.
 
 The common configuration sets \`csrf\` to \`true\``],
@@ -196,7 +203,7 @@ The common configuration sets \`csrf\` to \`true\``],
 For a confirmed X01 defect, set the \`csrf\` attribute of the eGov security configuration element to \`true\`. Keep every other attribute as it is.
 A parser that a test uses to read the configuration must reject document type declarations and external entities.
 Test requests with a missing, a forged, and a valid token in the project.`];
-  const omitted = 'The full URI is in the same file in the podori GitHub repository.';
+  const omitted = 'Take the full URI from the `targetNamespace` of the XSD in the local runtime JAR. If the JAR is absent, mark X04 unverified.';
   const sessionMapping = ['such as `egovframework.com.sec.security.common.EgovSessionMapping`', 'of the common components, such as `EgovSessionMapping`'];
   edit(`${egov}/versions/3.x/rules.md`, [...revisions, sessionMapping, csrf,
     ['declares `egovframework.rte:egovframework.rte.fdl.security:3.10.0` and', 'has the group ID `egovframework.rte` and version `3.10.0`. It declares'],
