@@ -1,6 +1,6 @@
 # podori-egov · eGovFrame security
 
-[한국어 안내](README.md) | English
+The Korean guide is in the same folder.
 
 **Connect government security criteria to code and verification evidence.**
 
@@ -10,7 +10,7 @@ The package includes version-specific rules.
 
 ## Same invocation, same baseline
 
-For agents with slash-command support, invoke the skill `podori-egov` in the target project.
+Open the target project and ask your agent to review it with the `podori-egov` skill. If your agent supports slash commands, you can also choose `podori-egov` from its list.
 
 Like every podori skill, it uses the bundled baseline and approved local evidence on connected and isolated hosts.
 Advisory checks use the same local snapshot on both.

@@ -3,6 +3,7 @@
 Read the [N2SF baseline](n2sf-baseline.md) before these controls.
 IDs, Korean control names, and page numbers come from the control tables of Appendix 1. The pages are printed page numbers.
 The English text is written for this skill. It is not an official translation.
+This package leaves out two Korean control names, of `N2SF-MD-1` and `N2SF-IN-12`. Find them by ID in Appendix 1.
 
 - `Marks`: the grades (C, S, O) for which Appendix 1 marks the control for priority review. A mark is not a requirement.
 - `Code scope`: `full` when source and configuration in the project can show the main control. `partial` when they show only a part.

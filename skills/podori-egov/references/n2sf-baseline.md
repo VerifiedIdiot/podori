@@ -20,7 +20,7 @@ Profile: `N2SF-1.0-A1/r1`.
 | Document | 국가 망 보안체계 보안 가이드라인, version 1.0, 2025.9. |
 | Control source | Appendix 1, 보안통제 항목 해설서, version 1.0, 103 PDF pages. Printed page = PDF page - 1. |
 | Main volume | 88 PDF pages, used only for the grade and selection rules on printed pages 40-43 and 52-53. |
-| Publisher | National Intelligence Service (국가정보원). The page that supplied the copy names the National Security Research Institute (국가보안기술연구소) as author. |
+| Publisher | National Intelligence Service (국가정보원). The page that supplied the copy credits the National Security Research Institute (국가보안기술연구소). |
 | Copy | From the data room (자료실) of the Korea Smart Village Association (한국스마트빌리지협회), post "[가이드라인] 국가 망 보안체계(N2SF) 보안가이드라인 1.0", dated 2025-10-14. |
 | SHA-256, Appendix 1 | `808930e4b48d270967939c7c04b4b9a0cbf14f705d0b5e129d10e5a8d58a3d83` |
 | SHA-256, main volume | `8702ca53d94ae226365b16b19e71a445a94e2f8237b801c1b4dbd96db689aad7` |
@@ -78,10 +78,10 @@ A separate MOIS criterion or a confirmed vulnerability does not wait for a grade
    For a requested full N2SF check, include every row of the control tables.
 4. Reuse the evidence of the MOIS criteria in the last column. Check only what the N2SF control adds.
 5. Add one line for the controls that code cannot show, with their count and a link to their list.
-6. Add `N2SF-1.0-A1/r1` to the `Criteria` line of `.podori/review.md`.
+6. In `.podori/review.md`, add `N2SF-1.0-A1/r1` to the `Criteria` line and `N2SF-1.0-A1/r1 = <project or part>` to the `Scope` line.
 
-If this request asks for N2SF and the `Criteria` line does not name this profile, continue after `NO CHANGED FILE` and check only the N2SF controls once.
-Without such a request, `NO CHANGED FILE` still ends the review.
+If the user asks for N2SF and no `N2SF-1.0-A1/r1` entry in `Scope` covers the request, it is a missing part: continue after `NO CHANGED FILE` and check only the N2SF controls once.
+Without such a request, N2SF is not a missing part.
 
 ## One defect, one finding
 

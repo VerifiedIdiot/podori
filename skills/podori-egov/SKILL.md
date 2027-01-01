@@ -3,8 +3,7 @@ name: podori-egov
 description: Use for a requested security review or vulnerability fix, or when a change affects authentication, authorization, input handling, secrets, external requests, dependencies, or security configuration in an eGovFrame project. Apply version-specific security rules. Also use for a requested check against N2SF (국가 망 보안체계). Do not use for podori's own fixes, formatting-only changes, or content already recorded in .podori/review.md.
 license: MIT
 metadata:
-  version: "1.7.1"
-  author: VerifiedIdiot
+  version: "1.7.2"
   platforms: "linux, macos, windows"
 ---
 
@@ -47,23 +46,25 @@ Before target inspection, complete these steps in order.
 
    **Start.** The first line that applies gives the result:
 
-   1. There is no record: `NO RECORD`.
-   2. The comparison fails: its result.
-   3. `State` is `reviewing`, and the record has no line with a hash: `UNFINISHED REVIEW`.
-   4. `State` is neither `closed` nor `reviewing`: `UNFINISHED REPAIR`, or `UNFINISHED REPAIR WITHOUT ITS LIST` if `.podori/findings.md` is missing.
-   5. A listed file is changed: `CHANGED FILES`.
-   6. Otherwise: `NO CHANGED FILE`.
+   1. There is no record, and the project has no Git repository or no commit: `NO GIT COMMIT`.
+   2. There is no record: `NO RECORD`.
+   3. The comparison fails: its result.
+   4. `State` is `reviewing`, and the record has no line with a hash: `UNFINISHED REVIEW`.
+   5. `State` is neither `closed` nor `reviewing`: `UNFINISHED REPAIR`, or `UNFINISHED REPAIR WITHOUT ITS LIST` if `.podori/findings.md` is missing.
+   6. A listed file is changed: `CHANGED FILES`.
+   7. Otherwise: `NO CHANGED FILE`.
 
-   Write `RESULT: <result>` in your reply, with every changed file. Then do every step for that result now, in this turn. A request to fix is permission to edit the project.
+   Write `RESULT: <result>` in your reply, with every changed file. After `CHANGED FILES` and `NO CHANGED FILE`, also write the `Criteria` and `Scope` lines of the record. Then do every step for that result now, in this turn. A request to fix is permission to edit the project.
 
+   - `NO GIT COMMIT`: review the requested scope once and report it. Do not edit code and do not create a record.
    - `NO RECORD`: do a first review of the requested scope, also when the worktree is clean.
    - `UNFINISHED REVIEW`: finish the first review of the recorded scope.
    - `UNFINISHED REPAIR`: check the open items in the code. Do not search for others.
-   - `CHANGED FILES`: review the changed files and their callers once, against the `Base` commit.
-   - `NO CHANGED FILE`: stop. This content is already reviewed. A general request to review the project does not change this.
+   - `CHANGED FILES`: review the changed files and their callers once, against the `Base` commit. For a user request, also apply **Missing part** below.
+   - `NO CHANGED FILE`: apply **Missing part** below. If no part is missing, stop, also for a general request to review the project: this content is already reviewed. Then only report the open and deferred items from `.podori/findings.md`, without reading the source, unless the user names an item to check or fix.
    - `COMPARISON FAILED`: check only the recorded items and the files that the user named, once. Do not check other files. Do not edit code, because Repair cannot save a round without a comparison. Report the defects instead.
 
-   For the first four results, save each defect as an open item in `.podori/findings.md`. Then do Repair. Fix only the open items, add a regression test for each, and run all tests. Set each item to fixed or open. Then do Close. Do not report before the last step.
+   For `NO RECORD`, `UNFINISHED REVIEW`, `UNFINISHED REPAIR`, and `CHANGED FILES`, and for a missing part, save each defect as an open item in `.podori/findings.md`. Then do Repair. Fix only the open items, add a regression test for each, and run all tests. Set each item to fixed or open. Then do Close. Do not report before the last step.
 
    **Repair.** Do this before you edit code, each time. It saves the repair round.
 
@@ -85,17 +86,23 @@ Before target inspection, complete these steps in order.
 
    | `RESULT` | Meaning and details |
    |---|---|
+   | `NO GIT COMMIT` | There is no record, and Git finds no commit to compare with. Review the requested scope once and report it. Do not edit code and do not create a record. Tell the user that a fix needs a Git repository with at least one commit. |
    | `NO RECORD` | Create the record from the templates, then do the steps. |
    | `CHANGED FILES` | The record exists. Each file that you listed is not reviewed. |
    | `UNFINISHED REVIEW` | An earlier session stopped during the first review. |
    | `UNFINISHED REPAIR` | An earlier session stopped during a repair. Continue it now. The Repair procedure counts the round. An item is fixed only if its required test exists and passes. |
    | `REPAIR ROUND <n> OF 2 STARTED` | This round is saved and open, also round 2. Edit code now. |
    | `NO REPAIR ROUND LEFT` | Do not start another fix. If podori's last change does not fix an open item, undo only that change and keep the item open. Close, and report the open items. |
-   | `NO CHANGED FILE` | From Start: stop, say that this content is already reviewed, and report the open items in `.podori/findings.md`. From Close: finished. |
+   | `NO CHANGED FILE` | From Start: apply **Missing part**. If no part is missing, stop, name the `Scope`, and report the open and deferred items from `.podori/findings.md` without reading the source, unless the user names an item to check or fix. From Close: finished. |
    | `UNFINISHED REPAIR WITHOUT ITS LIST` | Ask the user for the open items. Do not search for them again and do not edit code. |
    | `BASE COMMIT NOT FOUND` | Set `Base` to the new merge base, keep the hashes, and compare again. Report that changes between the two bases are unchecked. |
    | `COMPARISON FAILED` | Check only the recorded items and the files that the user named, once. Say that the comparison failed. |
    | `RECORD NOT WRITABLE` | Do not edit code. Report that the record cannot be saved. |
+
+   **Missing part.** Apply this only to a user request, after `NO CHANGED FILE` from Start or together with `CHANGED FILES`.
+   Read `Scope` in the record. It has one entry for each criteria name. A line without `=` applies to each name in `Criteria`. `project` covers every part.
+   Review a part once if the user names it or asks for the whole project, and no entry covers it. `podori-egov` and N2SF each need their own entry. For `podori`, a `podori-egov` entry also counts. If you are not sure, the part is covered.
+   Save the defects as a new list. Then add the part to `Scope` before Repair, also without a defect, for a review-only request, or if some of it is deferred. Check a deferred item only when the user names it.
 
    Without a defect, or for a review-only request, skip Repair and the fix, and Close.
    Restore a removed check exactly as it was. Keep other allowed uses working, such as administrators. After a fix, do not search for new findings.

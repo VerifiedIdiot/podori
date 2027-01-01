@@ -11,8 +11,8 @@ Do not infer resolved runtime versions from the common-component parent POM.
 | V54 | Authorize the stored target before mutation. Keep the verified ID and stored attachment identity bound to downstream operations. | Reject forged owners, alternate target IDs, and foreign attachments without side effects. Preserve owner updates. |
 | V55 | Match `EgovAuthorizationHelper` methods to the intended policy. Enforce predicate results or use the corresponding assertion. | Test absent users/targets/owners and identifier types. Preserve owner-only denial for other-user administrators. |
 
-For V54, compare the unique ID of the authenticated user with the owner in the stored record.
-Write to that record only. Do not use an owner, write target, or attachment ID from the request in place of the stored value.
+For owner-only updates whose stored owner is a unique ID, compare the unique ID of the authenticated user with that owner (V54).
+Write only to the stored record. Do not use an owner, write target, or attachment ID from the request in place of the stored value.
 Test both the denials and a normal owner update in the project, through its real authentication, HTTP, and database layers.
 
 The common configuration sets `csrf` to `true`, but the runtime reader's fallback sets it false.

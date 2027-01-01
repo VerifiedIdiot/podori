@@ -20,12 +20,13 @@ Do every step of the comparison as written. If one fails, nothing was compared.
 
 | `RESULT` | Meaning |
 |---|---|
+| `NO GIT COMMIT` | There is no record, and Git finds no commit to compare with. Review once and report. Do not edit code and do not create a record |
 | `NO RECORD` | Do a first review, also when the worktree is clean |
 | `UNFINISHED REVIEW` or `UNFINISHED REPAIR` | An earlier session stopped. Continue |
 | `REPAIR ROUND <n> OF 2 STARTED` | The round is saved. Fix the items now |
 | `NO REPAIR ROUND LEFT` | No other repair is allowed. Report the open items |
 | `CHANGED FILES` | Each file that you listed has content that is not reviewed yet. Do a change review of only those files |
-| `NO CHANGED FILE` | This content is already reviewed. Stop |
+| `NO CHANGED FILE` | The content did not change. Review only a missing part of `Scope`, once. Without one, stop |
 | `BASE COMMIT NOT FOUND` or `COMPARISON FAILED` | Nothing was compared. Do not call the content reviewed |
 | `RECORD NOT WRITABLE` | The round or the result cannot be saved. Do not edit code |
 
@@ -43,11 +44,12 @@ A record permits skipping a repeated review. It is not an approval.
 
 | | First review | Fix check | Change review |
 |---|---|---|---|
-| When | No record, or the user asks for a full review | After a podori fix | The Start procedure lists files |
-| Look at | Requested scope | Fixed items, the fix diff, and controls that it touches | Listed files, their callers, and shared controls |
+| When | No record, a missing part of `Scope`, or the user asks for a full review | After a podori fix | The Start procedure lists files |
+| Look at | Requested scope, or only the missing part | Fixed items, the fix diff, and controls that it touches | Listed files, their callers, and shared controls |
 | Search for new findings | Once | No | Once, for the changed content |
 
 Freeze the repair list before the first fix and do not extend it.
+A missing part starts a new repair list. Do not put earlier open items on it. If the review finds an earlier item under another criterion, add only the criterion ID to that item.
 If a fix breaks another control, the original item failed. Do not add a new item.
 Restore a removed check as it was. A fix that widens access or leaves a failing test is a failed fix.
 In a change review, only a defect that the changed content causes or newly exposes goes on the repair list.
@@ -60,7 +62,12 @@ Do not review the result again after the fix check.
 
 - `Base`: set it once, at the first review. Use the merge base with the default branch, or `HEAD` on the default branch. Later, always read it from the record.
 - Advance `Base` to `HEAD` and clear the hashes only on the default branch, with a clean worktree and no changed file.
-- `Repair rounds used`: the number of the round in the current repair list, 1 or 2, and 0 before the first round. Never start a third round. Only a new change review, or an item that the user names, starts a new list at 0.
+- `Scope`: one entry for each criteria name, separated by `;`, such as `podori = project; podori-egov = login`. Write what the user asked for, so that the entry covers the same request the next time. Add the name and version to `Criteria` too, and do not remove an entry.
+  An old line without `=` applies to each name in `Criteria`. When you add an entry, rewrite the old line in this form first.
+  A first review writes its entry at once, and `State: reviewing` shows that it is not finished. A missing part gets its entry after its review.
+  `podori-egov = project` needs a row for each of the 69 criteria in the coverage record. A deferred row counts. Add all rows before you close the first review or add this entry.
+- Known limit: a change that `podori` records later also counts as reviewed for `podori-egov`, without a check against the MOIS criteria. Only a full review checks it.
+- `Repair rounds used`: the number of the round in the current repair list, 1 or 2, and 0 before the first round. Never start a third round. Only a new change review, a missing part of `Scope`, or an item that the user names starts a new list at 0.
 - `Reviewed content`: after the fix check, name each changed file that you fully reviewed in the Close procedure. Leave out files that you did not fully review.
 - After a merge conflict, keep the lines of both sides. For a file that one side fixed, keep only the fixed side.
 - `State`: `reviewing`, `repairing`, or `closed`. Set `closed` when every item has a final state. The record is complete when the Close procedure no longer lists a file that you fully reviewed.
