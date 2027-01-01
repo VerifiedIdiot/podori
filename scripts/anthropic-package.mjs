@@ -29,7 +29,7 @@ function edit(path, replacements) {
 try {
   git(['read-tree', tree]);
 
-  // The directory refused the CSRF cases for file names, repository paths and code in them. rules.md keeps what a review needs from the cases.
+  // The directory refused the CSRF cases for file names, repository paths and code in them. rules.md of each version describes its case in words.
   git(['rm', '-r', '-q', '-f', '--cached', '--', ...['3.x', '4.x', '5.x'].map(version => `skills/podori-egov/references/versions/${version}/cases`)]);
 
   // Only a verified organization may submit programs, so podori-cve and the comparison program stay in the GitHub version and the OpenAI ZIP.
@@ -39,6 +39,7 @@ try {
   // That this field was the cause is a guess. So the manifest has no address, and the author is only a name.
   const { name, version, description, author, license, icon } = JSON.parse(show('.claude-plugin/plugin.json'));
   // The directory refused a name or listing text without naming it, so keep the description of the published 1.5.4. The README covers N2SF.
+  // For the same reason, podori-egov below has its description from 1.5.4. That this difference was the cause is a guess.
   const published = 'Security skills for AI coding agents: eGovFrame and MOIS Notice 2025-1 criteria, app code review, tested fixes, and decoys for your own app.';
   put('.claude-plugin/plugin.json', `${JSON.stringify({ name, version, description: published, author: { name: author.name }, license, icon }, null, 2)}\n`);
   edit('.claude-plugin/marketplace.json', [[description, published]]);
@@ -68,7 +69,7 @@ try {
       [/^ {3}Whatever the `RESULT` of Start is, also compare .+$/gm, '   An advisory check continues after `NO CHANGED FILE`.'],
       ['| Every review, and required advisory evidence |', '| Required current advisory evidence |'],
       ...(name === 'podori-egov' ? [
-        ['Apply version-specific security rules and code cases.', 'Apply version-specific security rules.'],
+        [' Also use for a requested check against N2SF (국가 망 보안체계).', ''],
         ['local target evidence, and the stored CVE data.', 'local target evidence, and approved advisory snapshots.'],
       ] : []),
     ]);
@@ -142,7 +143,9 @@ try {
     ['Neither these overlays nor the bundled cases replace', 'These overlays do not replace'],
   ]);
   edit(`${egov}/versions.md`, [
-    [/^Each profile contains local code cases\.\n.+\n.+ for optional case tests\.$/gm, 'This package has no code cases. The podori GitHub repository has cases that can run.'],
+    [/^Each profile contains local code cases\.\n.+\n.+ for optional case tests\.$/gm, `Each profile describes a code case in words: the vulnerable form, the fix, and the tests.
+Treat a case as an example, not proof of the target application's behavior.
+The podori GitHub repository has the code of the cases.`],
     ['fetch source links', 'fetch sources'],
   ]);
 
@@ -191,24 +194,39 @@ try {
     [', `egov-security-config.properties`\n', ', the `egov-security-config` properties file\n'],
     [', `egov-com-loginaop.xml`\n', ', the Spring MVC configuration file of the login aspect\n'],
     ['For `@RequireAdmin`, verify', 'For the `RequireAdmin` annotation, verify'],
-    ['\nThe common configuration sets `csrf=true`', `
-For owner-only updates whose stored owner is a unique ID, compare the unique ID of the authenticated user with that owner (V54).
-Write only to the stored record. Do not use an owner, write target, or attachment ID from the request in place of the stored value.
-Test both the denials and a normal owner update in the project, through its real authentication, HTTP, and database layers.
+    ['The common configuration sets `csrf=true`', 'The common configuration sets `csrf` to `true`'],
+    ['\n## Sources\n', `
+## Code case: owner-only update
 
-The common configuration sets \`csrf\` to \`true\``],
+This case applies to owner-only updates whose stored owner is a unique ID (V54).
+
+- **Vulnerable:** The update compares the unique ID of the user with the owner that the request claims, and lets every administrator pass. It writes to the target ID and attachment ID from the request.
+- **Fixed:** The update loads the stored record and compares its owner with the unique ID of the authenticated user, without an exception for administrators. It writes only to that record and keeps the stored owner and attachment. An owner, write target, or attachment ID from the request never replaces a stored value.
+- **Test denials, without a write:** a forged owner in the request, another user, an administrator who is not the owner, a missing user or record, a missing or blank ID or stored owner, and a stored ID that differs from the requested one.
+- **Test allowed updates:** the owner, and an owner who is also an administrator. With a forged write target or attachment ID in the request, only the stored record changes, and its attachment stays.
+- **Test in the project:** the authenticated user, the helper calls, HTTP denials, the IDs that reach the database, transactions, and concurrent updates. The case is a policy model and proves none of these.
+
+## Sources
+`],
   ]);
-  const csrf = [' and [local cases](cases/csrf/README.en.md).', `.
+  const csrf = [[' and [local cases](cases/csrf/README.en.md).', '.'], ['\n## Sources\n', `
+## Code case: CSRF configuration
 
-For a confirmed X01 defect, set the \`csrf\` attribute of the eGov security configuration element to \`true\`. Keep every other attribute as it is.
-A parser that a test uses to read the configuration must reject document type declarations and external entities.
-Test requests with a missing, a forged, and a valid token in the project.`];
+This case applies to changes that a session or cookie authenticates, without an equivalent CSRF protection elsewhere (X01).
+
+- **Vulnerable:** The eGov security configuration element has its \`csrf\` attribute set to \`false\`.
+- **Fixed:** The attribute is \`true\`. Every other attribute stays as it is, such as the denial page, the matcher type, the XSS protection, and the session mapping class.
+- **Test the configuration:** There is one such element in the eGov namespace, the schema locations are those of this baseline, the other attributes did not change, and \`csrf\` is \`true\`. The parser of the test must reject document type declarations and external entities.
+- **Test in the project:** requests with a missing, a forged, and a valid token, sessions, login and logout, AJAX, and multipart requests. The configuration test does not prove that the filter chain works.
+
+## Sources
+`]];
   const omitted = 'Take the full URI from the `targetNamespace` of the XSD in the local runtime JAR. If the JAR is absent, mark X04 unverified.';
   const sessionMapping = ['such as `egovframework.com.sec.security.common.EgovSessionMapping`', 'of the common components, such as `EgovSessionMapping`'];
-  edit(`${egov}/versions/3.x/rules.md`, [...revisions, sessionMapping, csrf,
+  edit(`${egov}/versions/3.x/rules.md`, [...revisions, sessionMapping, ...csrf,
     ['declares `egovframework.rte:egovframework.rte.fdl.security:3.10.0` and', 'has the group ID `egovframework.rte` and version `3.10.0`. It declares'],
     [/Its eGov namespace is `http:[^`]+`\./g, `Its eGov namespace URI ends in \`/schema/egov-security\`. ${omitted}`]]);
-  edit(`${egov}/versions/4.x/rules.md`, [...revisions, sessionMapping, csrf,
+  edit(`${egov}/versions/4.x/rules.md`, [...revisions, sessionMapping, ...csrf,
     ['declares `org.egovframe.rte:org.egovframe.rte.fdl.security:4.0.0` and', 'has the group ID `org.egovframe.rte` and version `4.0.0`. It declares'],
     [/Its eGov namespace remains `http:[^`]+`\./g, `Its eGov namespace URI is the same as in 3.x and ends in \`/schema/egov-security\`. ${omitted}`]]);
   console.log(git(['write-tree']).trim());

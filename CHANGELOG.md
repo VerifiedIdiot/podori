@@ -11,6 +11,7 @@
 - README를 실제 동작에 맞게 수정: 에이전트가 요청 없이 스킬을 고를 수 있는 경우와 그때의 점검 범위, N2SF 사본을 공식 파일과 대조하지 않은 사실, 모든 정부 기관과 관련이 없다는 내용, 한국어 안내에 빠져 있던 허니팟 설명과 한계
 - Anthropic용 패키지: 3.x·4.x 네임스페이스 URI를 로컬 JAR의 XSD에서 확인하는 방법 안내, 5.x V54의 소유자 비교를 소유자만 수정할 수 있는 경우로 한정, 이름을 뺀 N2SF 통제 두 개를 부록에서 찾는 방법 안내
 - Anthropic용 패키지의 `plugin.json`에서 `displayName`을 제외. 이 패키지에는 웹 주소가 없음
+- Anthropic용 패키지: 스킬의 `description`과 README의 소개 글을 게시된 1.5.4와 같게 맞추고, 3.x·4.x의 CSRF 사례와 5.x의 소유자 전용 수정 사례를 버전별 `rules.md`에 글로 요약. N2SF 점검은 그대로이며 README에서 따로 안내. 디렉터리가 이름이나 소개 글을 이유로 1.7.2를 거절하면서 어느 글인지 알려 주지 않았고, 이 차이가 원인이라는 것은 추정임
 - 행정안전부 69개·N2SF 274개 항목과 버전별 규칙 표는 그대로
 - **제한:** `podori`가 나중에 바뀐 코드를 점검해 기록하면 `podori-egov`는 그 코드를 행정안전부 기준으로 점검하지 않았어도 점검한 것으로 봄. 에이전트 실행 테스트는 Claude Code에서 일곱 가지 상황을 두 번씩만 했고, 다른 에이전트와 모델에서는 하지 않음
 
@@ -25,6 +26,7 @@
 - The READMEs now match the actual behavior: when an agent can choose a skill without a request and what it then reviews, that the N2SF copy was not compared with the official file, and that podori is not affiliated with any government agency. The Korean text also has the honeypot description and two limits that only the English text had.
 - Anthropic package: the 3.x and 4.x rules say how to find the namespace URI in the XSD of the local JAR, the owner comparison of V54 in 5.x applies only to owner-only updates, and the N2SF table says where to find the two control names that it leaves out.
 - In the Anthropic package, `plugin.json` has no `displayName`. The package has no web address.
+- Anthropic package: the skill descriptions and the introduction in the README are the same as in the published 1.5.4, and `rules.md` of each version describes its code case in words: CSRF in 3.x and 4.x, and owner-only updates in 5.x. The N2SF check does not change, and the README covers it separately. The directory refused 1.7.2 for its name or listing text and did not say which text, so that this difference was the cause is a guess.
 - The 69 MOIS criteria, the 274 N2SF controls, and the rule tables for each version do not change.
 - **Limit:** When `podori` reviews and records a later change, `podori-egov` treats that code as reviewed, although nobody checked it against the MOIS criteria. The agent tests cover seven situations, each with two requests, in Claude Code only. Other agents and models were not tested.
 
