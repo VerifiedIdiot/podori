@@ -1,6 +1,7 @@
 #!/bin/sh
 # Build the skills-only package for plugin directories: a ZIP to upload to OpenAI
 # and, with BRANCH, the Anthropic package as a commit on that local branch.
+# The Anthropic package has documents only: no podori-cve and no programs.
 # It leaves out podori-sandbox, which does nothing without the separate MCP server.
 # It reads only committed files, so commit before you run it. It never pushes.
 # With --openai URL, the ZIP also connects to the criteria MCP server at URL and
@@ -48,7 +49,7 @@ tree=$({
   git ls-tree "$tree" | grep -v '[[:space:]]\(\.claude-plugin\|assets\|plugin\.json\|PRIVACY\.md\)$'
   printf '040000 tree %s\t.claude-plugin\n' "$adapter"
 } | git mktree)
-# anthropic-package.mjs removes the code cases and replaces shell blocks, web addresses and other text that the directory refuses. If a text to replace is missing, stop.
+# anthropic-package.mjs removes the code cases, podori-cve, all programs and the addresses in the manifest, and replaces shell blocks, web addresses and other text that the directory refuses. If a text to replace is missing, stop.
 tree=$(git show HEAD:scripts/anthropic-package.mjs | node --input-type=module - "$tree")
 parent=$(git rev-parse -q --verify "refs/heads/$branch^{commit}" || true)
 if [ -n "$parent" ] && [ "$(git rev-parse "$parent^{tree}")" = "$tree" ]; then exit 0; fi

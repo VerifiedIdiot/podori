@@ -3,7 +3,7 @@ name: podori-egov
 description: Use for a requested security review or vulnerability fix, or when a change affects authentication, authorization, input handling, secrets, external requests, dependencies, or security configuration in an eGovFrame project. Apply version-specific security rules and code cases. Also use for a requested check against N2SF (국가 망 보안체계). Do not use for podori's own fixes, formatting-only changes, or content already recorded in .podori/review.md.
 license: MIT
 metadata:
-  version: "1.7.0"
+  version: "1.7.1"
   author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---

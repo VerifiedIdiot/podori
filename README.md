@@ -4,7 +4,7 @@
 
 AI 코딩 에이전트가 앱과 웹의 보안 문제를 찾아 고치고 테스트까지 하게 하는 스킬 모음입니다. 전자정부프레임워크 프로젝트와 폐쇄망도 지원합니다.
 
-한국어 | [English](README.en.md) · 최신 버전 `1.7.0`
+한국어 | [English](README.en.md) · 최신 버전 `1.7.1`
 
 Claude 플러그인 디렉터리에 등록되어 있습니다. 디렉터리에 게시된 버전은 1.5.4이고, 최신 버전은 GitHub에서 설치할 수 있습니다.
 
@@ -21,7 +21,7 @@ Claude 플러그인 디렉터리에 등록되어 있습니다. 디렉터리에 �
 | Gemini CLI | `gemini extensions install https://github.com/VerifiedIdiot/podori` |
 | GitHub Copilot CLI | `copilot plugin marketplace add VerifiedIdiot/podori`<br>`copilot plugin install podori@podori` |
 
-설치하면 스킬 여섯 개가 함께 들어옵니다. 스킬 폴더만 복사해서 쓰려면 릴리스 태그 `v1.7.0`에서 받으세요. 업데이트 방법과 에이전트별 확인 범위는 [에이전트 안내](docs/agents.md)에 있습니다.
+설치하면 스킬 여섯 개가 함께 들어옵니다. 스킬 폴더만 복사해서 쓰려면 릴리스 태그 `v1.7.1`에서 받으세요. 업데이트 방법과 에이전트별 확인 범위는 [에이전트 안내](docs/agents.md)에 있습니다.
 
 ## 이렇게 요청하세요
 

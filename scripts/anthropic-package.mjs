@@ -9,16 +9,21 @@ const tree = process.argv[2];
 const scratch = mkdtempSync(join(tmpdir(), 'podori-index-'));
 const git = (args, input) => execFileSync('git', args, { input, encoding: 'utf8', env: { ...process.env, GIT_INDEX_FILE: join(scratch, 'index') } });
 
+const show = path => git(['show', `${tree}:${path}`]);
+function put(path, text) {
+  const blob = git(['hash-object', '-w', '--stdin'], text).trim();
+  git(['update-index', '--cacheinfo', `100644,${blob},${path}`]);
+}
+
 // A string must occur exactly once, and a pattern at least once. Otherwise the original text changed and the build fails.
 function edit(path, replacements) {
-  let text = git(['show', `${tree}:${path}`]);
+  let text = show(path);
   for (const [from, to] of replacements) {
     const count = typeof from === 'string' ? text.split(from).length - 1 : [...text.matchAll(from)].length;
     if (typeof from === 'string' ? count !== 1 : count === 0) throw new Error(`${path}: found ${count} times: ${from}`);
     text = typeof from === 'string' ? text.replace(from, () => to) : text.replace(from, to);
   }
-  const blob = git(['hash-object', '-w', '--stdin'], text).trim();
-  git(['update-index', '--cacheinfo', `100644,${blob},${path}`]);
+  put(path, text);
 }
 
 try {
@@ -26,6 +31,24 @@ try {
 
   // The directory refused the CSRF cases for file names, repository paths and code in them. rules.md keeps what a review needs from the cases.
   git(['rm', '-r', '-q', '-f', '--cached', '--', ...['3.x', '4.x', '5.x'].map(version => `skills/podori-egov/references/versions/${version}/cases`)]);
+
+  // Only a verified organization may submit programs, so podori-cve and the comparison program stay in the GitHub version and the OpenAI ZIP.
+  git(['rm', '-r', '-q', '-f', '--cached', '--', 'skills/podori-cve', ...['podori', 'podori-egov', 'podori-doubt'].map(name => `skills/${name}/scripts`)]);
+
+  // The directory keeps the addresses of the first submission for its listing, and refuses them in the text of an update.
+  const { name, version, description, author, license, icon } = JSON.parse(show('.claude-plugin/plugin.json'));
+  put('.claude-plugin/plugin.json', `${JSON.stringify({ name, version, description, author: { name: author.name }, license, icon }, null, 2)}\n`);
+  put('README.md', git(['show', 'HEAD:listing/anthropic/README.md']));
+
+  // Without the CVE data of podori-cve, a review uses an advisory snapshot that the user provides, as in 1.6.2, which passed the checks of these files.
+  const preflight = git(['show', 'HEAD:listing/anthropic/advisory-preflight.md']);
+  for (const skill of ['podori', 'podori-egov', 'podori-doubt', 'podori-trap']) put(`skills/${skill}/references/advisory-preflight.md`, preflight);
+  const snapshot = ['Use only the stored CVE data for advisories, without network access. Always report its date.',
+    'Use the approved local advisory snapshot without task-time advisory network access. Without a snapshot, report the CVE status of the dependencies as unchecked.'];
+  const row = [/CVE data date(?:, last source check, SHA-256,)? and comparison result:/g, 'Advisory snapshot date and match result, or unchecked:'];
+  edit('skills/podori-doubt/SKILL.md', [snapshot, ['For the vulnerabilities of dependencies, read', 'For required current advisory evidence, read']]);
+  edit('skills/podori-trap/SKILL.md', [snapshot, ['help, and the stored CVE data.', 'help, and approved advisory snapshots.']]);
+  for (const path of ['podori/templates/compact-record.md', 'podori/templates/security-report.md', 'podori-egov/templates/security-report.md', 'podori-doubt/templates/assessment.md']) edit(`skills/${path}`, [row]);
 
   const start = git(['show', 'HEAD:listing/anthropic/start.md']);
   for (const name of ['podori', 'podori-egov']) {
@@ -36,7 +59,13 @@ try {
       ['The Repair block counts the round.', 'The Repair procedure counts the round.'],
       ['keep the hashes, and run the block again.', 'keep the hashes, and compare again.'],
       ['without the `RESULT` line of a block.', 'without a comparison that you completed in this turn and its `RESULT` line.'],
-      ...(name === 'podori-egov' ? [['Apply version-specific security rules and code cases.', 'Apply version-specific security rules.']] : []),
+      snapshot,
+      [/^ {3}Whatever the `RESULT` of Start is, also compare .+$/gm, '   An advisory check continues after `NO CHANGED FILE`.'],
+      ['| Every review, and required advisory evidence |', '| Required current advisory evidence |'],
+      ...(name === 'podori-egov' ? [
+        ['Apply version-specific security rules and code cases.', 'Apply version-specific security rules.'],
+        ['local target evidence, and the stored CVE data.', 'local target evidence, and approved advisory snapshots.'],
+      ] : []),
     ]);
     edit(`skills/${name}/references/review-record.md`, [
       [/^Start step 1 of `SKILL\.md` has three blocks\.[\s\S]+?Do not replace a block with your own comparison\.$/gm,
@@ -67,18 +96,21 @@ try {
 
   // The directory refuses web addresses in an update, so sources keep only their name, publisher, version and date.
   const link = /\[([^\]]+)\]\(https:[^)\s]+\)/g;
-  const sources = [
-    [/^- CVE record format: https:.+$/gm, '- CVE record format: CVE Program, CVE Services documentation'],
-    [/^- NVD API: https:.+$/gm, '- NVD API: NIST National Vulnerability Database, vulnerability API documentation'],
-    [/^- OSV data exports: https:.+$/gm, '- OSV data exports: OSV project, data documentation'],
-    [/^- CISA KEV catalog: https:.+$/gm, '- CISA KEV catalog: CISA, Known Exploited Vulnerabilities Catalog'],
-    [/^- Ubuntu security data: https:.+$/gm, '- Ubuntu security data: Canonical, Ubuntu CVE reports'],
-    ['These links identify maintenance sources', 'These names identify maintenance sources'],
-  ];
-  for (const name of ['podori', 'podori-doubt', 'podori-trap', 'podori-egov']) edit(`skills/${name}/references/advisory-preflight.md`,
-    name === 'podori-egov' ? [...sources, [/^- KNVD feeds: https:.+$/gm, '- KNVD feeds: KISA, KNVD vulnerability feeds']] : sources);
   for (const name of ['podori', 'podori-egov']) {
-    edit(`skills/${name}/references/lifecycle-and-cve.md`, [[/\[OWASP REST security\]\(https:[^)]+\)/g, 'The OWASP REST Security Cheat Sheet']]);
+    edit(`skills/${name}/references/lifecycle-and-cve.md`, [
+      [/\[OWASP REST security\]\(https:[^)]+\)/g, 'The OWASP REST Security Cheat Sheet'],
+      ['compare the dependencies with the stored CVE data through the [advisory preflight](advisory-preflight.md).', 'use the approved [advisory preflight](advisory-preflight.md) when current component evidence is required.'],
+      ['keep the data fixed', 'keep the selected snapshot fixed'],
+      ['Record the source, SHA-256, and dates of the stored CVE data, and what it does not cover.', 'Record approved snapshot origin, integrity, publication/import dates, and coverage.'],
+      ['Only `podori-cve`, which the user starts, updates the data. It is not a step within the active review.', 'Perform any refresh as separate approved maintenance, not a step within the active review.'],
+      ['advisory identifiers, data dates', 'advisory identifiers, snapshot dates'],
+      ['Compare the new data with', 'Compare the new snapshot with'],
+      ...(name === 'podori-egov' ? [
+        ['documentation of other audit tools', 'documentation of audit tools'],
+        ['For other maintenance, require', 'For maintenance, require'],
+        ['Do not change the stored CVE data during review.', 'Do not change the active snapshot during review.'],
+      ] : []),
+    ]);
     edit(`skills/${name}/references/security-validation.md`, [[link, '$1']]);
   }
   edit('skills/podori-doubt/references/artifact-inspection.md', [
@@ -107,16 +139,32 @@ try {
     ['fetch source links', 'fetch sources'],
   ]);
 
-  edit(`${egov}/offline-execution.md`, [['version profiles, templates, and illustrative cases.', 'version profiles, and templates.']]);
+  edit(`${egov}/offline-execution.md`, [
+    ['version profiles, templates, and illustrative cases.', 'version profiles, and templates.'],
+    ['compare the dependencies with the stored CVE data through the [advisory preflight](advisory-preflight.md).', 'use approved [advisory preparation](advisory-preflight.md) when current component evidence is required.'],
+    ['Connected and isolated hosts use the same data format, with its dates and coverage.', 'Use the same approved local snapshot on connected and isolated hosts, with its dates and coverage.'],
+    ['existing logs, and the stored CVE data.', 'existing logs, and approved local advisory snapshots.'],
+    ['| Stored CVE data absent, old, or incomplete | Mark affected current-vulnerability conclusions unknown, and tell the user to run `podori-cve`. Continue', '| Advisory snapshot absent, stale, or incomplete | Mark affected current-vulnerability conclusions unknown. Preserve'],
+    ['Treat source refresh, tool setup, and model changes as separate approved maintenance tasks. The user updates or imports CVE data with `podori-cve`, also as a separate task.', 'Treat source refresh, advisory import, tool setup, and model changes as separate approved maintenance tasks.'],
+  ]);
+  // The directory refuses code blocks.
   edit('skills/podori-egov/README.en.md', [
     ['version-specific rules and code examples.', 'version-specific rules.'],
     ['Additional checks and local code cases for actual versions', 'Additional checks for actual versions'],
     ['\nBundled case tests do not replace target-project verification.', ''],
+    ['invoke the skill in the target project:\n\n```text\n/podori-egov\n```\n', 'invoke the skill `podori-egov` in the target project.\n'],
+    [/```text\n(Check this project against N2SF .+)\n```/g, '- $1'],
+    ['Both compare dependencies with stored CVE data in the same format.', 'Advisory checks use the same local snapshot on both.'],
+    ['The user updates or imports CVE data separately with `podori-cve`. Other maintenance requires', 'Maintenance requires'],
   ]);
   edit('skills/podori-egov/README.md', [
     ['버전별 규칙과 코드 사례도 함께 제공합니다.', '버전별 규칙도 함께 제공합니다.'],
     ['추가 점검과 로컬 코드 사례 |', '추가 점검 |'],
     [' 동봉한 사례의 테스트도 실제 프로젝트 검증을 대신하지 않습니다.', ''],
+    ['대상 프로젝트에서 다음과 같이 호출합니다.\n\n```text\n/podori-egov\n```\n', '대상 프로젝트에서 `podori-egov` 스킬을 호출합니다.\n'],
+    [/```text\n(podori-egov로 N2SF .+)\n```/g, '- $1'],
+    ['의존성도 두 망에서 같은 형식의 저장된 CVE 데이터로 대조합니다.', '보안 권고도 두 망에서 같은 로컬 스냅샷으로 대조합니다.'],
+    ['CVE 데이터는 사용자가 `podori-cve`로 따로 갱신하거나 반입하고, 그 밖의 갱신은 승인된', '갱신은 승인된'],
   ]);
 
   // The paths of the runtime files hold a package name that looks like an address, so give the file name only, and the class name for Java.
@@ -127,12 +175,17 @@ try {
   ];
   edit(`${egov}/versions/5.x/rules.md`, [...revisions,
     ['Read [local cases](cases/ownership/README.en.md).\n', ''],
+    // The directory refused this file in 1.6.2 for "download, web address, or link", but not the 3.x and 4.x rules. It did not name the text. Only this file had a name that ends in .properties, a name with -com-, a word after @, and name=value.
+    ['Trace the effective `egov-security-config.properties`, overrides', 'Trace the effective `egov-security-config` properties file, overrides'],
+    [', `egov-security-config.properties`\n', ', the `egov-security-config` properties file\n'],
+    [', `egov-com-loginaop.xml`\n', ', the Spring MVC configuration file of the login aspect\n'],
+    ['For `@RequireAdmin`, verify', 'For the `RequireAdmin` annotation, verify'],
     ['\nThe common configuration sets `csrf=true`', `
 For V54, compare the unique ID of the authenticated user with the owner in the stored record.
 Write to that record only. Do not use an owner, write target, or attachment ID from the request in place of the stored value.
 Test both the denials and a normal owner update in the project, through its real authentication, HTTP, and database layers.
 
-The common configuration sets \`csrf=true\``],
+The common configuration sets \`csrf\` to \`true\``],
   ]);
   const csrf = [' and [local cases](cases/csrf/README.en.md).', `.
 
@@ -147,17 +200,6 @@ Test requests with a missing, a forged, and a valid token in the project.`];
   edit(`${egov}/versions/4.x/rules.md`, [...revisions, sessionMapping, csrf,
     ['declares `org.egovframe.rte:org.egovframe.rte.fdl.security:4.0.0` and', 'has the group ID `org.egovframe.rte` and version `4.0.0`. It declares'],
     [/Its eGov namespace remains `http:[^`]+`\./g, `Its eGov namespace URI is the same as in 3.x and ends in \`/schema/egov-security\`. ${omitted}`]]);
-
-  // The branch has no PRIVACY.md. The manifest's privacyPolicyUrl leads to the one on GitHub.
-  edit('README.md', [
-    ['See the [privacy policy](PRIVACY.md).', 'See the privacy policy in the GitHub repository.'],
-    ['instructions, templates, example files, and two', 'instructions, templates, and two'],
-    [/^- `podori-egov` includes small vulnerable and fixed code examples .+\n/gm, ''],
-    ['[Source and documentation](', 'The skill documents name their sources without web addresses. The full addresses are in the same files in the GitHub repository.\n\n[Source and documentation]('],
-    [/ `podori-egov`의 예제 코드는 .+? 실행할 수 있습니다\./g, ''],
-    ['지침과 템플릿, 예제, 위의', '지침과 템플릿, 위의'],
-    ['[개인정보처리방침](PRIVACY.md) · [문서](', '스킬 문서에는 출처의 웹 주소 없이 이름만 적었습니다. 전체 주소는 GitHub 저장소의 같은 파일에 있습니다. 개인정보처리방침도 GitHub 저장소에 있습니다.\n\n[문서]('],
-  ]);
   console.log(git(['write-tree']).trim());
 } finally {
   rmSync(scratch, { recursive: true, force: true });

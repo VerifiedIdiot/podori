@@ -31,7 +31,7 @@ Copied folders do not update themselves, so copy them again for each new version
 
 ## Plugin directories
 
-- **Claude:** The directory can be behind GitHub. The N2SF check needs 1.6.0 and `podori-cve` needs 1.7.0, so install from GitHub if the directory has an older version.
+- **Claude:** The directory can be behind GitHub. The N2SF check needs 1.6.0, so install from GitHub if the directory has an older version. The directory package has documents only. For `podori-cve`, the CVE comparison of dependencies, and the code cases that can run, install from GitHub.
 - **OpenAI:** Not listed yet.
 
 The directory packages do not include `podori-sandbox`.
