@@ -50,15 +50,14 @@ try {
   for (const skill of ['podori', 'podori-egov', 'podori-doubt', 'podori-trap']) put(`skills/${skill}/references/advisory-preflight.md`, preflight);
   const snapshot = ['Use only the stored CVE data for advisories, without network access. Always report its date.',
     'Use the approved local advisory snapshot without task-time advisory network access. Without a snapshot, report the CVE status of the dependencies as unchecked.'];
-  const unnamed = [/^ {2}author: .+\n/gm, ''];
   const row = [/CVE data date(?:, last source check, SHA-256,)? and comparison result:/g, 'Advisory snapshot date and match result, or unchecked:'];
-  edit('skills/podori-doubt/SKILL.md', [unnamed, snapshot, ['For the vulnerabilities of dependencies, read', 'For required current advisory evidence, read']]);
-  edit('skills/podori-trap/SKILL.md', [unnamed, snapshot, ['help, and the stored CVE data.', 'help, and approved advisory snapshots.']]);
+  edit('skills/podori-doubt/SKILL.md', [snapshot, ['For the vulnerabilities of dependencies, read', 'For required current advisory evidence, read']]);
+  edit('skills/podori-trap/SKILL.md', [snapshot, ['help, and the stored CVE data.', 'help, and approved advisory snapshots.']]);
   for (const path of ['podori/templates/compact-record.md', 'podori/templates/security-report.md', 'podori-egov/templates/security-report.md', 'podori-doubt/templates/assessment.md']) edit(`skills/${path}`, [row]);
 
   const start = git(['show', 'HEAD:listing/anthropic/start.md']);
   for (const name of ['podori', 'podori-egov']) {
-    edit(`skills/${name}/SKILL.md`, [unnamed,
+    edit(`skills/${name}/SKILL.md`, [
       // From step 1 to the end of the last shell block. The table and the rules after it stay.
       [/^1\. Before anything else, run the \*\*Start\*\* block[\s\S]+^```\n(?=\n {3}\| `RESULT`)/gm, () => start],
       ['Each line above it is a hash and a file that is not reviewed.', 'Each file that you listed is not reviewed.'],
@@ -99,7 +98,6 @@ try {
     ['모바일 코드 다운로드 및 실행 금지 / 93', '(name in Appendix 1) / 93'],
     ['신뢰성이 보장된 구성요소 설치 / 100', '(name in Appendix 1) / 100'],
   ]);
-  edit(`${egov}/n2sf-baseline.md`, [['names the National Security Research Institute (국가보안기술연구소) as author.', 'credits the National Security Research Institute (국가보안기술연구소).']]);
   edit(`${egov}/versions/xml-security.md`, [['authentication service and stored credentials.', 'authentication service and stored authentication secrets.']]);
 
   // The directory refuses web addresses in an update, so sources keep only their name, publisher, version and date.

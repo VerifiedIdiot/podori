@@ -161,7 +161,7 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
     assert.deepEqual(manifest, { name, version, description, author: { name: 'VerifiedIdiot' }, license, icon: './.claude-plugin/icon.png' });
     assert.deepEqual(JSON.parse(git('show', 'plugin:.claude-plugin/marketplace.json')).plugins, [{ name, source: './', description }]);
     assert.equal(git('show', 'plugin:README.md'), git('show', 'HEAD:listing/anthropic/README.md'));
-    // The names and descriptions of the skills in the published 1.5.4.
+    // The front matter of the skills in the published 1.5.4, without the version.
     const scope = 'Use for a requested security review or vulnerability fix, or when a change affects authentication, authorization, input handling, secrets, external requests, dependencies, or security configuration';
     const recorded = "Do not use for podori's own fixes, formatting-only changes, or content already recorded in .podori/review.md.";
     for (const [skill, text] of Object.entries({
@@ -169,7 +169,8 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
       'podori-egov': `${scope} in an eGovFrame project. Apply version-specific security rules and code cases. ${recorded}`,
       'podori-doubt': 'Use when dependencies or images need trust checks. Inspect package and container image provenance through read-only checks.',
       'podori-trap': 'Use when the user explicitly requests web app traps. Create isolated decoys with server-verified detection. Require separate production approval.',
-    })) assert.ok(git('show', `plugin:skills/${skill}/SKILL.md`).startsWith(`---\nname: ${skill}\ndescription: ${text}\nlicense: `), `${skill} differs from 1.5.4`);
+    })) assert.equal(git('show', `plugin:skills/${skill}/SKILL.md`).split('\n---\n')[0].replace(/^ {2}version: .+\n/m, ''),
+      `---\nname: ${skill}\ndescription: ${text}\nlicense: MIT\nmetadata:\n  author: VerifiedIdiot\n  platforms: "linux, macos, windows"`, `${skill} differs from 1.5.4`);
     // The package keeps every criterion, control, and version rule of main.
     const ids = (ref, file, id) => [...new Set(git('show', `${ref}:skills/podori-egov/references/${file}`).split('\n').filter(line => line.startsWith('|')).join('\n').match(id))];
     for (const [file, id, count] of [['government-design.md', /D-\d-\d\d/g, 20], ['government-implementation.md', /I-\d-\d\d/g, 49], ['n2sf-controls.md', /N2SF-[A-Z]{2}-M?\d+(?:\(\d+\))?/g, 274],
