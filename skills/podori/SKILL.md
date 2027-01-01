@@ -33,7 +33,7 @@ Do not create traps or decoys.
 R=${R:-.podori/review.md} F=.podori/findings.md H='^([0-9a-f]{40,64}|deleted) '
 todo() {
   echo 'NEXT: do every step now, in this turn. A request to fix is permission to edit the project.'
-  echo "- $1"
+  echo "- ${1}"
   echo '- Save each defect as an open item in .podori/findings.md. Then run the Repair block.'
   echo '- Fix only the open items, add a regression test for each, and run all tests.'
   echo '- Set each item to fixed or open. Then run the Close block.'
@@ -42,14 +42,14 @@ todo() {
 [ -f "$R" ] || git rev-parse -q --verify 'HEAD^{commit}' >/dev/null 2>&1 || { echo 'RESULT: NO GIT COMMIT'; echo 'Review the requested scope once and report it. Do not edit code and do not create a record.'; exit 1; }
 [ -f "$R" ] || { echo 'RESULT: NO RECORD'; todo 'Do a first review of the requested scope, also when the worktree is clean.'; }
 git rev-parse --git-dir >/dev/null 2>&1 || { echo 'RESULT: COMPARISON FAILED'; exit 1; }
-get() { sed -n "s/^$1: *//p" "$R" | sed 's/[^0-9a-z].*//' | head -n 1; }
+get() { sed -n "s/^${1}: *//p" "$R" | sed 's/[^0-9a-z].*//' | head -n 1; }
 base=$(get Base | grep -xE '[0-9a-f]+')
 git cat-file -e "$base^{commit}" 2>/dev/null || { echo 'RESULT: BASE COMMIT NOT FOUND'; exit 1; }
 seen=$(sed 's/[[:cntrl:]]$//' "$R" | grep -E "$H")
 hash() {
-  if [ -L "$1" ]; then readlink "$1" | git hash-object --stdin
-  elif [ -d "$1" ]; then git -C "$1" rev-parse HEAD
-  elif [ -f "$1" ]; then git hash-object -- "$1"
+  if [ -L "${1}" ]; then readlink "${1}" | git hash-object --stdin
+  elif [ -d "${1}" ]; then git -C "${1}" rev-parse HEAD
+  elif [ -f "${1}" ]; then git hash-object -- "${1}"
   else echo deleted; fi
 }
 list() {
@@ -77,7 +77,7 @@ echo "$all" | grep -vxF -e "$seen" -e "$end" && {
 }
 echo 'RESULT: NO CHANGED FILE'
 grep -E '^(Criteria|Scope):' "$R"
-echo 'Apply the Missing part rule of SKILL.md to this Scope. If no part is missing, stop, also for a general request to review the project: this content is already reviewed. Then only compare the dependencies with the stored CVE data.'
+echo 'Apply the Missing part rule of SKILL.md to this Scope. If no part is missing, stop, also for a general request to review the project: this content is already reviewed. Then only report the open and deferred items from .podori/findings.md, without reading the source, unless the user names an item to check or fix, and compare the dependencies with the stored CVE data.'
 )
 ```
 
@@ -88,14 +88,14 @@ echo 'Apply the Missing part rule of SKILL.md to this Scope. If no part is missi
 ```sh
 ( cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit
 R=${R:-.podori/review.md} F=.podori/findings.md H='^([0-9a-f]{40,64}|deleted) '
-get() { sed -n "s/^$1: *//p" "$R" | sed 's/[^0-9a-z].*//' | head -n 1; }
+get() { sed -n "s/^${1}: *//p" "$R" | sed 's/[^0-9a-z].*//' | head -n 1; }
 base=$(get Base | grep -xE '[0-9a-f]+')
 git cat-file -e "$base^{commit}" 2>/dev/null || { echo 'RESULT: BASE COMMIT NOT FOUND'; exit 1; }
 seen=$(sed 's/[[:cntrl:]]$//' "$R" | grep -E "$H")
 hash() {
-  if [ -L "$1" ]; then readlink "$1" | git hash-object --stdin
-  elif [ -d "$1" ]; then git -C "$1" rev-parse HEAD
-  elif [ -f "$1" ]; then git hash-object -- "$1"
+  if [ -L "${1}" ]; then readlink "${1}" | git hash-object --stdin
+  elif [ -d "${1}" ]; then git -C "${1}" rev-parse HEAD
+  elif [ -f "${1}" ]; then git hash-object -- "${1}"
   else echo deleted; fi
 }
 list() {
@@ -130,14 +130,14 @@ echo 'Then set each item to fixed or open, and run the Close block.'
 ( set -- FILE...
 cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || exit
 R=${R:-.podori/review.md} F=.podori/findings.md H='^([0-9a-f]{40,64}|deleted) '
-get() { sed -n "s/^$1: *//p" "$R" | sed 's/[^0-9a-z].*//' | head -n 1; }
+get() { sed -n "s/^${1}: *//p" "$R" | sed 's/[^0-9a-z].*//' | head -n 1; }
 base=$(get Base | grep -xE '[0-9a-f]+')
 git cat-file -e "$base^{commit}" 2>/dev/null || { echo 'RESULT: BASE COMMIT NOT FOUND'; exit 1; }
 seen=$(sed 's/[[:cntrl:]]$//' "$R" | grep -E "$H")
 hash() {
-  if [ -L "$1" ]; then readlink "$1" | git hash-object --stdin
-  elif [ -d "$1" ]; then git -C "$1" rev-parse HEAD
-  elif [ -f "$1" ]; then git hash-object -- "$1"
+  if [ -L "${1}" ]; then readlink "${1}" | git hash-object --stdin
+  elif [ -d "${1}" ]; then git -C "${1}" rev-parse HEAD
+  elif [ -f "${1}" ]; then git hash-object -- "${1}"
   else echo deleted; fi
 }
 list() {
@@ -175,7 +175,7 @@ echo 'The record is complete. Set each item above that you fixed and tested to f
    | `UNFINISHED REPAIR` | An earlier session stopped during a repair. Continue it now. The Repair block counts the round. An item is fixed only if its required test exists and passes. |
    | `REPAIR ROUND <n> OF 2 STARTED` | This round is saved and open, also round 2. Edit code now. |
    | `NO REPAIR ROUND LEFT` | Do not start another fix. If podori's last change does not fix an open item, undo only that change and keep the item open. Close, and report the open items. |
-   | `NO CHANGED FILE` | From Start: apply **Missing part**. If no part is missing, stop, name the `Scope`, and report the open and deferred items in `.podori/findings.md`. From Close: finished. |
+   | `NO CHANGED FILE` | From Start: apply **Missing part**. If no part is missing, stop, name the `Scope`, and report the open and deferred items from `.podori/findings.md` without reading the source, unless the user names an item to check or fix. From Close: finished. |
    | `UNFINISHED REPAIR WITHOUT ITS LIST` | Ask the user for the open items. Do not search for them again and do not edit code. |
    | `BASE COMMIT NOT FOUND` | Set `Base` to the new merge base, keep the hashes, and run the block again. Report that changes between the two bases are unchecked. |
    | `COMPARISON FAILED` | Check only the recorded items and the files that the user named, once. Say that the comparison failed. |

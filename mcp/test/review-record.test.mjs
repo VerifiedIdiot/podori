@@ -371,6 +371,7 @@ test('RR08: the start block shows the recorded scope of unchanged and changed co
         assert.ok(stdout.replaceAll('\r', '').includes(`RESULT: ${expected}\n${lines}\n`), stdout);
         assert.match(stdout, /Missing part rule of SKILL\.md/);
         assert.equal(/^NEXT:/m.test(stdout), expected === 'CHANGED FILES', 'unchanged content alone names no repair step');
+        assert.equal(/without reading the source, unless the user names an item/.test(stdout), expected === 'NO CHANGED FILE');
         assert.equal(read('.podori/review.md'), before);
         write('auth.js', 'changed\n');
       }
@@ -406,5 +407,16 @@ test('RR09: the prepared repositories for a manual test start as their scenario 
     }
   } finally {
     rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('RR10: skill arguments do not change the text or the blocks of a skill', () => {
+  // Claude Code puts the arguments of a skill call in place of these forms in SKILL.md. It does not replace ${1}.
+  const placeholder = /\$ARGUMENTS(?:\[\d+\])?|\$\d+(?!\w)/g;
+  for (const name of readdirSync('../skills')) {
+    const text = readFileSync(join(skill(name), 'SKILL.md'), 'utf8');
+    const delivered = text.replace(placeholder, match => ['project', 'all'][match.match(/\d+/)?.[0] ?? 0] ?? match);
+    assert.deepEqual(blocks(delivered), blocks(text), `${name} must deliver its blocks unchanged`);
+    assert.deepEqual(text.match(placeholder), null, `${name} must not use a placeholder`);
   }
 });

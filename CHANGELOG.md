@@ -5,6 +5,8 @@
 - **일부만 점검한 뒤 전체 점검을 요청하거나, `podori`로 점검한 뒤 `podori-egov`로 행정안전부 기준 점검을 요청하면 `NO CHANGED FILE`로 멈추던 문제 수정.** 이제 아직 점검하지 않은 부분만 한 번 점검함. 이미 점검한 범위를 다시 요청하면 전처럼 바로 멈추고, 수정 횟수 제한도 그대로임
 - `.podori/review.md`의 `Scope`에 기준별로 점검한 범위를 기록(`podori = project; podori-egov = login` 형식). 이전 형식의 기록도 그대로 사용 가능
 - 커밋이 없는 폴더에서는 점검만 하고 수정하지 못하는 이유를 처음부터 안내(`NO GIT COMMIT`). 코드를 고치려면 커밋이 하나 이상 있는 Git 저장소가 필요함
+- Claude Code가 스킬에 넘긴 인자를 `SKILL.md`의 `$1`에 넣어 점검 명령 블록이 깨지던 문제 수정. 이전 버전에도 있던 문제이며, 명령 블록이 없는 Anthropic용 패키지에는 해당하지 않음
+- 이미 점검한 내용이라 멈출 때는 열린 항목과 미룬 항목을 `.podori/findings.md`에서만 보고하고 소스를 다시 읽지 않음
 - `podori`의 프로젝트 컨벤션 템플릿에서 깨진 링크 수정
 - README를 실제 동작에 맞게 수정: 에이전트가 요청 없이 스킬을 고를 수 있는 경우와 그때의 점검 범위, N2SF 사본을 공식 파일과 대조하지 않은 사실, 모든 정부 기관과 관련이 없다는 내용, 한국어 안내에 빠져 있던 허니팟 설명과 한계
 - Anthropic용 패키지: 3.x·4.x 네임스페이스 URI를 로컬 JAR의 XSD에서 확인하는 방법 안내, 5.x V54의 소유자 비교를 소유자만 수정할 수 있는 경우로 한정, 이름을 뺀 N2SF 통제 두 개를 부록에서 찾는 방법 안내
@@ -17,6 +19,8 @@
 - **Fixed: a request for the whole project after a review of one part, or for the MOIS criteria with `podori-egov` after a review with `podori`, stopped with `NO CHANGED FILE`.** The review now covers the missing part, once. A repeated request for a reviewed scope still stops at once, and the limit on repair rounds does not change.
 - `Scope` in `.podori/review.md` records the reviewed scope for each criteria name, such as `podori = project; podori-egov = login`. Earlier records still work.
 - In a folder without a commit, the review now says from the start that it cannot fix code (`NO GIT COMMIT`). A fix needs a Git repository with at least one commit.
+- Fixed: Claude Code put the arguments of a skill call in place of `$1` in `SKILL.md`, which broke the review command blocks. Earlier versions have this problem too. The Anthropic package has no command blocks, so it is not affected.
+- When the review stops because the content is already reviewed, it reports the open and deferred items only from `.podori/findings.md` and does not read the source again.
 - Fixed a broken link in the project conventions template of `podori`.
 - The READMEs now match the actual behavior: when an agent can choose a skill without a request and what it then reviews, that the N2SF copy was not compared with the official file, and that podori is not affiliated with any government agency. The Korean text also has the honeypot description and two limits that only the English text had.
 - Anthropic package: the 3.x and 4.x rules say how to find the namespace URI in the XSD of the local JAR, the owner comparison of V54 in 5.x applies only to owner-only updates, and the N2SF table says where to find the two control names that it leaves out.
