@@ -15,8 +15,8 @@ Record the actual host controls without an enforcement claim that lacks tests.
 
 ## Preflight
 
-Before the evidence freeze, compare the dependencies with the stored CVE data through the [advisory preflight](advisory-preflight.md).
-Connected and isolated hosts use the same data format, with its dates and coverage.
+Before the evidence freeze, use approved [advisory preparation](advisory-preflight.md) when current component evidence is required.
+Use the same approved local snapshot on connected and isolated hosts, with its dates and coverage.
 Do not add tools or change the bundled government baseline for advisory preparation.
 
 1. Verify the approved package source identity and complete file set before review.
@@ -37,7 +37,7 @@ Do not repair the package by fetching files automatically.
 
 ## Evidence and execution
 
-Use bundled criteria, target files, source already on the host, existing logs, and the stored CVE data.
+Use bundled criteria, target files, source already on the host, existing logs, and approved local advisory snapshots.
 Treat source URLs as provenance, not review steps.
 Do not fetch official documents, repository baselines, release pages, schemas, or advisory databases during review.
 Keep schema namespace identifiers unchanged.
@@ -57,7 +57,7 @@ Approved local test services remain subject to those controls and the recorded n
 | Source links unavailable | Continue with the bundled profile. Record its identity instead of a latest-version claim. |
 | Scanner absent | Perform supported source checks. Record scanner-dependent checks as unverified. Do not add a scanner. |
 | Runtime, dependency, or sandbox absent | Continue supported static checks. Leave dependent runtime behavior unverified. |
-| Stored CVE data absent, old, or incomplete | Mark affected current-vulnerability conclusions unknown, and tell the user to run `podori-cve`. Continue supported design and implementation checks. |
+| Advisory snapshot absent, stale, or incomplete | Mark affected current-vulnerability conclusions unknown. Preserve supported design and implementation checks. |
 | Version applicability uncertain | Record the local evidence gap. Continue supported criteria without assumed compatibility. |
 | No optional reviewer or decision skill | Continue test-based verification without capability discovery or a replacement service. |
 | Required project test cannot run | Keep the dependent behavior unverified. Do not fabricate a passing result. |
@@ -75,7 +75,7 @@ Compare criterion IDs, applicability, evidence gaps, required checks, and comple
 These inputs support a consistent procedure, not identical model wording or guaranteed identical findings.
 Do not describe fixture checks as a full agent evaluation or target-application verification.
 
-Treat source refresh, tool setup, and model changes as separate approved maintenance tasks. The user updates or imports CVE data with `podori-cve`, also as a separate task.
+Treat source refresh, advisory import, tool setup, and model changes as separate approved maintenance tasks.
 For maintenance, record approved destinations, data scope, source identity, integrity, and changes before distribution.
 Do not update the active baseline midway through an assessment.
 For the next assessment, select and record the approved replacement explicitly.

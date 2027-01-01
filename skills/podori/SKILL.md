@@ -3,7 +3,7 @@ name: podori
 description: Use for a requested security review or vulnerability fix, or when a change affects authentication, authorization, input handling, secrets, external requests, dependencies, or security configuration. Do not use for podori's own fixes, formatting-only changes, or content already recorded in .podori/review.md.
 license: MIT
 metadata:
-  version: "1.7.0"
+  version: "1.7.1"
   author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---
@@ -59,7 +59,7 @@ Do not create traps or decoys.
    - `UNFINISHED REVIEW`: finish the first review of the recorded scope.
    - `UNFINISHED REPAIR`: check the open items in the code. Do not search for others.
    - `CHANGED FILES`: review the changed files and their callers once, against the `Base` commit.
-   - `NO CHANGED FILE`: stop. This content is already reviewed. A general request to review the project does not change this. Only compare the dependencies with the stored CVE data.
+   - `NO CHANGED FILE`: stop. This content is already reviewed. A general request to review the project does not change this.
    - `COMPARISON FAILED`: check only the recorded items and the files that the user named, once. Do not check other files. Do not edit code, because Repair cannot save a round without a comparison. Report the defects instead.
 
    For the first four results, save each defect as an open item in `.podori/findings.md`. Then do Repair. Fix only the open items, add a regression test for each, and run all tests. Set each item to fixed or open. Then do Close. Do not report before the last step.
@@ -101,7 +101,7 @@ Do not create traps or decoys.
    If the user forbids file writes, run only Start. Report the defects in your response without Repair, a fix, or Close, and say that the next call cannot continue from this review.
    Never say that content is reviewed or unchanged, or that a record is missing, without a comparison that you completed in this turn and its `RESULT` line.
    Only if the user says, in any language, that everything must be reviewed again, do a first review whatever the result is. A general request such as "review this project and fix what is needed" does not say that.
-   Whatever the `RESULT` of Start is, also compare the dependencies with the stored CVE data once, with the program that the [advisory preflight](references/advisory-preflight.md) describes. It uses no network. Report the matches and the date of the data. After `NO CHANGED FILE`, do only this comparison, and do not review or edit code.
+   An advisory check continues after `NO CHANGED FILE`.
    Before you review or edit, read the [review record](references/review-record.md) rules. `references/` and `templates/` are next to this `SKILL.md`, not in `.podori/`.
 2. Start one task clock. Record scope, authority, security criteria, normal-use criteria, and required checks.
    Distinguish requested assessment deliverables from required repairs or execution verification.
@@ -177,7 +177,7 @@ Do not require another agent or another provider.
 | Application changes or required executable checks | [Test verification](references/test-verification.md) |
 | Explicit additional review or approval | [External requirements](references/decision-gate.md) |
 | Advisories, dependency changes, or release gates | [Lifecycle](references/lifecycle-and-cve.md) |
-| Every review, and required advisory evidence | [Advisory preflight](references/advisory-preflight.md), before the evidence freeze |
+| Required current advisory evidence | [Advisory preflight](references/advisory-preflight.md), before the evidence freeze |
 
-Use only the stored CVE data for advisories, without network access. Always report its date.
+Use the approved local advisory snapshot without task-time advisory network access. Without a snapshot, report the CVE status of the dependencies as unchecked.
 Keep ordinary local implementation free from mandatory network access.

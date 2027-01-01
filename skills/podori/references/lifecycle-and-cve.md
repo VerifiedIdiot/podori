@@ -1,10 +1,10 @@
 # Advisory evidence and lifecycle
 
-Before the evidence freeze, compare the dependencies with the stored CVE data through the [advisory preflight](advisory-preflight.md).
-After that preflight, keep the data fixed for review and repairs.
+Before the evidence freeze, use the approved [advisory preflight](advisory-preflight.md) when current component evidence is required.
+After that preflight, keep the selected snapshot fixed for review and repairs.
 
 1. Reconcile resolved/transitive packages, base OS, runtime versions, platforms, and available deployed digests.
-2. Record the source, SHA-256, and dates of the stored CVE data, and what it does not cover.
+2. Record approved snapshot origin, integrity, publication/import dates, and coverage.
 3. Verify audit-tool behavior through local help.
 4. During review, run tools offline, without remote queries, updates, usage reports, or implicit pulls.
 5. Report missing tools/data. Do not add them automatically.
@@ -13,13 +13,13 @@ After that preflight, keep the data fixed for review and repairs.
 8. Apply approved remediation/release policies without automatic fixes.
 
 Missing records, stale data, unsupported ecosystems, and failed queries cannot establish unaffected status.
-Only `podori-cve`, which the user starts, updates the data. It is not a step within the active review.
-Record advisory identifiers, data dates, exposure evidence, and exception owner/scope/reason/expiry.
+Perform any refresh as separate approved maintenance, not a step within the active review.
+Record advisory identifiers, snapshot dates, exposure evidence, and exception owner/scope/reason/expiry.
 
 | Gate | Action |
 |---|---|
 | Start | Assess affected boundaries and evidence freshness. |
-| New advisory, unchanged code | Compare the new data with component versions only. Do not review the code again. |
+| New advisory, unchanged code | Compare the new snapshot with component versions only. Do not review the code again. |
 | Dependency/boundary change | Repeat affected checks and regression tests. |
 | Completion/release | Inspect diff, exact artifacts, and actual results. |
 | Advisory import | Verify source, integrity, date, and affected inventory. |

@@ -3,7 +3,7 @@ name: podori-doubt
 description: Use when dependencies or images need trust checks. Inspect package and container image provenance through read-only checks.
 license: MIT
 metadata:
-  version: "1.7.0"
+  version: "1.7.1"
   author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---
@@ -80,5 +80,5 @@ Reference reads do not isolate context or supply independent review.
 Do not require another agent or another provider.
 
 Before material trust decisions, read [decision gates](references/decision-gate.md).
-For the vulnerabilities of dependencies, read [advisory preflight](references/advisory-preflight.md) before the evidence freeze.
-Use only the stored CVE data for advisories, without network access. Always report its date.
+For required current advisory evidence, read [advisory preflight](references/advisory-preflight.md) before the evidence freeze.
+Use the approved local advisory snapshot without task-time advisory network access. Without a snapshot, report the CVE status of the dependencies as unchecked.

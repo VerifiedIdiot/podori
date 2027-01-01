@@ -10,14 +10,10 @@ The package includes version-specific rules.
 
 ## Same invocation, same baseline
 
-For agents with slash-command support, invoke the skill in the target project:
-
-```text
-/podori-egov
-```
+For agents with slash-command support, invoke the skill `podori-egov` in the target project.
 
 Like every podori skill, it uses the bundled baseline and approved local evidence on connected and isolated hosts.
-Both compare dependencies with stored CVE data in the same format.
+Advisory checks use the same local snapshot on both.
 The default scope includes necessary fixes and verification.
 A review-only request leaves the code unchanged.
 Other podori skills and MCP servers are not required.
@@ -42,9 +38,7 @@ Ask for a check against the National Network Security Framework (N2SF, 국가 �
 The skill also checks related controls when project documents or configuration name N2SF, a control ID, or a C/S/O grade that the institution assigned.
 Other reviews do not read the N2SF criteria.
 
-```text
-Check this project against N2SF with podori-egov. The institution classified this system as grade S. Do not change code.
-```
+- Check this project against N2SF with podori-egov. The institution classified this system as grade S. Do not change code.
 
 | Class | Count | Meaning |
 |---|---|---|
@@ -71,7 +65,7 @@ The skill location and invocation syntax depend on the host.
 
 The [offline procedure](references/offline-execution.md) defines execution and missing-capability behavior.
 Reviews do not automatically refresh official sources, CVE data, or dependencies.
-The user updates or imports CVE data separately with `podori-cve`. Other maintenance requires a separate approved task.
+Maintenance requires a separate approved task.
 
 ## Read the result
 

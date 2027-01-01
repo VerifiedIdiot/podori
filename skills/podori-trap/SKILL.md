@@ -3,7 +3,7 @@ name: podori-trap
 description: Use when the user explicitly requests web app traps. Create isolated decoys with server-verified detection. Require separate production approval.
 license: MIT
 metadata:
-  version: "1.7.0"
+  version: "1.7.1"
   author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---
@@ -20,7 +20,7 @@ No other podori skill is required or invoked.
 - Do not require additional task text. Derive suitable traps from project routes, architecture, authentication, and deployment configuration.
 - Ask only for unresolved material scope choices or required approvals.
 - For review-only or design-only requests and skill document edits, do not change the application.
-- Use local routes, source, logs, tests, help, and the stored CVE data.
+- Use local routes, source, logs, tests, help, and approved advisory snapshots.
 
 ## Start
 
@@ -93,4 +93,4 @@ Do not require another agent or another provider.
 | Synthetic pages or mazes | [Maze rules](references/maze-and-fidelity.md) |
 | Required current advisory evidence | [Advisory preflight](references/advisory-preflight.md), before the evidence freeze |
 
-Use only the stored CVE data for advisories, without network access. Always report its date.
+Use the approved local advisory snapshot without task-time advisory network access. Without a snapshot, report the CVE status of the dependencies as unchecked.

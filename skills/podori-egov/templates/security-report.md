@@ -17,7 +17,7 @@
 - Declared network boundary/actual enforcement evidence:
 - Available local tools/versions/offline configuration:
 - Dependency cache/source identities and dates:
-- CVE data date, last source check, SHA-256, and comparison result:
+- Advisory snapshot date and match result, or unchecked:
 - Test runner, required commands, and native report locations:
 - Additional approval or review only when explicitly required:
 - Missing artifacts/tools/evidence and dependent checks:
