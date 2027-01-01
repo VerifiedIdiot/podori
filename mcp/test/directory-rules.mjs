@@ -24,7 +24,10 @@ const rules = {
 };
 
 // An update is checked in every file, also in those that did not change: 1.6.0 was refused for five files that were the same in 1.5.4. So no file is an exception.
+// The only address that stays is the author's in the manifest, because the directory also refuses an author that differs from the published version.
+const author = '"author": {\n    "name": "VerifiedIdiot",\n    "url": "https://github.com/VerifiedIdiot"\n  }';
 export function flagged(name, text) {
+  if (name === '.claude-plugin/plugin.json') text = text.replace(author, match => match.replace(/https:[^"]+/, ''));
   const found = [];
   for (const [rule, pattern] of Object.entries(rules))
     for (const match of text.matchAll(pattern))
