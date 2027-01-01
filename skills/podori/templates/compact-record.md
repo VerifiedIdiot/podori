@@ -7,6 +7,7 @@ Keep this title and these sections, rows, and state words unchanged.
 - Execution location: `host` or `sandbox`
 - Touched conventions and their sources:
 - Severity source: an approved score record, or `unrated`
+- CVE data date and comparison result:
 
 ## Coverage
 

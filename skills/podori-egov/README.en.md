@@ -17,7 +17,7 @@ For agents with slash-command support, invoke the skill in the target project:
 ```
 
 Like every podori skill, it uses the bundled baseline and approved local evidence on connected and isolated hosts.
-Advisory checks use the same local snapshot on both.
+Both compare dependencies with stored CVE data in the same format.
 The default scope includes necessary fixes and verification.
 A review-only request leaves the code unchanged.
 Other podori skills and MCP servers are not required.
@@ -71,7 +71,7 @@ The skill location and invocation syntax depend on the host.
 
 The [offline procedure](references/offline-execution.md) defines execution and missing-capability behavior.
 Reviews do not automatically refresh official sources, CVE data, or dependencies.
-Maintenance requires a separate approved task.
+The user updates or imports CVE data separately with `podori-cve`. Other maintenance requires a separate approved task.
 
 ## Read the result
 
