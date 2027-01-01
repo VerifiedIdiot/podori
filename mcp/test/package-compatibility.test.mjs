@@ -154,10 +154,13 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
     assert.equal(run('unzip', ['-p', zip, 'README.md']), git('show', 'HEAD:listing/README.md'));
     assert.equal(git('rev-parse', 'plugin:.claude-plugin/icon.png'), git('rev-parse', 'HEAD:assets/icon.png'));
     const manifest = JSON.parse(git('show', 'plugin:.claude-plugin/plugin.json'));
-    const { name, version, description, license } = JSON.parse(git('show', 'HEAD:.claude-plugin/plugin.json'));
+    const { name, version, license } = JSON.parse(git('show', 'HEAD:.claude-plugin/plugin.json'));
+    // The description of the published 1.5.4.
+    const description = 'Security skills for AI coding agents: eGovFrame and MOIS Notice 2025-1 criteria, app code review, tested fixes, and decoys for your own app.';
     // The directory refused the author's address, and asks for the name on the listing as displayName.
     assert.equal(name, 'podori');
     assert.deepEqual(manifest, { name, displayName: 'Podori', version, description, author: { name: 'VerifiedIdiot' }, license, icon: './.claude-plugin/icon.png' });
+    assert.deepEqual(JSON.parse(git('show', 'plugin:.claude-plugin/marketplace.json')).plugins, [{ name, source: './', description }]);
     assert.equal(git('show', 'plugin:README.md'), git('show', 'HEAD:listing/anthropic/README.md'));
     // The package keeps every criterion, control, and version rule of main.
     const ids = (ref, file, id) => [...new Set(git('show', `${ref}:skills/podori-egov/references/${file}`).split('\n').filter(line => line.startsWith('|')).join('\n').match(id))];

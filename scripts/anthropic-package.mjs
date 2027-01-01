@@ -38,7 +38,10 @@ try {
   // The directory keeps the addresses of the first submission for its listing, and refuses them in the text of an update.
   // It refused the author's address too, and without that address it asked for the name on the listing as displayName.
   const { name, version, description, author, license, icon } = JSON.parse(show('.claude-plugin/plugin.json'));
-  put('.claude-plugin/plugin.json', `${JSON.stringify({ name, displayName: 'Podori', version, description, author: { name: author.name }, license, icon }, null, 2)}\n`);
+  // The directory refused a name or listing text without naming it, so keep the description of the published 1.5.4. The README covers N2SF.
+  const published = 'Security skills for AI coding agents: eGovFrame and MOIS Notice 2025-1 criteria, app code review, tested fixes, and decoys for your own app.';
+  put('.claude-plugin/plugin.json', `${JSON.stringify({ name, displayName: 'Podori', version, description: published, author: { name: author.name }, license, icon }, null, 2)}\n`);
+  edit('.claude-plugin/marketplace.json', [[description, published]]);
   put('README.md', git(['show', 'HEAD:listing/anthropic/README.md']));
 
   // Without the CVE data of podori-cve, a review uses an advisory snapshot that the user provides, as in 1.6.2, which passed the checks of these files.
