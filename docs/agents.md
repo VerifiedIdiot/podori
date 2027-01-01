@@ -31,7 +31,7 @@ podori는 개방형 규격인 [Agent Plugins 1.0](https://agent-plugins.org)을 
 
 ## 플러그인 디렉터리
 
-- **Claude:** 디렉터리의 버전은 GitHub보다 늦을 수 있습니다. N2SF 점검은 1.6.0부터, `podori-cve`는 1.7.0부터 있으므로 디렉터리 버전이 더 낮으면 GitHub에서 설치하세요.
+- **Claude:** 디렉터리의 버전은 GitHub보다 늦을 수 있습니다. N2SF 점검은 1.6.0부터 있으므로 디렉터리 버전이 더 낮으면 GitHub에서 설치하세요. 디렉터리용 패키지에는 문서만 있습니다. `podori-cve`, 의존성의 CVE 대조, 실행할 수 있는 코드 사례를 쓰려면 GitHub에서 설치하세요.
 - **OpenAI:** 아직 등록되지 않았습니다.
 
 디렉터리용 패키지에는 `podori-sandbox`가 없습니다.

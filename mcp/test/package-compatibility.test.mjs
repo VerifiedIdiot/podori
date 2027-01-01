@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, write
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { exceptions, flagged } from './directory-rules.mjs';
+import { flagged } from './directory-rules.mjs';
 
 const names = ['podori', 'podori-egov', 'podori-doubt', 'podori-trap', 'podori-cve', 'podori-sandbox'];
 const source = resolve('..', 'skills');
@@ -144,17 +144,26 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
 
     const list = (...args) => git('ls-tree', '-r', '-z', '--name-only', ...args).split('\0').filter(Boolean);
     const skills = list('HEAD', 'skills').filter(name => !name.startsWith('skills/podori-sandbox/')), packed = list('plugin');
-    const withoutCases = skills.filter(name => !/^skills\/podori-egov\/references\/versions\/[345]\.x\/cases\//.test(name));
-    assert.equal(skills.length - withoutCases.length, 9);
+    const documents = skills.filter(name => !/^skills\/podori-egov\/references\/versions\/[345]\.x\/cases\/|^skills\/podori-cve\/|\.py$/.test(name));
+    assert.equal(skills.length - documents.length, 16, 'Nine case files, four files of podori-cve, and three comparison programs');
     assert.deepEqual(names.filter(name => !skills.includes(`skills/${name}/SKILL.md`)), ['podori-sandbox']);
-    assert.deepEqual(packed.toSorted(), ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'LICENSE', 'README.md', ...withoutCases].sort());
+    assert.deepEqual(packed.toSorted(), ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'LICENSE', 'README.md', ...documents].sort());
     assert.deepEqual(run('unzip', ['-Z1', zip]).split('\n').filter(name => name && !name.endsWith('/')).sort(),
       ['.claude-plugin/marketplace.json', '.claude-plugin/plugin.json', 'LICENSE', 'README.md', ...skills, 'assets/icon.png', 'plugin.json', 'PRIVACY.md'].sort());
     for (const name of ['plugin.json', '.claude-plugin/plugin.json', 'PRIVACY.md', ...skills]) assert.equal(run('unzip', ['-p', zip, name]), git('show', `HEAD:${name}`));
     assert.equal(run('unzip', ['-p', zip, 'README.md']), git('show', 'HEAD:listing/README.md'));
     assert.equal(git('rev-parse', 'plugin:.claude-plugin/icon.png'), git('rev-parse', 'HEAD:assets/icon.png'));
     const manifest = JSON.parse(git('show', 'plugin:.claude-plugin/plugin.json'));
-    assert.deepEqual(manifest, { ...JSON.parse(git('show', 'HEAD:.claude-plugin/plugin.json')), icon: './.claude-plugin/icon.png' });
+    const { name, version, description, author, license } = JSON.parse(git('show', 'HEAD:.claude-plugin/plugin.json'));
+    assert.deepEqual(manifest, { name, version, description, author: { name: author.name }, license, icon: './.claude-plugin/icon.png' });
+    assert.equal(git('show', 'plugin:README.md'), git('show', 'HEAD:listing/anthropic/README.md'));
+    // The package keeps every criterion, control, and version rule of main.
+    const ids = (ref, file, id) => [...new Set(git('show', `${ref}:skills/podori-egov/references/${file}`).split('\n').filter(line => line.startsWith('|')).join('\n').match(id))];
+    for (const [file, id, count] of [['government-design.md', /D-\d-\d\d/g, 20], ['government-implementation.md', /I-\d-\d\d/g, 49], ['n2sf-controls.md', /N2SF-[A-Z]{2}-M?\d+(?:\(\d+\))?/g, 274],
+      ['versions/5.x/rules.md', /V5\d/g, 5], ['versions/xml-security.md', /X\d\d/g, 4]]) {
+      assert.equal(ids('HEAD', file, id).length, count, file);
+      assert.deepEqual(ids('plugin', file, id), ids('HEAD', file, id), file);
+    }
     git('archive', '-o', join(root, 'plugin.tar'), 'plugin');
     mkdirSync(files);
     run('tar', ['-xf', join(root, 'plugin.tar'), '-C', files]);
@@ -164,10 +173,9 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
     for (const name of packed) {
       assert.doesNotMatch(name, /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|__MACOSX|\.env)/i);
       const text = readFileSync(join(files, name), 'latin1');
-      // The CVE programs are readable source, which the pre-submission checklist of the directory allows. Other files keep to documents, data, and images.
-      assert.match(name, /^(([\w.-]+\/)*(LICENSE|[\w.-]+\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico))|skills\/[\w-]+\/scripts\/(check|update)_cves\.py)$/, `Unexpected file type or path: ${name}`);
+      // Only a verified organization may submit other kinds of files. The directory refused 1.7.0 for its .py files.
+      assert.match(name, /^([\w.-]+\/)*(LICENSE|[\w.-]+\.(md|txt|json|ya?ml|png|jpe?g|gif|webp|ico))$/, `Unexpected file type or path: ${name}`);
       assert.ok(text.length < 256 * 1024, `${name} is not under the 256 KiB limit of the directory`);
-      if (name.endsWith('.py')) assert.equal(run('unzip', ['-p', zip, name]), readFileSync(join(files, name), 'utf8'), `${name} must be the same in both packages`);
       assert.doesNotMatch(name, /(^|\/)(CLAUDE\.md|AGENTS\.md|requirements[^/]*\.txt|CMakeLists\.txt|package(-lock)?\.json|(docker-)?compose[^/]*\.ya?ml|pnpm-[^/]*\.yaml)$/i, `File name that the directory refuses: ${name}`);
       if (!/\.(png|jpe?g|gif|webp|ico)$/.test(name)) {
         size += text.length;
@@ -180,7 +188,7 @@ test('PKG09: the OpenAI ZIP and the Anthropic branch hold their manifests, licen
       if (/\.json$/.test(name)) assert.doesNotMatch(text, /"(hooks|env|permissions|command)"\s*:/, `${name} has a key that the directory refuses`);
       assert.doesNotMatch(text, /-----BEGIN [A-Z ]*PRIVATE KEY|\b(AKIA|ASIA)[0-9A-Z]{16}\b|\bgh[pousr]_\w{36}|\bgithub_pat_\w{20}|\bsk-[\w-]{20}|\bxox[abpr]-|\bAIza[\w-]{35}|\beyJ[\w-]+\.eyJ/, `Credential-like string in ${name}`);
       assert.doesNotMatch(text, /\bPRIVACY\.md\b(?!")/, `${name} names a file that is not in the package`);
-      assert.doesNotMatch(text, /podori-sandbox/, `${name} mentions a skill that is not in the package`);
+      assert.doesNotMatch(text, /podori-sandbox|podori-cve|_cves\b|\.podori\/cve|PODORI_CVE|stored CVE data/i, `${name} mentions a skill, program or data that is not in the package`);
       if (/\.md$/.test(name)) for (const [, target] of text.matchAll(/\]\(([^)#:]+)(#[^)]*)?\)/g))
         assert.ok(existsSync(join(files, name, '..', target)), `Broken link in ${name}: ${target}`);
       // The directory also refuses a file that a document names in a shell or interpreter command.
@@ -233,7 +241,20 @@ const refusedCases = {
   [`${versions}/4.x/cases/csrf/README.en.md`]: 'The parser rejects DTDs and external entities. It does not fetch XSD URLs.\n',
   [`${versions}/4.x/cases/csrf/README.md`]: caseSourcesKorean,
 };
+
+// The same for 1.6.2, in the five files that the directory named.
+const refusedRules = {
+  [`${versions}/5.x/rules.md`]: ['Trace the effective `egov-security-config.properties`.\n', '- MVC aspect: `egov-com-loginaop.xml`\n', 'For `@RequireAdmin`, verify the aspect.\n', 'The common configuration sets `csrf=true`.\n'],
+  '.claude-plugin/plugin.json': ['  "homepage": "https://github.com/VerifiedIdiot/podori",\n'],
+  'README.md': ['[Support](https://github.com/VerifiedIdiot/podori/issues)\n'],
+  'skills/podori-egov/README.en.md': ['```text\nCheck this project against N2SF with podori-egov.\n```\n'],
+  'skills/podori-egov/README.md': ['```text\n/podori-egov\n```\n'],
+};
+
+// Text from files of 1.6.2 that the directory did not name.
 const accepted = {
+  'skills/podori/references/advisory-preflight.md': 'Use the same approved local advisory snapshot on connected and isolated hosts.\n- CISA KEV catalog: CISA, Known Exploited Vulnerabilities Catalog\n',
+  [`${versions}/4.x/rules.md`]: 'The common configuration uses `egov-security-4.0.0.xsd` and `spring-security.xsd`.\n- Common security configuration: eGovFramework `egovframe-common-components`, commit `33edbb547e47f3d69bbc415d3f31fd1cba3f44f8`, `context-security.xml`\n',
   'skills/podori-doubt/SKILL.md': '3. Read [completion](references/report-completion.md) for the initial contract and incremental worklist.\n',
   'skills/podori-egov/references/government-baseline.md': 'Design references use section `3.3.category.item`.\n',
   [`${versions}.md`]: "1. Record each module's resolved runtime, common-component, Spring, Spring Security, Servlet, Java, and container versions separately.\n",
@@ -245,7 +266,8 @@ test('PKG10: the Anthropic package has no command text that its directory refuse
   for (const [name, text] of Object.entries(refusedAgain)) assert.notDeepEqual(flagged(name, text), [], `1.5.3 must fail: ${name}`);
   for (const [name, text] of Object.entries(refusedUpdate)) assert.ok(flagged(name, text).some(({ rule }) => rule === 'web address'), `1.6.0 must fail: ${name}`);
   for (const [name, text] of Object.entries(refusedCases)) assert.notDeepEqual(flagged(name, text), [], `1.6.1 must fail: ${name}`);
-  for (const [name, text] of Object.entries(accepted)) assert.deepEqual(flagged(name, text), [], `1.6.1 must pass: ${name}`);
+  for (const [name, texts] of Object.entries(refusedRules)) for (const text of texts) assert.notDeepEqual(flagged(name, text), [], `1.6.2 must fail: ${name} ${text}`);
+  for (const [name, text] of Object.entries(accepted)) assert.deepEqual(flagged(name, text), [], `1.6.2 must pass: ${name}`);
   for (const text of ['npm', '$TOKEN', '.mcp.json', 'SessionStart', 'CLAUDE.md', '--allowedTools', '${user_config.name}', '&#39;', 'window.top', 'saved.id()', 'EgovArticleController.java:625', '[a](b c.md)'])
     assert.notDeepEqual(flagged('README.md', `Text ${text} here.`), [], `An example of the directory must fail: ${text}`);
 
@@ -261,12 +283,9 @@ test('PKG10: the Anthropic package has no command text that its directory refuse
     assert.equal(spawnSync('git', ['clone', '-q', resolve('..'), repo]).status, 0);
     const built = build();
     assert.equal(built.status, 0, built.stderr);
-    // The source of the CVE programs names the commands and dependency files that it really uses, so only the rules for addresses and downloads apply to it.
     const names = git('ls-tree', '-r', '-z', '--name-only', 'plugin').split('\0').filter(name => name && !name.endsWith('.png'));
-    const forPrograms = ['install or download step', 'web address'];
-    assert.deepEqual(names.flatMap(name => flagged(name, git('show', `plugin:${name}`)).filter(({ rule }) => !name.endsWith('.py') || forPrograms.includes(rule))), []);
-    for (const { file, text, reason } of exceptions) assert.ok(reason && git('show', `plugin:${file}`).includes(text), `Exception that is not needed: ${file} ${text}`);
-    assert.ok(flagged('skills/podori/scripts/check_cves.py', exceptions[0].text).some(({ rule }) => rule === 'web address'), 'An exception must hold for its file only');
+    assert.deepEqual(names.flatMap(name => flagged(name, git('show', `plugin:${name}`))), []);
+    assert.doesNotMatch(git('show', 'plugin:README.md'), /\]\(/, 'The README has no link');
 
     const main = git('show', 'HEAD:skills/podori/SKILL.md');
     for (const name of ['podori', 'podori-egov']) {
@@ -274,7 +293,9 @@ test('PKG10: the Anthropic package has no command text that its directory refuse
       assert.equal(original.match(/^```sh$/gm).length, 3);
       assert.equal(spawnSync('unzip', ['-p', zip, path], { encoding: 'utf8' }).stdout, original, 'The ZIP must keep the shell blocks');
       assert.ok(packed.includes(git('show', 'HEAD:listing/anthropic/start.md')));
-      assert.equal(packed.slice(packed.indexOf('\n2. Start one task clock')), original.slice(original.indexOf('\n2. Start one task clock')));
+      // Only the lines about advisories differ, because the package has no CVE data.
+      const rest = text => text.slice(text.indexOf('\n2. Start one task clock')).split('\n').filter(line => !/advisor|stored CVE data/i.test(line));
+      assert.deepEqual(rest(packed), rest(original));
       for (const file of [path, `skills/${name}/references/review-record.md`])
         assert.doesNotMatch(git('show', `plugin:${file}`), /\b(Start|Repair|Close)\*{0,2} block|this block/, `${file} names a block that is not there`);
     }
