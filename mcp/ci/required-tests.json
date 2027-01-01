@@ -101,6 +101,10 @@
       "name": "RR09: the prepared repositories for a manual test start as their scenario says"
     },
     {
+      "file": "test/review-record.test.mjs",
+      "name": "RR10: skill arguments do not change the text or the blocks of a skill"
+    },
+    {
       "file": "test/rootfs-probe.test.mjs",
       "name": "native fixed metadata check rejects actual invalid local fixture metadata"
     },

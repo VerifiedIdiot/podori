@@ -33,7 +33,7 @@
    - `UNFINISHED REVIEW`: finish the first review of the recorded scope.
    - `UNFINISHED REPAIR`: check the open items in the code. Do not search for others.
    - `CHANGED FILES`: review the changed files and their callers once, against the `Base` commit. For a user request, also apply **Missing part** below.
-   - `NO CHANGED FILE`: apply **Missing part** below. If no part is missing, stop, also for a general request to review the project: this content is already reviewed.
+   - `NO CHANGED FILE`: apply **Missing part** below. If no part is missing, stop, also for a general request to review the project: this content is already reviewed. Then only report the open and deferred items from `.podori/findings.md`, without reading the source, unless the user names an item to check or fix.
    - `COMPARISON FAILED`: check only the recorded items and the files that the user named, once. Do not check other files. Do not edit code, because Repair cannot save a round without a comparison. Report the defects instead.
 
    For `NO RECORD`, `UNFINISHED REVIEW`, `UNFINISHED REPAIR`, and `CHANGED FILES`, and for a missing part, save each defect as an open item in `.podori/findings.md`. Then do Repair. Fix only the open items, add a regression test for each, and run all tests. Set each item to fixed or open. Then do Close. Do not report before the last step.
