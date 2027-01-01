@@ -4,7 +4,7 @@ Four security skills for AI coding agents, with support for Korean public-sector
 
 English first. 한국어 안내는 아래에 있습니다.
 
-- **Korean public-sector criteria:** `podori-egov` reviews eGovFrame 3.x, 4.x, and 5.x code against the 20 design and 49 implementation criteria in MOIS Notice 2025-1, Appendix 3. On request, it also checks the security controls of the National Intelligence Service (NIS) N2SF Security Guideline 1.0 that code and configuration can show. The copy of the guideline behind these checks was not compared with the official file of the National Cyber Security Center.
+- **Korean public-sector criteria:** `podori-egov` reviews eGovFrame 3.x, 4.x, and 5.x code against the 20 design and 49 implementation criteria in MOIS Notice 2025-1, Appendix 3.
 - **Closed networks:** The criteria, procedures, and templates are in the package, and a review does not look them up online. You provide the agent, model, and tools that your network allows.
 - **Fixes checked by tests:** A fix counts as complete only after its security test and the normal-use tests pass. A check that did not run is reported as unverified.
 
@@ -12,6 +12,7 @@ English first. 한국어 안내는 아래에 있습니다.
 
 - `Review the authorization in this project with podori, fix confirmed issues, and run the tests.`
 - `Review this eGovFrame project against MOIS Notice 2025-1, Appendix 3 with podori-egov. Do not change code.`
+- `Check this project against N2SF with podori-egov. The institution classified this system as grade S. Do not change code.`
 - `Check where this project's packages and container images come from with podori-doubt. Do not add or run them.`
 
 ## Skills
@@ -21,7 +22,9 @@ English first. 한국어 안내는 아래에 있습니다.
 | `podori` | Review application code, fix confirmed vulnerabilities, and run regression tests |
 | `podori-egov` | Review and fix eGovFrame code against the bundled government criteria |
 | `podori-doubt` | Inspect the origin and integrity of packages and container images without running them |
-| `podori-trap` | Add decoys to your own app that record access by intruders. New honeypots stay off until you approve them |
+| `podori-trap` | Add decoys to your own app that record access by intruders. New traps stay off until you approve them |
+
+On request, `podori-egov` also checks the security controls of the National Intelligence Service (NIS) N2SF Security Guideline 1.0 that code and configuration can show. Name the skill in the request, as in the example above. The copy of the guideline behind these checks was not compared with the official file of the National Cyber Security Center.
 
 ## What it runs, sends, and fetches
 
@@ -52,7 +55,7 @@ Source, documentation, and support: VerifiedIdiot/podori on GitHub. License: MIT
 
 AI 코딩 에이전트를 위한 보안 스킬 네 개입니다. 국내 공공 프로젝트를 지원합니다.
 
-- **공공 기준:** `podori-egov`가 전자정부프레임워크 3.x·4.x·5.x 코드를 행정안전부고시 제2025-1호 별표 3의 설계 20개, 구현 49개 항목으로 점검합니다. 요청하면 국가정보원 N2SF 보안 가이드라인 1.0의 보안통제 중 코드와 설정에서 확인할 수 있는 항목도 점검합니다. N2SF 기준은 국가사이버안보센터의 공식 파일과 대조하지 않은 사본으로 만들었습니다.
+- **공공 기준:** `podori-egov`가 전자정부프레임워크 3.x·4.x·5.x 코드를 행정안전부고시 제2025-1호 별표 3의 설계 20개, 구현 49개 항목으로 점검합니다.
 - **폐쇄망:** 기준과 절차, 템플릿이 패키지에 들어 있어 점검 중에 온라인에서 찾지 않습니다. 에이전트와 모델, 도구는 망에서 허용된 것을 준비해야 합니다.
 - **테스트로 확인하는 수정:** 보안 테스트와 정상 기능 테스트를 모두 통과해야 수정이 끝난 것으로 봅니다. 실행하지 못한 검사는 미확인으로 보고합니다.
 
@@ -60,7 +63,10 @@ AI 코딩 에이전트를 위한 보안 스킬 네 개입니다. 국내 공공 �
 
 - `podori로 이 프로젝트의 권한 처리를 점검하고, 확인된 문제를 고친 뒤 테스트해줘`
 - `podori-egov로 이 프로젝트를 행안부고시 제2025-1호 별표 3 기준으로 점검해줘. 코드는 고치지 마`
+- `podori-egov로 이 프로젝트를 N2SF 기준으로 점검해줘. 이 시스템은 기관에서 S등급으로 분류했어. 코드는 고치지 마`
 - `podori-doubt로 이 프로젝트의 패키지와 컨테이너 이미지 출처를 확인해줘. 추가하거나 실행하지 마`
+
+요청하면 `podori-egov`가 국가정보원 N2SF 보안 가이드라인 1.0의 보안통제 중 코드와 설정에서 확인할 수 있는 항목도 점검합니다. 위 예시처럼 스킬 이름을 넣어 요청하세요. N2SF 기준은 국가사이버안보센터의 공식 파일과 대조하지 않은 사본으로 만들었습니다.
 
 요청하지 않아도 에이전트가 인증, 권한, 입력 처리, 비밀 값, 외부 요청, 의존성, 보안 설정을 바꾸는 작업에서 `podori`나 `podori-egov`를 스스로 고를 수 있습니다. 이때는 지금 작업의 파일만 점검하며, 파일을 쓰지 말라고 하지 않았으면 `.podori/`에도 기록합니다. 패키지나 이미지를 믿을 수 있는지 확인해야 할 때는 `podori-doubt`를 고를 수 있습니다.
 

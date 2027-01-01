@@ -11,16 +11,22 @@ Do not infer resolved runtime versions from the common-component parent POM.
 | V54 | Authorize the stored target before mutation. Keep the verified ID and stored attachment identity bound to downstream operations. | Reject forged owners, alternate target IDs, and foreign attachments without side effects. Preserve owner updates. |
 | V55 | Match `EgovAuthorizationHelper` methods to the intended policy. Enforce predicate results or use the corresponding assertion. | Test absent users/targets/owners and identifier types. Preserve owner-only denial for other-user administrators. |
 
-For owner-only updates whose stored owner is a unique ID, compare the unique ID of the authenticated user with that owner (V54).
-Write only to the stored record. Do not use an owner, write target, or attachment ID from the request in place of the stored value.
-Test both the denials and a normal owner update in the project, through its real authentication, HTTP, and database layers.
-
 The common configuration sets `csrf` to `true`, but the runtime reader's fallback sets it false.
 Inspect actual configuration load failures rather than assume the packaged value applies.
 `assertOwner` uses the unique ID. `assertOwnerById` uses the login ID.
 `assertAdminOrOwner` permits administrators. Owner-only assertions do not grant that exception.
 Check helper availability and implementation before use on another patch level.
 Seed SQL or a version label does not prove deployed DB permissions.
+
+## Code case: owner-only update
+
+This case applies to owner-only updates whose stored owner is a unique ID (V54).
+
+- **Vulnerable:** The update compares the unique ID of the user with the owner that the request claims, and lets every administrator pass. It writes to the target ID and attachment ID from the request.
+- **Fixed:** The update loads the stored record and compares its owner with the unique ID of the authenticated user, without an exception for administrators. It writes only to that record and keeps the stored owner and attachment. An owner, write target, or attachment ID from the request never replaces a stored value.
+- **Test denials, without a write:** a forged owner in the request, another user, an administrator who is not the owner, a missing user or record, a missing or blank ID or stored owner, and a stored ID that differs from the requested one.
+- **Test allowed updates:** the owner, and an owner who is also an administrator. With a forged write target or attachment ID in the request, only the stored record changes, and its attachment stays.
+- **Test in the project:** the authenticated user, the helper calls, HTTP denials, the IDs that reach the database, transactions, and concurrent updates. The case is a policy model and proves none of these.
 
 ## Sources
 

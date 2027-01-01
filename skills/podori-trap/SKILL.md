@@ -4,6 +4,7 @@ description: Use when the user explicitly requests web app traps. Create isolate
 license: MIT
 metadata:
   version: "1.7.2"
+  author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---
 

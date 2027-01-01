@@ -4,6 +4,7 @@ description: Use for a requested security review or vulnerability fix, or when a
 license: MIT
 metadata:
   version: "1.7.2"
+  author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---
 

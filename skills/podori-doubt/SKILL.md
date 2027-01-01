@@ -4,6 +4,7 @@ description: Use when dependencies or images need trust checks. Inspect package 
 license: MIT
 metadata:
   version: "1.7.2"
+  author: VerifiedIdiot
   platforms: "linux, macos, windows"
 ---
 

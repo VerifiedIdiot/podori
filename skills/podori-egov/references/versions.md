@@ -20,5 +20,7 @@ Mark unresolved version-specific conclusions unverified without blocking support
 Do not exclude government criteria merely because an eGovFrame profile lacks a matching rule.
 Do not infer LTS, current vulnerabilities, patch completion, or deployment state from these profiles.
 
-This package has no code cases. The podori GitHub repository has cases that can run.
+Each profile describes a code case in words: the vulnerable form, the fix, and the tests.
+Treat a case as an example, not proof of the target application's behavior.
+The podori GitHub repository has the code of the cases.
 Do not add dependencies or fetch sources to complete this procedure.
