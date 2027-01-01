@@ -4,10 +4,10 @@
 
 - Anthropic 플러그인 디렉터리가 1.7.0 업데이트를 `.py` 파일 때문에 거절해(Verified 조직만 제출 가능) Anthropic용 패키지에서 `podori-cve`와 모든 프로그램을 제외. 이 패키지에는 문서와 아이콘만 있음. **CVE 데이터 갱신과 의존성 버전 대조는 GitHub에서 설치한 플러그인과 OpenAI용 ZIP에만 있음**
 - Anthropic용 패키지의 점검은 사용자가 준비한 로컬 취약점 스냅샷을 사용하고, 스냅샷이 없으면 의존성의 CVE를 "확인하지 않음"으로 보고
-- Anthropic용 패키지의 `plugin.json`과 README에서 웹 주소와 링크를 모두 제외하고, `podori-egov` README의 code block을 목록과 문장으로 변경. 1.6.2가 이 표현들 때문에 거절됨
+- Anthropic용 패키지의 README에서 웹 주소와 링크를 모두 제외하고, `plugin.json`에는 작성자 주소만 게시된 1.5.4와 같게 남김. `podori-egov` README의 code block을 목록과 문장으로 변경. 1.6.2가 이 표현들 때문에 거절됨
 - Anthropic용 패키지의 5.x `rules.md`에서 주소로 읽힐 수 있는 표현을 글로 풀어 씀. 디렉터리가 거절한 표현을 알려 주지 않아 통과한 3.x·4.x 규칙과 비교해 추정함
 - 행정안전부 69개·N2SF 274개 항목과 버전별 규칙 표는 그대로. GitHub에서 설치하는 플러그인의 스킬과 OpenAI용 ZIP은 버전 표기만 변경
-- 패키지 테스트가 Anthropic용 패키지의 모든 파일에서 허용 형식 밖의 파일, 웹 주소, code block을 예외 없이 확인
+- 패키지 테스트가 Anthropic용 패키지의 모든 파일에서 허용 형식 밖의 파일, 웹 주소, code block을 확인. 예외는 `plugin.json`의 작성자 주소 하나뿐임
 - README를 한국어와 영어 모두 다시 정리. 설치 방법과 요청 예시를 앞에 두고, 긴 표와 세부 절차는 `docs/`의 문서(에이전트별 설치, 점검 기록과 재점검, CVE 데이터, 허니팟, 격리 방식)로 옮김
 - 한국어 문서의 용어를 업계에서 쓰는 말로 통일: 함정→허니팟, 미끼→디코이, 합성 계정→테스트 계정, 추론 강도→reasoning effort 등. 전체 목록은 `docs/glossary.md`에 있음
 - 배너의 "함정"을 "허니팟"으로 변경
@@ -16,10 +16,10 @@
 
 - The Anthropic plugin directory refused the 1.7.0 update for its `.py` files, which only a verified organization may submit. The Anthropic package no longer has `podori-cve` or any program, only documents and the icon. **CVE data updates and the comparison of dependency versions are only in the plugin from GitHub and the OpenAI ZIP.**
 - In the Anthropic package, a review uses a local advisory snapshot that you provide. Without one, it reports the CVE status of the dependencies as unchecked.
-- In the Anthropic package, `plugin.json` and the README have no web addresses or links, and the `podori-egov` READMEs have lists and sentences instead of code blocks. The directory refused 1.6.2 for them.
+- In the Anthropic package, the README has no web addresses or links, and `plugin.json` keeps only the author's address, as in the published 1.5.4. The `podori-egov` READMEs have lists and sentences instead of code blocks. The directory refused 1.6.2 for them.
 - In the Anthropic package, the 5.x `rules.md` describes in words what can be read as an address. The directory did not name the text that it refused, so this is a guess from a comparison with the 3.x and 4.x rules, which passed.
 - The 69 MOIS criteria, the 274 N2SF controls, and the rule tables for each version do not change. The skills of the plugin from GitHub and the OpenAI ZIP change only in their version number.
-- The package test checks every file of the Anthropic package for file types that are not allowed, web addresses, and code blocks, without exceptions.
+- The package test checks every file of the Anthropic package for file types that are not allowed, web addresses, and code blocks. The only exception is the author's address in `plugin.json`.
 - The Korean and English READMEs are reorganized. They start with the install commands and example requests. Long tables and detailed procedures moved to `docs/`: install by agent, review record, CVE data, honeypots, and isolation options.
 - The Korean documents use common industry terms. The list is in `docs/glossary.md` (Korean). In English, user-facing text says "honeypot" instead of "trap".
 - The banner says "허니팟" (honeypot) instead of "함정" (trap).
