@@ -36,9 +36,9 @@ try {
   git(['rm', '-r', '-q', '-f', '--cached', '--', 'skills/podori-cve', ...['podori', 'podori-egov', 'podori-doubt'].map(name => `skills/${name}/scripts`)]);
 
   // The directory keeps the addresses of the first submission for its listing, and refuses them in the text of an update.
-  // The author, with its address, must be what the published 1.5.4 has: the directory refused an update that changed it.
+  // It refused the author's address too, and without that address it asked for the name on the listing as displayName.
   const { name, version, description, author, license, icon } = JSON.parse(show('.claude-plugin/plugin.json'));
-  put('.claude-plugin/plugin.json', `${JSON.stringify({ name, version, description, author, license, icon }, null, 2)}\n`);
+  put('.claude-plugin/plugin.json', `${JSON.stringify({ name, displayName: 'Podori', version, description, author: { name: author.name }, license, icon }, null, 2)}\n`);
   put('README.md', git(['show', 'HEAD:listing/anthropic/README.md']));
 
   // Without the CVE data of podori-cve, a review uses an advisory snapshot that the user provides, as in 1.6.2, which passed the checks of these files.
