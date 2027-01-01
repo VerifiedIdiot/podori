@@ -35,12 +35,12 @@ try {
   // Only a verified organization may submit programs, so podori-cve and the comparison program stay in the GitHub version and the OpenAI ZIP.
   git(['rm', '-r', '-q', '-f', '--cached', '--', 'skills/podori-cve', ...['podori', 'podori-egov', 'podori-doubt'].map(name => `skills/${name}/scripts`)]);
 
-  // The guidance of the directory allows an address only in a link field, if no other text names that file or field.
-  // That author.url is such a field is a guess. So it is the only address here, and no other file says "author" or "plugin.json".
+  // The directory refused 1.7.2 (eb731ae) for "Names a new web address". The only address in that package was author.url.
+  // That this field was the cause is a guess. So the manifest has no address, and the author is only a name.
   const { name, version, description, author, license, icon } = JSON.parse(show('.claude-plugin/plugin.json'));
   // The directory refused a name or listing text without naming it, so keep the description of the published 1.5.4. The README covers N2SF.
   const published = 'Security skills for AI coding agents: eGovFrame and MOIS Notice 2025-1 criteria, app code review, tested fixes, and decoys for your own app.';
-  put('.claude-plugin/plugin.json', `${JSON.stringify({ name, version, description: published, author, license, icon }, null, 2)}\n`);
+  put('.claude-plugin/plugin.json', `${JSON.stringify({ name, version, description: published, author: { name: author.name }, license, icon }, null, 2)}\n`);
   edit('.claude-plugin/marketplace.json', [[description, published]]);
   put('README.md', git(['show', 'HEAD:listing/anthropic/README.md']));
 
